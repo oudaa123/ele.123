@@ -1367,6 +1367,17 @@ let productsData = [];
 let cart = {};
 let pricesVisible = false;
 let currentPasswordConfig = null;
+
+// استرجاع فتح الأسعار بعد إعادة التحميل أو الخروج والدخول.
+// المفتاح المخزّن هو نفسه كلمة السر؛ لو اتغيّرت في الكود فوق، القديم ما يبقاش موجود
+// في PASSWORDS فالموقع بيطلب كلمة السر تاني لوحده.
+try {
+    const savedPriceKey = localStorage.getItem('jannaPricesKey');
+    if (savedPriceKey && PASSWORDS[savedPriceKey]) {
+        pricesVisible = true;
+        currentPasswordConfig = PASSWORDS[savedPriceKey];
+    }
+} catch (e) { /* تجاهل */ }
 let newProductsCount = 0;
 let isSearching = false;
 let currentSearchTerm = "";
@@ -1550,6 +1561,7 @@ function checkPassword() {
     if (PASSWORDS[convertedInput]) {
         pricesVisible = true;
         currentPasswordConfig = PASSWORDS[convertedInput];
+        try { localStorage.setItem('jannaPricesKey', convertedInput); } catch (e) {}
         togglePricesVisibility();
         closePasswordModal();
         
