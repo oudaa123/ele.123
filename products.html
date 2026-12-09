@@ -1793,7 +1793,7 @@ header {
     
     <div class="initial-loading-error" id="initialLoadingError">
       <strong>حدث خطأ في التحميل!</strong>
-      <p>تعذر الاتصال بخادم المنتجات. يرجى المحاولة مرة أخرى.</p>
+      <p id="initialLoadingErrorText">تعذر الاتصال بخادم المنتجات. يرجى المحاولة مرة أخرى.</p>
       <button onclick="retryInitialLoad()">🔄 إعادة المحاولة</button>
     </div>
   </div>
@@ -2003,7 +2003,7 @@ const PASSWORDS = {
 };
 
 // إعدادات التطبيق
-const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbxhLuwH_UD9Yg1nj5COJEgpWmw-T-nZi1lFP85gtJFpGC9llp2npgnftd7mNFINiacFpg/exec";
+const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbwRnTjxeZKib-CnWSm7ZH-qGB5C7c9pA05n370-Jnyl5Q3C2Jh9z06Y5wipOXfmKHsmOg/exec";
 
 // متغيرات التطبيق
 let productsData = [];
@@ -2018,6 +2018,7 @@ let autoUpdateInterval;
 let forceUpdateInterval;
 let newProductsDetected = 0;
 let currentDisplayedProducts = [];
+let productsLoadError = null;
 
 // إعدادات الشحن المجاني
 const FREE_SHIPPING_THRESHOLD = 500;
@@ -2563,18 +2564,28 @@ function filterProductsByCategory(category) {
 // نظام التحميل المحسن
 // ======================
 
+// روابط درايف القديمة (uc?export=view) بقت ممنوعة من جوجل — بنحوّلها لصيغة lh3
+// أي رابط مش درايف (http عادي) بيفضل زي ما هو
+function fixImageUrl(url) {
+    if (!url || typeof url !== 'string') return url;
+    if (!/drive\.google\.com|docs\.google\.com/.test(url)) return url;
+    const idMatch = url.match(/[?&]id=([a-zA-Z0-9_-]{20,})/) || url.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+    return idMatch ? 'https://lh3.googleusercontent.com/d/' + idMatch[1] + '=w400' : url;
+}
+
 async function loadProducts(useCache = true) {
     try {
         const cachedProducts = localStorage.getItem("products");
         const cacheTime = localStorage.getItem("products_cache_time");
         const now = Date.now();
         
-        // زيادة مدة الكاش إلى 10 دقائق بدلاً من 5 دقائق
-        if (useCache && cachedProducts && cacheTime && (now - parseInt(cacheTime)) < 10 * 60 * 1000) {
+        // الكاش بقى دقيقة واحدة بدل 10 دقائق، عشان المنتجات القديمة متفضلش ظاهرة
+        if (useCache && cachedProducts && cacheTime && (now - parseInt(cacheTime)) < 60 * 1000) {
             const data = JSON.parse(cachedProducts);
             return data.map((item, index) => ({
                 ...item,
-                id: item.id || `product_${index}_${Date.now()}`
+                id: item.id || `product_${index}_${Date.now()}`,
+                image: fixImageUrl(item.image)
             }));
         }
         
@@ -2592,7 +2603,7 @@ async function loadProducts(useCache = true) {
                 ...item,
                 id: item.id || `product_${index}_${Date.now()}`,
                 price: isNaN(parseFloat(item.price)) ? "0.00" : item.price,
-                image: (item.image && item.image.trim() !== '') ? item.image : 'https://via.placeholder.com/200?text=صورة+منتج'
+                image: fixImageUrl((item.image && item.image.trim() !== '') ? item.image : 'https://via.placeholder.com/200?text=صورة+منتج')
             }));
             
             localStorage.setItem("products", JSON.stringify(processedData));
@@ -2604,6 +2615,13 @@ async function loadProducts(useCache = true) {
         }
     } catch (error) {
         console.error("❌ خطأ في جلب المنتجات:", error);
+        // بنفرّق بين مفيش نت وبين الخادم اللي رفض الطلب
+        if (!navigator.onLine || error instanceof TypeError) {
+            productsLoadError = { kind: 'offline', status: 0 };
+        } else {
+            const statusMatch = String(error && error.message).match(/status:\s*(\d+)/);
+            productsLoadError = { kind: 'server', status: statusMatch ? parseInt(statusMatch[1], 10) : 0 };
+        }
         const cachedProducts = localStorage.getItem("products");
         return cachedProducts ? JSON.parse(cachedProducts) : [];
     }
@@ -2611,6 +2629,7 @@ async function loadProducts(useCache = true) {
 
 async function initialLoad() {
     try {
+        productsLoadError = null;
         updateInitialLoadingStatus('جاري الاتصال بالخادم...', 20);
         
         productsData = await loadProducts(true);
@@ -3010,6 +3029,18 @@ function showInitialLoadingError() {
     const errorEl = document.getElementById('initialLoadingError');
     const statusEl = document.getElementById('initialLoadingStatus');
     const spinner = document.querySelector('.initial-loading-spinner');
+    const textEl = document.getElementById('initialLoadingErrorText');
+    
+    // رسالة تفرّق بين مفيش نت وبين الخادم اللي رفض الطلب
+    if (textEl) {
+        if (productsLoadError && productsLoadError.kind === 'offline') {
+            textEl.textContent = 'مفيش نت. اتأكد من اتصال الإنترنت وجرّب تاني.';
+        } else if (productsLoadError && productsLoadError.kind === 'server') {
+            textEl.textContent = 'الخادم رفض الطلب' + (productsLoadError.status ? ' (كود ' + productsLoadError.status + ')' : '') + '. المشكلة في صلاحية نشر السكربت مش في الصفحة.';
+        } else {
+            textEl.textContent = 'تعذر الاتصال بخادم المنتجات. يرجى المحاولة مرة أخرى.';
+        }
+    }
     
     if (errorEl) errorEl.style.display = 'block';
     if (statusEl) statusEl.style.display = 'none';
