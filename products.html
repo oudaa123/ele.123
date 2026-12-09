@@ -6,10 +6,10 @@
 <meta name="theme-color" content="#8a2be2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>جميع منتجات جنة</title>
+<title>شركة جنة إكسسوارات المحمول</title>
 <style>
 /* ============================================================
-   مملكة الأصليات — تصميم جديد (شكل فقط، بدون أي تغيير في المنطق)
+   شركة جنة إكسسوارات المحمول — تصميم جديد (شكل فقط، بدون أي تغيير في المنطق)
    ============================================================ */
 :root{
   --purple:#8a2be2;
@@ -422,7 +422,7 @@ body.hide-price .notifications-sidebar{display:none;}
   position:fixed;bottom:0;inset-inline:0;z-index:990;
   height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));
   padding-bottom:env(safe-area-inset-bottom,0px);
-  display:grid;grid-template-columns:repeat(5,1fr);
+  display:grid;grid-template-columns:repeat(6,1fr);
   background:rgba(255,255,255,.97);
   backdrop-filter:blur(12px);
   border-top:1px solid var(--line);
@@ -431,8 +431,8 @@ body.hide-price .notifications-sidebar{display:none;}
 .nav-item{
   border:none;background:none;cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  color:var(--muted);font-size:10.5px;font-weight:800;font-family:inherit;
-  padding:6px 2px;
+  color:var(--muted);font-size:9.5px;font-weight:800;font-family:inherit;
+  padding:6px 1px;white-space:nowrap;
 }
 .nav-ico{font-size:19px;line-height:1;position:relative;padding:2px 9px;border-radius:10px;}
 .nav-item.is-active{color:var(--purple-700);}
@@ -954,6 +954,100 @@ body.hide-price .notifications-sidebar{display:none;}
 .new-today-main{font-size:12.5px;font-weight:800;color:#0b6ea8;}
 .new-today-copy{border:0;background:#0b8ad8;color:#fff;font-weight:800;font-size:11.5px;padding:7px 10px;border-radius:999px;cursor:pointer;}
 
+/* ===== زر «اعرض الأسعار» مثبت فوق الشريط السفلي ===== */
+#showPricesBar{
+  position:fixed;left:12px;right:12px;
+  bottom:calc(78px + env(safe-area-inset-bottom,0px));
+  margin:0 auto;max-width:520px;z-index:70;
+}
+@media(min-width:768px){#showPricesBar{max-width:560px;bottom:calc(86px + env(safe-area-inset-bottom,0px));}}
+
+/* ===== عدّاد واحد بس: في الشريط السفلي ===== */
+.icon-btn #cart-count{display:none !important;}
+.nav-item{position:relative;}
+.nav-badge{
+  position:absolute;top:2px;inset-inline-end:12px;min-width:18px;height:18px;
+  border-radius:9px;background:#ff2d55;color:#fff;font-size:10.5px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1;
+}
+
+/* ===== زرار «أظهر السعر» مكان السعر المخفي ===== */
+.show-price-btn{
+  display:none;width:100%;margin:6px 0;padding:9px 8px;border:1.5px dashed #ffb300;
+  border-radius:10px;background:#fffbe8;color:#7a5200;font-weight:900;font-size:12px;cursor:pointer;
+}
+.hide-price .show-price-btn{display:block;}
+
+/* ===== شريط التنقل المثبت ===== */
+.main-menu-bar{
+  position:fixed;top:0;left:0;right:0;z-index:80;display:flex;gap:6px;
+  padding:8px 10px;background:rgba(138,43,226,.97);backdrop-filter:blur(6px);
+  transform:translateY(-110%);transition:transform .18s ease;box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.main-menu-bar.on{transform:translateY(0);}
+.main-menu-item{
+  flex:1;text-align:center;text-decoration:none;border:0;cursor:pointer;
+  background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:12px;
+  padding:9px 6px;border-radius:10px;font-family:inherit;
+}
+.main-menu-item:active{background:rgba(255,255,255,.28);}
+
+/* ===== تنبيه منتجات جديدة + حالة الاتصال ===== */
+.new-products-notice{
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  margin:10px 12px 0;padding:10px 12px;border-radius:12px;
+  background:#eaf7ff;border:1.5px solid #bfe3ff;
+}
+.npn-text{font-size:12.5px;font-weight:900;color:#0b6ea8;}
+.npn-btn{border:0;background:#0b8ad8;color:#fff;font-weight:900;font-size:12px;padding:8px 12px;border-radius:999px;cursor:pointer;}
+.offline-notice{
+  display:none;position:fixed;left:0;right:0;bottom:calc(74px + env(safe-area-inset-bottom,0px));
+  z-index:75;background:#b3261e;color:#fff;font-weight:800;font-size:12px;
+  padding:9px 14px;text-align:center;
+}
+
+/* ---------- بحث واحد + فواتيري ---------- */
+.search-wrap.search-collapsed{display:none !important;}
+.search-close-btn{
+  border:none;background:var(--purple-050);color:var(--purple-700);
+  width:34px;height:34px;border-radius:50%;font-size:20px;line-height:1;
+  font-weight:800;font-family:inherit;cursor:pointer;flex:0 0 auto;
+}
+.order-follow{
+  background:#fff8e1;border:1px solid #ffe082;border-radius:12px;
+  padding:10px 12px;font-size:13px;color:#6b5b00;
+}
+.inv-sec-title{
+  font-size:14px;color:var(--purple-700);margin:18px 0 8px;text-align:center;
+  font-weight:900;
+}
+.inv-empty{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 12px;}
+.inv-row{
+  display:flex;align-items:center;gap:10px;justify-content:space-between;
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;
+  background:#fff;
+}
+.inv-main{min-width:0;flex:1;}
+.inv-no{font-size:13.5px;font-weight:900;}
+.inv-meta{font-size:12px;color:var(--muted);margin-top:2px;}
+.inv-status{
+  display:inline-block;margin-top:5px;font-size:11.5px;font-weight:800;
+  background:var(--purple-050);color:var(--purple-700);border-radius:99px;padding:3px 10px;
+}
+.inv-actions{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;}
+.inv-btn{
+  border:1px solid var(--line);background:#fff;border-radius:10px;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 9px;cursor:pointer;
+  color:var(--purple-700);white-space:nowrap;
+}
+.inv-btn.inv-del{color:#b3261e;}
+
+/* ---------- اسم الشركة في الهيدر ---------- */
+.brand-text{min-width:0;}
+.brand-text strong{font-size:12.5px;line-height:1.25;display:block;}
+.brand-text small{font-size:9.5px;letter-spacing:.06em;}
+@media (min-width:430px){ .brand-text strong{font-size:13.5px;} }
+
 </style>
 </head>
 <body class="hide-price">
@@ -984,10 +1078,9 @@ body.hide-price .notifications-sidebar{display:none;}
 <header>
   <div class="app-bar">
     <a class="brand" href="index.html">
-      <span class="brand-logo">ج</span>
       <span class="brand-text">
-        <strong>مملكة الأصليات</strong>
-        <small>جنة · ELEC.123</small>
+        <strong>شركة جنة إكسسوارات المحمول</strong>
+        <small>ELEC.123</small>
       </span>
     </a>
     <div class="app-actions">
@@ -1094,11 +1187,14 @@ body.hide-price .notifications-sidebar{display:none;}
   <button class="nav-item is-active" onclick="showCategoriesView(); window.scrollTo({top:0, behavior:'smooth'});">
     <span class="nav-ico">🗂️</span><span>الأقسام</span>
   </button>
-  <button class="nav-item" onclick="document.getElementById('searchBox').focus(); window.scrollTo({top:0, behavior:'smooth'});">
+  <button class="nav-item" id="navSearchBtn" onclick="toggleSearchBar()">
     <span class="nav-ico">🔍</span><span>البحث</span>
   </button>
+  <button class="nav-item" onclick="openInvoices()">
+    <span class="nav-ico">🧾</span><span>الفاتورة</span>
+  </button>
   <button class="nav-item" onclick="showTotal()">
-    <span class="nav-ico">🛒</span><span>السلة</span>
+    <span class="nav-ico">🛒</span><span>السلة</span><span id="navCartCount" class="nav-badge">0</span>
   </button>
   <button class="nav-item" onclick="showPasswordModal()">
     <span class="nav-ico">👤</span><span>الحساب</span>
@@ -1141,13 +1237,13 @@ body.hide-price .notifications-sidebar{display:none;}
     <div class="order-customer">
       <div class="order-customer-row">
         <label for="orderCustomerName">اسمك</label>
-        <input id="orderCustomerName" type="text" autocomplete="name" placeholder="اكتب اسمك (اختياري)">
+        <input id="orderCustomerName" type="text" autocomplete="name" placeholder="اكتب اسمك">
       </div>
       <div class="order-customer-row">
         <label for="orderCustomerPhone">رقم موبايلك</label>
-        <input id="orderCustomerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx (اختياري)">
+        <input id="orderCustomerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
       </div>
-      <p class="order-customer-hint">الاسم والرقم اختياريين — بيساعدونا نعرف طلبك ونتواصل معاك.</p>
+      <p class="order-customer-hint">اكتب اسمك ورقم موبايلك — بيهم تعرف تتابع طلبك بعد كده.</p>
     </div>
     <div class="numbers-list">
       <a href="#" class="number-item" id="officeNumber">📞 01067070423 (المكتب)</a>
@@ -1228,9 +1324,11 @@ body.hide-price .notifications-sidebar{display:none;}
   <div class="numbers-content">
     <button class="numbers-close" onclick="closeTrackModal()">×</button>
     <h2 class="numbers-title">تتبع طلبك</h2>
-    <p class="track-hint">اكتب رقم الطلب اللي ظهرلك بعد الإرسال</p>
-    <div class="track-input-row">
-      <input type="text" id="trackInput" inputmode="numeric" placeholder="مثال: 1042">
+    <p class="track-hint">اكتب اسمك ورقم موبايلك زي ما بعتهم في الطلب (ورقم الطلب لو معاك)</p>
+    <div class="track-input-row" style="flex-direction:column;gap:8px;">
+      <input type="text" id="trackName" placeholder="اسمك">
+      <input type="tel" id="trackPhone" inputmode="tel" placeholder="رقم موبايلك 01xxxxxxxxx">
+      <input type="text" id="trackInput" inputmode="numeric" placeholder="رقم الطلب (اختياري)">
       <button class="track-go" onclick="doTrackOrder()">اعرض الحالة</button>
     </div>
     <div id="trackResult" class="track-result"></div>
@@ -1262,7 +1360,7 @@ const PASSWORDS = {
 };
 
 // إعدادات التطبيق
-const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbwRnTjxeZKib-CnWSm7ZH-qGB5C7c9pA05n370-Jnyl5Q3C2Jh9z06Y5wipOXfmKHsmOg/exec";
+const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbz4HeqtfuAxf1xgpg0D26r2StKwrs4F_RSrOhn1tjl9npbEjavSSzUykSBiN4xaQYC2bQ/exec";
 
 // متغيرات التطبيق
 let productsData = [];
@@ -2761,7 +2859,24 @@ var LOCAL_IMAGES = [
         at: new Date().toISOString()
       }));
     } catch (e) { /* تجاهل */ }
+    pushOrderHistory({
+      orderId: String(orderId),
+      status: status || 'قيد التجهيز',
+      total: order ? order.finalTotal : 0,
+      at: new Date().toISOString()
+    });
     renderBanner(orderId, status);
+  }
+
+  /* كل الطلبات اللي اتسجلت على الجهاز ده — لشاشة «فواتيري» */
+  function pushOrderHistory(entry) {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('jannaOrders') || '[]') || []; } catch (e) { list = []; }
+    if (!Array.isArray(list)) list = [];
+    list = list.filter(function (x) { return x && String(x.orderId) !== String(entry.orderId); });
+    list.push(entry);
+    if (list.length > 50) list = list.slice(list.length - 50);
+    try { localStorage.setItem('jannaOrders', JSON.stringify(list)); } catch (e) { /* تجاهل */ }
   }
 
   function getLastOrder() {
@@ -2795,6 +2910,7 @@ var LOCAL_IMAGES = [
         '<div class="order-no" id="orderNoValue">' + data.orderId + '</div>' +
         '<div class="order-status-line">الحالة: <strong>' + (data.status || 'قيد التجهيز') + '</strong></div>' +
         '<p class="order-note">احتفظ بالرقم ده عشان تعرف حالة طلبك في أي وقت.<br>بنفتح واتساب دلوقتي لإرسال الطلب للمحل.</p>' +
+        '<p class="order-note order-follow">تحب تتابع الشحنة؟ ادخل اسمك ورقم موبايلك في «تتبع الطلب» (اختياري).</p>' +
         '<div class="password-buttons">' +
         '  <button type="button" onclick="openWhatsAppNow()">📤 افتح واتساب</button>' +
         '  <button type="button" onclick="closeOrderConfirm(); openTrackModal();">📦 تتبع الطلب</button>' +
@@ -2826,6 +2942,39 @@ var LOCAL_IMAGES = [
 
   /* ---------- الإرسال ---------- */
   /* ---------- بيانات العميل (اسم + رقم) ---------- */
+  function customerNameValue() {
+    var el = document.getElementById('orderCustomerName');
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function customerPhoneValue() {
+    var el = document.getElementById('orderCustomerPhone');
+    return el ? normalizeDigits(el.value) : '';
+  }
+
+  /* الاسم والرقم إجباريين قبل أي رقم واتساب — عليهم التتبع */
+  window.ordRequireName = function () {
+    if (!customerNameValue()) {
+      try { if (typeof showToast === 'function') showToast('اكتب اسمك الأول'); } catch (e) { /* تجاهل */ }
+      var el = document.getElementById('orderCustomerName');
+      if (el) { try { el.focus(); el.scrollIntoView({ block: 'center' }); } catch (e) { /* تجاهل */ } }
+      return false;
+    }
+    if (customerPhoneValue().length < 8) {
+      try { if (typeof showToast === 'function') showToast('اكتب رقم موبايلك'); } catch (e) { /* تجاهل */ }
+      var ph = document.getElementById('orderCustomerPhone');
+      if (ph) { try { ph.focus(); ph.scrollIntoView({ block: 'center' }); } catch (e) { /* تجاهل */ } }
+      return false;
+    }
+    return true;
+  };
+
+  document.addEventListener('click', function (ev) {
+    var a = (ev.target && ev.target.closest) ? ev.target.closest('#numbersModal a[href*="wa.me"]') : null;
+    if (!a) return;
+    if (!window.ordRequireName()) { ev.preventDefault(); ev.stopPropagation(); }
+  }, true);
+
   function saveCustomerFields() {
     var nameEl = el('orderCustomerName'), phoneEl = el('orderCustomerPhone');
     var data = {
@@ -2868,6 +3017,7 @@ var LOCAL_IMAGES = [
       var finalHref = href;
       if (res && res.ok && res.orderId) {
         saveLastOrder(res.orderId, res.status, order);
+        try { if (window.JannaCart && window.JannaCart.clearAfterOrder) window.JannaCart.clearAfterOrder(); } catch (e) { /* تجاهل */ }
         finalHref = withOrderNumber(href, res.orderId);
         pendingHref = finalHref;
         showConfirm({ ok: true, orderId: res.orderId, status: res.status });
@@ -2926,8 +3076,8 @@ var LOCAL_IMAGES = [
     if (!box) return;
 
     if (!data || !data.ok) {
-      var msg = (data && data.error === 'not_found')
-        ? 'مفيش طلب بالرقم ده. راجع الرقم اللي وصلك بعد الإرسال.'
+      var msg = (data && (data.error === 'not_found' || data.error === 'need_name_phone'))
+        ? 'مفيش طلب بالبيانات دي. راجع الاسم ورقم الموبايل.'
         : 'مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني بعد شوية.';
       box.innerHTML = '<div class="track-error">❌ ' + msg + '</div>';
       return;
@@ -2964,17 +3114,30 @@ var LOCAL_IMAGES = [
     box.innerHTML = html;
   }
 
+  function savedCustomer() {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}') || {}; } catch (e) { c = {}; }
+    return c || {};
+  }
+
   function doTrack(orderId, silent) {
     var id = normalizeDigits(orderId);
     var box = el('trackResult');
+    var nameEl = el('trackName'), phoneEl = el('trackPhone');
+    var c = savedCustomer();
+    var name = (nameEl && nameEl.value ? nameEl.value : (c.name || '')).trim();
+    var phone = normalizeDigits(phoneEl && phoneEl.value ? phoneEl.value : (c.phone || ''));
 
-    if (!id) {
-      if (!silent && box) box.innerHTML = '<div class="track-error">اكتب رقم الطلب الأول.</div>';
+    if (!name || !phone) {
+      if (!silent && box) {
+        box.innerHTML = '<div class="track-error">اكتب اسمك ورقم موبايلك زي ما بعتهم في الطلب.</div>';
+        if (!name && nameEl) nameEl.focus(); else if (phoneEl) phoneEl.focus();
+      }
       return;
     }
     if (!silent && box) box.innerHTML = '<div class="track-loading">جاري البحث...</div>';
 
-    postJson({ action: 'track', orderId: id }).then(function (res) {
+    postJson({ action: 'track', orderId: id, name: name, phone: phone }).then(function (res) {
       renderTrack(res, id);
       if (res && res.ok) {
         var last = getLastOrder();
@@ -2994,6 +3157,10 @@ var LOCAL_IMAGES = [
     if (!m) return;
     m.style.display = 'block';
     var last = getLastOrder();
+    var c = savedCustomer();
+    var nameEl = el('trackName'), phoneEl = el('trackPhone');
+    if (nameEl && !nameEl.value && c.name) nameEl.value = c.name;
+    if (phoneEl && !phoneEl.value && c.phone) phoneEl.value = c.phone;
     var input = el('trackInput');
     if (last && input && !input.value) input.value = last.orderId;
     var box = el('trackResult');
@@ -3026,17 +3193,19 @@ var LOCAL_IMAGES = [
 
   function adminErrorText(res) {
     var e = (res && res.error) || 'failed';
-    if (e === 'admin_disabled') return 'الإدارة مش مفعّلة. لازم يتظبط باسورد الإدارة (ADMIN_PASS) في إعدادات السكربت.';
+    if (e === 'admin_disabled') return 'شاشة الإدارة مش متظبطة على السيرفر. شغّل setupOrders مرة واحدة من محرّر Apps Script.';
     if (e === 'admin_locked') return 'محاولات كتير غلط. جرّب تاني بعد ' + ((res && res.retryInMinutes) || 60) + ' دقيقة.';
     if (e === 'wrong_password') return 'الباسورد غلط.' + ((res && res.remaining) ? ' فاضل ' + res.remaining + ' محاولة قبل ما يتقفل مؤقتًا.' : '');
-    if (e === 'not_found') return 'مفيش طلب بالرقم ده.';
+    if (e === 'not_found') return 'مفيش طلب بالبيانات دي.';
+    if (e === 'need_name_phone') return 'لازم الاسم ورقم الموبايل مع بعض.';
     if (e === 'bad_status') return 'اختار حالة من الأربعة.';
     if (e === 'bad_waybill') return 'لينك البوليصة لازم يبدأ بـ http.';
     if (e === 'missing_id') return 'اكتب رقم الطلب.';
     if (e === 'no_image') return 'مفيش صورة اتقرت. جرّب تصور تاني.';
     if (e === 'too_big') return 'الصورة كبيرة أوي. جرّب تصورها تاني.';
     if (e === 'timeout') return 'النت بطيء. جرّب تاني.';
-    return 'حصلت مشكلة. جرّب تاني.';
+    if (e === 'unknown_action') return 'السيرفر مش عارف الطلب ده — السكربت مش متحدّث. الصق Code.gs الجديد وشغّل setupOrders.';
+    return 'حصلت مشكلة: ' + String(e).slice(0, 140);
   }
 
   function buildAdminPanel() {
@@ -3390,7 +3559,6 @@ var LOCAL_IMAGES = [
     inp = document.createElement('input');
     inp.type = 'file';
     inp.accept = 'image/*';
-    inp.setAttribute('capture', 'environment');
     inp.id = 'adminWaybillFile';
     inp.style.display = 'none';
     inp.addEventListener('change', onWaybillPicked);
@@ -3487,17 +3655,20 @@ var LOCAL_IMAGES = [
     if (/[?&]admin=1(&|$)/.test(location.search)) window.openAdmin();
 
     var last = getLastOrder();
+    var cust = savedCustomer();
     if (last && last.orderId) {
       renderBanner(last.orderId, last.status);
-      doTrack(last.orderId, true);
+      if (cust && cust.name && cust.phone) doTrack(last.orderId, true);
     }
 
-    var input = el('trackInput');
-    if (input) {
-      input.addEventListener('keypress', function (e) {
-        if (e.key === 'Enter') { e.preventDefault(); window.doTrackOrder(); }
-      });
-    }
+    ['trackInput', 'trackName', 'trackPhone'].forEach(function (tid) {
+      var input = el(tid);
+      if (input) {
+        input.addEventListener('keypress', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); window.doTrackOrder(); }
+        });
+      }
+    });
 
     // إعادة ربط أزرار الأرقام لو النافذة اتفتحت من جديد
     var observer = setInterval(function () {
@@ -3642,16 +3813,15 @@ var LOCAL_IMAGES = [
     }
   }
 
-  /* ٢) الكسور أصغر + الأرقام معزولة LTR */
+  /* ٢) الأرقام معزولة LTR وبحجم واحد — من غير كسور صغيرة */
   function decoratePrices(scope) {
-    var prices = (scope || document).querySelectorAll('.product-price, #productsTotal, .total-amount');
+    var prices = (scope || document).querySelectorAll('.product-price, #productsTotal, .total-amount, #finalTotalBreakdown, #shippingCostBreakdown');
     for (var i = 0; i < prices.length; i++) {
       var el = prices[i];
-      if (el.querySelector('.price-dec')) continue;
+      if (el.querySelector('.price-num')) continue;
       var html = el.innerHTML;
-      if (!/\d\.\d{2}/.test(html)) continue;
-      el.innerHTML = html.replace(/(\d[\d,]*)\.(\d{2})(?![\d])/g,
-        '<span class="price-num">$1<span class="price-dec">.$2</span></span>');
+      if (!/\d/.test(html)) continue;
+      el.innerHTML = html.replace(/(\d[\d,]*(?:\.\d+)?)/g, '<span class="price-num">$1</span>');
     }
   }
 
@@ -4220,6 +4390,7 @@ window.ORDERS_SHIPPING = 0;
       }
     }
     save(map);
+    try { localStorage.setItem('jannaNewCount', String(fresh)); } catch (e) { /* تجاهل */ }
     return fresh;
   }
 
@@ -4302,6 +4473,544 @@ window.ORDERS_SHIPPING = 0;
   else init();
 
   window.JannaNewToday = { count: scan, message: messageFor };
+})();
+
+</script>
+<script>
+/* ============================================================
+   وضع الباسورد (المندوب) — من غير أي كلام عن زيادة أو هامش
+   ------------------------------------------------------------
+   الكود الأصلي بيطلّع تنبيه بعد الباسورد زي «تم عرض الأسعار مع
+   زيادة 15% …» أو «مع زيادة 4 جنيه …» أو «الأصلية بدون زيادات».
+   هنا بنمنع التنبيه ده خالص: الباسورد يفتح، الأسعار تظهر عادية،
+   ومفيش أي كلمة عن زيادة أو هامش أو وضع مندوب.
+   باقي التنبيهات (زي «كلمة السر خاطئة») شغالة زي ما هي.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var HIDE = /زيادة|بدون زيادات|تم عرض الأسعار|هامش|وضع المندوب|تم استعادة السلة المحفوظة/;
+
+  var origToast = window.showToast;
+  if (typeof origToast === 'function') {
+    window.showToast = function (msg) {
+      if (HIDE.test(String(msg == null ? '' : msg))) return;
+      return origToast.apply(this, arguments);
+    };
+  }
+
+  /* لو ظهر أي عنصر فيه نفس الكلام، بنخفيه */
+  function sweep() {
+    var els = document.querySelectorAll('#toast, .price-mode-note, #priceModeNote');
+    for (var i = 0; i < els.length; i++) {
+      var t = els[i].innerText || '';
+      if (HIDE.test(t)) els[i].style.display = 'none';
+    }
+  }
+
+  function init() { try { sweep(); } catch (e) { /* تجاهل */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setInterval(init, 1500);
+})();
+
+</script>
+<script>
+/* ============================================================
+   السلة بتفضل محفوظة — بتترجع لوحدها بعد الريفريش أو قفل الصفحة
+   ------------------------------------------------------------
+   * بنحفظ السلة في localStorage (نفس مفتاح «savedCart» اللي
+     المتجر بيستعمله أصلاً) بعد أي إضافة/تعديل/حذف.
+   * لو منتج اتشال من الشيت، بيتشال بهدوء من السلة المحفوظة
+     من غير ما السلة كلها تضيع.
+   * القاعدة: السلة تتفضّى بس لما العميل يمسحها بنفسه، أو بعد ما
+     الطلب يتسجل بنجاح (ياخد رقم طلب) — وقتها بنفضّيها عشان
+     مايطلبش نفس الحاجة مرتين.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var KEY = 'savedCart';
+
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch (e) { /* تجاهل */ }
+  }
+
+  function wrap(name) {
+    var orig = window[name];
+    if (typeof orig !== 'function') return;
+    window[name] = function () {
+      var out = orig.apply(this, arguments);
+      try { persist(); } catch (e) { /* تجاهل */ }
+      return out;
+    };
+  }
+
+  ['addToCart', 'addToCartFromInput', 'updateCartItem', 'removeFromCart', 'deleteCartItem', 'clearCart'].forEach(wrap);
+
+  /* العدّاد الوحيد في الشريط السفلي */
+  var origCount = window.updateCartCount;
+  if (typeof origCount === 'function') {
+    window.updateCartCount = function () {
+      var out = origCount.apply(this, arguments);
+      try {
+        var n = 0;
+        for (var k in cart) if (Object.prototype.hasOwnProperty.call(cart, k)) n += Number(cart[k]) || 0;
+        var badge = document.getElementById('navCartCount');
+        if (badge) { badge.innerText = n; badge.style.display = n > 0 ? 'flex' : 'none'; }
+      } catch (e) { /* تجاهل */ }
+      return out;
+    };
+  }
+
+  /* شيل المنتجات اللي مش موجودة في الشيت */
+  function prune() {
+    if (typeof productsData === 'undefined' || !productsData || !productsData.length) return;
+    if (typeof cart === 'undefined' || !cart) return;
+    var ids = {};
+    for (var i = 0; i < productsData.length; i++) {
+      if (productsData[i] && productsData[i].id) ids[productsData[i].id] = 1;
+    }
+    var changed = false;
+    for (var id in cart) {
+      if (!Object.prototype.hasOwnProperty.call(cart, id)) continue;
+      if (!ids[id]) { delete cart[id]; changed = true; }
+    }
+    if (changed) {
+      try { if (typeof updateCartCount === 'function') updateCartCount(); } catch (e) { /* تجاهل */ }
+      persist();
+    }
+  }
+
+  function clearAfterOrder() {
+    try {
+      if (typeof cart !== 'undefined') {
+        for (var k in cart) if (Object.prototype.hasOwnProperty.call(cart, k)) delete cart[k];
+      }
+      if (typeof updateCartCount === 'function') updateCartCount();
+      localStorage.removeItem(KEY);
+    } catch (e) { /* تجاهل */ }
+  }
+
+  window.JannaCart = { persist: persist, prune: prune, clearAfterOrder: clearAfterOrder };
+
+  function init() {
+    setTimeout(prune, 1800);
+    setTimeout(prune, 4500);
+    try { persist(); } catch (e) { /* تجاهل */ }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+<script>
+/* ============================================================
+   إظهار الأسعار — الزرار الأصفر بيفضل مثبت + زرار «أظهر السعر»
+   ------------------------------------------------------------
+   * #showPricesBar بقى ثابت فوق الشريط السفلي (CSS)، فمش بيختفي
+     بالسكرول.
+   * كل منتج سعره مخفي بيظهر مكانه زرار «👁️ أظهر السعر» بيفتح
+     نفس نافذة الباسورد.
+   * باسورد الأسعار بقى منفصل عن باسورد الإدارة:
+       - كشف الأسعار: 1234
+       - باسورد الإدارة: 010065 (زي ما هو)
+     لو عايز تغيّر باسورد الأسعار: غيّر السطر REVEAL_PASS وبس.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var REVEAL_PASS = '1234';
+  var AS_BASE = '2026';
+
+  var origCheck = window.checkPassword;
+  if (typeof origCheck === 'function') {
+    window.checkPassword = function () {
+      try {
+        var inp = document.getElementById('passwordInput');
+        var raw = inp ? String(inp.value || '') : '';
+        var v = (typeof convertArabicToEnglishNumbers === 'function') ? convertArabicToEnglishNumbers(raw) : raw;
+        if (String(v).trim() === REVEAL_PASS) inp.value = AS_BASE;
+      } catch (e) { /* تجاهل */ }
+      return origCheck.apply(this, arguments);
+    };
+  }
+
+  function addButtons() {
+    var cards = document.querySelectorAll('#products-container .product-item');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.querySelector('.show-price-btn')) continue;
+      var info = card.querySelector('.product-info');
+      if (!info) continue;
+      var priceEl = info.querySelector('.product-price');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'show-price-btn';
+      btn.innerHTML = '👁️ أظهر السعر';
+      btn.onclick = function () { if (typeof showPasswordModal === 'function') showPasswordModal(); };
+      if (priceEl && priceEl.parentNode) priceEl.parentNode.insertBefore(btn, priceEl);
+      else info.appendChild(btn);
+    }
+  }
+
+  var origRender = window.renderProducts;
+  if (typeof origRender === 'function') {
+    window.renderProducts = function () {
+      var out = origRender.apply(this, arguments);
+      setTimeout(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }, 0);
+      return out;
+    };
+  }
+
+  var origToggle = window.togglePricesVisibility;
+  if (typeof origToggle === 'function') {
+    window.togglePricesVisibility = function () {
+      var out = origToggle.apply(this, arguments);
+      setTimeout(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }, 0);
+      return out;
+    };
+  }
+
+  function init() { try { addButtons(); } catch (e) { /* تجاهل */ } }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(init, 1200);
+})();
+
+</script>
+<script>
+/* ============================================================
+   «في منتجات جديدة» + حالة الاتصال + الشريط العلوي للتنقل
+   ------------------------------------------------------------
+   * المقارنة: بنحفظ بصمة كل اسم منتج أول ما نشوفه (jannaNewSeen).
+     في كل زيارة بنقارن قائمة الشيت الحالية بالبصمات المحفوظة:
+     أي اسم مش موجود = منتج جديد بعد آخر زيارة.
+   * لو فيه جديد: تنبيه «🆕 في N منتجات جديدة — اضغط تحديث» +
+     رقم على زرار «تحديث» في الهيدر. الزرار بينزّل الشيت من
+     جديد (forceUpdate) وبعدها التنبيه بيختفي.
+   * لو النت واقف: تنبيه «⚠️ مفيش اتصال — بتشوف آخر نسخة».
+   * الشريط العلوي (الرئيسية / الأقسام / كل المنتجات) بيظهر مثبت
+     أول ما تنزل في الصفحة.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var COUNT_KEY = 'jannaNewCount';
+
+  function arNum(n) {
+    var d = '٠١٢٣٤٥٦٧٨٩';
+    return String(n).replace(/[0-9]/g, function (c) { return d[+c]; });
+  }
+
+  function el(id) { return document.getElementById(id); }
+
+  /* ---------- شريط التنقل المثبت ---------- */
+  function buildMenu() {
+    if (el('mainMenuBar')) return;
+    var bar = document.createElement('div');
+    bar.id = 'mainMenuBar';
+    bar.className = 'main-menu-bar';
+    bar.innerHTML =
+      '<a class="main-menu-item" href="index.html">🏠 الرئيسية</a>' +
+      '<button type="button" class="main-menu-item" id="menuCats">🗂️ الأقسام</button>' +
+      '<button type="button" class="main-menu-item" id="menuAll">📦 كل المنتجات</button>';
+    document.body.appendChild(bar);
+
+    var cats = el('menuCats'), all = el('menuAll');
+    if (cats) cats.onclick = function () {
+      if (typeof showCategoriesView === 'function') showCategoriesView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    if (all) all.onclick = function () {
+      if (typeof showProductsView === 'function') showProductsView('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+  }
+
+  function syncMenu() {
+    var bar = el('mainMenuBar');
+    if (!bar) return;
+    if (window.scrollY > 180) bar.classList.add('on');
+    else bar.classList.remove('on');
+  }
+
+  /* ---------- تنبيه المنتجات الجديدة ---------- */
+  function newCount() {
+    var n = Number(localStorage.getItem(COUNT_KEY) || 0);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function showNewNotice(count) {
+    var badge = el('update-count');
+    if (badge) {
+      badge.innerText = count;
+      badge.style.display = count > 0 ? 'flex' : 'none';
+    }
+    var bar = el('newProductsNotice');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'newProductsNotice';
+      bar.className = 'new-products-notice';
+      var anchor = el('products-container');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(bar, anchor);
+      else document.body.appendChild(bar);
+    }
+    bar.style.display = count > 0 ? 'flex' : 'none';
+    if (count > 0) {
+      bar.innerHTML =
+        '<span class="npn-text">🆕 في ' + arNum(count) + ' منتجات جديدة</span>' +
+        '<button type="button" class="npn-btn">اضغط تحديث</button>';
+      bar.querySelector('.npn-btn').onclick = doUpdate;
+    }
+  }
+
+  function doUpdate() {
+    try {
+      if (typeof forceUpdate === 'function') forceUpdate();
+      else {
+        var btn = el('updateBtn');
+        if (btn) btn.click();
+      }
+    } catch (e) { /* تجاهل */ }
+    setTimeout(function () {
+      try { localStorage.setItem(COUNT_KEY, '0'); } catch (e) { /* تجاهل */ }
+      showNewNotice(0);
+    }, 1600);
+  }
+
+  /* ---------- حالة الاتصال ---------- */
+  function showOffline(off) {
+    var bar = el('offlineNotice');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'offlineNotice';
+      bar.className = 'offline-notice';
+      bar.innerText = '⚠️ مفيش اتصال بالإنترنت — اللي شايفه آخر نسخة محفوظة';
+      document.body.appendChild(bar);
+    }
+    bar.style.display = off ? 'block' : 'none';
+  }
+
+  function init() {
+    buildMenu();
+    syncMenu();
+    window.addEventListener('scroll', syncMenu, { passive: true });
+    showOffline(navigator.onLine === false);
+    window.addEventListener('online', function () { showOffline(false); });
+    window.addEventListener('offline', function () { showOffline(true); });
+    showNewNotice(newCount());
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  setTimeout(function () { try { syncMenu(); showNewNotice(newCount()); } catch (e) { /* تجاهل */ } }, 1500);
+})();
+
+</script>
+<script>
+/* ============================================================
+   «فواتيري» — شاشة الفاتورة من الشريط السفلي
+   ------------------------------------------------------------
+   * بتعرض حاجتين من نفس الجهاز (localStorage) وبس:
+       1) طلباتك اللي اتسجلت (رقم الطلب · التاريخ · الإجمالي · الحالة)
+       2) الفواتير المحفوظة (زرار «احفظ الفاتوره بتاريخ»)
+   * مفيش أي قراءة لبيانات عملاء تانيين.
+   * الفتح بيستخدم دوال الموقع الأصلية (loadSavedInvoice / sendSavedInvoice
+     / deleteSavedInvoice) فمفيش أي تغيير في السكربت الأصلي.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var ORDERS_KEY = 'jannaOrders';
+  var INVOICES_KEY = 'savedInvoices';
+
+  function el(id) { return document.getElementById(id); }
+
+  function readJson(key, fallback) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || 'null');
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  function arDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var dd = ('0' + d.getDate()).slice(-2);
+    var mm = ('0' + (d.getMonth() + 1)).slice(-2);
+    var hh = ('0' + d.getHours()).slice(-2);
+    var mi = ('0' + d.getMinutes()).slice(-2);
+    return dd + '/' + mm + '/' + d.getFullYear() + ' - ' + hh + ':' + mi;
+  }
+
+  function money(n) {
+    var v = Number(n || 0);
+    return (Math.round(v * 100) / 100).toFixed(2);
+  }
+
+  function esc(t) {
+    return String(t == null ? '' : t)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function buildModal() {
+    if (el('invoicesModal')) return el('invoicesModal');
+    var d = document.createElement('div');
+    d.id = 'invoicesModal';
+    d.className = 'numbers-modal';
+    d.innerHTML =
+      '<div class="numbers-content">' +
+      '  <button class="numbers-close" type="button" onclick="closeInvoices()">×</button>' +
+      '  <h2 class="numbers-title">🧾 فواتيري</h2>' +
+      '  <div id="invoicesBody"></div>' +
+      '</div>';
+    document.body.appendChild(d);
+    return d;
+  }
+
+  function render() {
+    var box = el('invoicesBody');
+    if (!box) return;
+
+    var orders = readJson(ORDERS_KEY, []);
+    var invoices = readJson(INVOICES_KEY, []);
+    if (!Array.isArray(orders)) orders = [];
+    if (!Array.isArray(invoices)) invoices = [];
+
+    var html = '<h3 class="inv-sec-title">طلباتك المسجّلة</h3>';
+
+    if (!orders.length) {
+      html += '<p class="inv-empty">مفيش طلبات مسجّلة على الجهاز ده لسه.</p>';
+    } else {
+      orders.slice().reverse().forEach(function (o) {
+        html +=
+          '<div class="inv-row">' +
+          '  <div class="inv-main">' +
+          '    <div class="inv-no">طلب رقم <strong dir="ltr" style="unicode-bidi:isolate;">' + esc(o.orderId) + '</strong></div>' +
+          '    <div class="inv-meta"><span dir="ltr" style="unicode-bidi:isolate;">' + esc(arDate(o.at)) + '</span></div>' +
+          '    <div class="inv-meta">الإجمالي: <strong dir="ltr" style="unicode-bidi:isolate;">' + money(o.total) + '</strong> جنيه</div>' +
+          '    <div class="inv-status">' + esc(o.status || 'قيد التجهيز') + '</div>' +
+          '  </div>' +
+          '  <div class="inv-actions">' +
+          '    <button type="button" class="inv-btn" onclick="invoicesTrack(\'' + esc(o.orderId) + '\')">📦 تتبع</button>' +
+          '  </div>' +
+          '</div>';
+      });
+    }
+
+    html += '<h3 class="inv-sec-title">الفواتير المحفوظة</h3>';
+
+    if (!invoices.length) {
+      html += '<p class="inv-empty">مفيش فواتير محفوظة. من السلة اضغط «💾 احفظ الفاتوره بتاريخ».</p>';
+    } else {
+      invoices.slice().reverse().forEach(function (inv, i) {
+        var idx = invoices.length - 1 - i;
+        var count = (inv && inv.items) ? inv.items.length : 0;
+        html +=
+          '<div class="inv-row">' +
+          '  <div class="inv-main">' +
+          '    <div class="inv-no">فاتورة محفوظة</div>' +
+          '    <div class="inv-meta">' + esc(inv.date || '') + '</div>' +
+          '    <div class="inv-meta">' + count + ' صنف · الإجمالي: <strong dir="ltr" style="unicode-bidi:isolate;">' + money(inv.finalTotal) + '</strong> جنيه</div>' +
+          '  </div>' +
+          '  <div class="inv-actions">' +
+          '    <button type="button" class="inv-btn" onclick="invoicesOpen(' + idx + ')">📂 فتح</button>' +
+          '    <button type="button" class="inv-btn" onclick="invoicesSend(' + idx + ')">📤 إرسال</button>' +
+          '    <button type="button" class="inv-btn inv-del" onclick="invoicesDelete(' + idx + ')">🗑️ حذف</button>' +
+          '  </div>' +
+          '</div>';
+      });
+    }
+
+    box.innerHTML = html;
+  }
+
+  window.openInvoices = function () {
+    buildModal();
+    render();
+    var m = el('invoicesModal');
+    if (m) m.style.display = 'block';
+  };
+
+  window.closeInvoices = function () {
+    var m = el('invoicesModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.invoicesTrack = function (orderId) {
+    window.closeInvoices();
+    var input = el('trackInput');
+    if (input) input.value = orderId || '';
+    if (typeof window.openTrackModal === 'function') window.openTrackModal();
+  };
+
+  window.invoicesOpen = function (i) {
+    window.closeInvoices();
+    if (typeof window.loadSavedInvoice === 'function') window.loadSavedInvoice(i);
+  };
+
+  window.invoicesSend = function (i) {
+    window.closeInvoices();
+    if (typeof window.sendSavedInvoice === 'function') window.sendSavedInvoice(i);
+  };
+
+  window.invoicesDelete = function (i) {
+    if (typeof window.deleteSavedInvoice === 'function') {
+      window.deleteSavedInvoice(i);
+      setTimeout(render, 60);
+    }
+  };
+})();
+
+</script>
+<script>
+/* ============================================================
+   بحث واحد بس في الصفحة
+   ------------------------------------------------------------
+   * شريط البحث اللي فوق مخفي في الأول.
+   * زرار «🔍 البحث» في الشريط السفلي بيفتحه ويركّز جوه الكتابة.
+   * زرار × جوه الشريط بيقفل البحث (وبيمسح الكلمة عشان المنتجات ترجع).
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var wrap = document.querySelector('.search-wrap');
+  var box = document.getElementById('searchBox');
+  if (!wrap || !box) return;
+
+  wrap.classList.add('search-collapsed');
+
+  function openBar() {
+    wrap.classList.remove('search-collapsed');
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    setTimeout(function () { try { box.focus(); } catch (e) { /* تجاهل */ } }, 120);
+  }
+
+  function closeBar() {
+    wrap.classList.add('search-collapsed');
+    if (box.value) {
+      box.value = '';
+      try { box.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) { /* تجاهل */ }
+    }
+    try { box.blur(); } catch (e) { /* تجاهل */ }
+  }
+
+  window.toggleSearchBar = function () {
+    if (wrap.classList.contains('search-collapsed')) openBar();
+    else closeBar();
+  };
+
+  /* زرار × جوه شريط البحث */
+  var closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'search-close-btn';
+  closeBtn.setAttribute('aria-label', 'اقفل البحث');
+  closeBtn.innerHTML = '×';
+  closeBtn.onclick = closeBar;
+  var row = wrap.querySelector('.search-row') || wrap;
+  row.appendChild(closeBtn);
 })();
 
 </script>
