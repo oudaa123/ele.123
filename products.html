@@ -626,11 +626,32 @@ body.hide-price .notifications-sidebar{display:none;}
   box-shadow:0 6px 16px rgba(111,31,192,.35);
 }
 .my-order-banner{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  margin:10px 12px 0;padding:11px 14px;border-radius:16px;
-  background:linear-gradient(145deg,#f4ecff,#e9dbff);
-  border:1px solid #e2d2ff;box-shadow:var(--shadow-sm);
+  position:sticky;top:0;z-index:900;
+  margin:10px 12px 14px;padding:11px 14px 13px;border-radius:16px;
+  background:linear-gradient(145deg,#f7f1ff,#ecdeff);
+  border:1px solid #e2d2ff;box-shadow:0 6px 18px rgba(122,31,208,.14);
 }
+.mob-head{display:flex;align-items:center;gap:8px;}
+.mob-title{font-size:12px;font-weight:800;color:var(--purple-700);}
+.mob-title strong{font-size:13.5px;font-weight:900;}
+.mob-state{font-size:11px;font-weight:900;color:#c2185b;background:#ffe6ef;border-radius:99px;padding:3px 9px;margin-inline-start:auto;}
+.mob-head .my-order-btn{margin-inline-start:0;}
+.mob-track{margin:14px 6px 0;}
+.mob-rail{position:relative;height:6px;border-radius:99px;background:#e6dcf7;}
+.mob-fill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:linear-gradient(270deg,#8a2be2,#c2185b);transition:width .55s ease;}
+.mob-truck{position:absolute;top:-11px;right:0;font-size:19px;line-height:1;transition:right .55s ease;margin-right:-9px;}
+.mob-nodes{display:flex;margin-top:7px;}
+.mob-node{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mob-dot{width:19px;height:19px;border-radius:99px;background:#efe8fb;color:#a597bd;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.mob-node.done .mob-dot{background:#8a2be2;color:#fff;}
+.mob-node.cur .mob-dot{background:#c2185b;color:#fff;box-shadow:0 0 0 3px rgba(194,24,91,.16);}
+.mob-lab{font-size:9.5px;font-weight:800;color:#9a8bb4;}
+.mob-node.cur .mob-lab{color:#c2185b;}
+.mob-node.done .mob-lab{color:#7a5fb0;}
+.mob-note{margin-top:9px;font-size:12px;font-weight:800;color:#5b4a7a;text-align:center;}
+.mob-confirm{display:block;width:100%;margin-top:9px;border:0;border-radius:12px;padding:10px;background:linear-gradient(135deg,#2ecc71,#0f9d58);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
+.mob-confirm:active{transform:scale(.98);}
+.mob-confirm[disabled]{opacity:.6;}
 .my-order-text{font-size:12px;font-weight:700;color:var(--purple-700);}
 .my-order-text strong{font-size:13.5px;font-weight:900;}
 .my-order-btn{
@@ -1148,8 +1169,25 @@ body.hide-price .notifications-sidebar{display:none;}
 </header>
 
 <div id="myOrderBanner" class="my-order-banner" style="display:none;">
-  <span class="my-order-text">📦 طلبك رقم <strong id="myOrderNo"></strong> — <span id="myOrderStatus">قيد التجهيز</span></span>
-  <button class="my-order-btn" onclick="openTrackModal()">تتبع الطلب</button>
+  <div class="mob-head">
+    <span class="mob-title">📦 طلبك رقم <strong id="myOrderNo"></strong></span>
+    <span class="mob-state" id="myOrderStatus">قيد التجهيز</span>
+    <button class="my-order-btn" onclick="openTrackModal()">التفاصيل</button>
+  </div>
+  <div class="mob-track">
+    <div class="mob-rail">
+      <div class="mob-fill" id="myOrderFill"></div>
+      <div class="mob-truck" id="myOrderTruck">🚚</div>
+    </div>
+    <div class="mob-nodes" id="myOrderNodes">
+      <div class="mob-node" data-i="0"><span class="mob-dot">✓</span><span class="mob-lab">اتسجل</span></div>
+      <div class="mob-node" data-i="1"><span class="mob-dot">📦</span><span class="mob-lab">اتجهّز</span></div>
+      <div class="mob-node" data-i="2"><span class="mob-dot">🚚</span><span class="mob-lab">اتشحن</span></div>
+      <div class="mob-node" data-i="3"><span class="mob-dot">🏠</span><span class="mob-lab">اتسلّم</span></div>
+    </div>
+  </div>
+  <div class="mob-note" id="myOrderNote"></div>
+  <button type="button" id="myOrderConfirm" class="mob-confirm" style="display:none;" onclick="confirmMyOrder()">✅ استلمت طلبي</button>
 </div>
 
 <div class="notifications-sidebar">
@@ -1382,7 +1420,7 @@ const PASSWORDS = {
 };
 
 // إعدادات التطبيق
-const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbzb6iaPXUTxo4MbUhv7fUNZcjeHlxlPmcbGysEwLgN9idXeyy2uMEc53R4bWJ97hNmmxA/exec";
+const SCRIPT_PRODUCTS_URL = "https://script.google.com/macros/s/AKfycbyjjW-3dy4Y_hYgeELCvG7tqwb_3iWQ8KwN2CXXCZ5XokCsbY-iXBt_Xa1Fw2jB1yg2kA/exec";
 
 // متغيرات التطبيق
 let productsData = [];
@@ -2831,7 +2869,7 @@ var LOCAL_IMAGES = [
   }
 
   // أوامر آمنة يتكرر إرسالها لو حصل تايم أوت (مش بتنشئ حاجة جديدة)
-  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, track: 1, promo: 1 };
+  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, track: 1, promo: 1, confirmDelivery: 1 };
 
   function postJson(payload, timeoutMs) {
     var t = timeoutMs || POST_TIMEOUT;
@@ -2973,14 +3011,78 @@ var LOCAL_IMAGES = [
     try { return JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || 'null'); } catch (e) { return null; }
   }
 
+  /* شريط الحالة: أربع محطات والعربية بتتحرك مع الحالة */
+  var MOB_STEPS = ['قيد التجهيز', 'تم التجهيز', 'تم الشحن', 'تم التسليم'];
+  var MOB_NOTES = [
+    'طلبك اتسجل، وهنبدأ نجهّزه',
+    'بنجهّز طلبك في المخزن',
+    'شحنتك في الطريق إليك',
+    'تم استلام شحنتك، شكرًا يا فندم'
+  ];
+
+  function mobStepOf(status) {
+    var i = MOB_STEPS.indexOf(String(status || '').trim());
+    return i < 0 ? 0 : i;
+  }
+
+  function pinOrderBanner() {
+    var bar = el('myOrderBanner');
+    var head = document.querySelector('header');
+    if (bar && head) bar.style.top = (head.offsetHeight || 0) + 'px';
+  }
+
   function renderBanner(orderId, status) {
     var bar = el('myOrderBanner');
     if (!bar) return;
     var no = el('myOrderNo'), st = el('myOrderStatus');
+    var step = mobStepOf(status);
     if (no) no.innerText = orderId;
-    if (st) st.innerText = status || 'قيد التجهيز';
-    bar.style.display = 'flex';
+    if (st) st.innerText = MOB_STEPS[step];
+
+    var pct = (step / (MOB_STEPS.length - 1)) * 100;
+    var fill = el('myOrderFill'), truck = el('myOrderTruck'), note = el('myOrderNote');
+    if (fill) fill.style.width = pct + '%';
+    if (truck) truck.style.right = pct + '%';
+    if (note) note.innerText = MOB_NOTES[step];
+
+    // العميل بيعرف إنه استلم بنفسه — الزرار بيظهر بس لما الشحنة تكون في الطريق
+    var cbtn = el('myOrderConfirm');
+    if (cbtn) cbtn.style.display = (step === 2) ? 'block' : 'none';
+
+    var nodes = el('myOrderNodes');
+    if (nodes) {
+      var all = nodes.querySelectorAll('.mob-node');
+      for (var i = 0; i < all.length; i++) {
+        all[i].className = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : ''));
+      }
+    }
+    bar.style.display = 'block';
+    pinOrderBanner();
   }
+
+  window.confirmMyOrder = function () {
+    var last = getLastOrder();
+    var c = savedCustomer();
+    if (!last || !last.orderId || !c || !c.name || !c.phone) return;
+    var btn = el('myOrderConfirm');
+    if (btn) { btn.disabled = true; btn.innerText = 'بنأكد...'; }
+    postJson({ action: 'confirmDelivery', orderId: last.orderId, name: c.name, phone: normalizeDigits(c.phone) })
+      .then(function (res) {
+        if (btn) { btn.disabled = false; btn.innerText = '✅ استلمت طلبي'; }
+        if (res && res.ok) {
+          last.status = res.status;
+          try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) {}
+          renderBanner(res.orderId, res.status);
+          showToast('تم تأكيد الاستلام، شكرًا!');
+        } else if (res && res.error === 'not_shipped_yet') {
+          showToast('الطلب لسه ما اتشحنش');
+        } else if (res && res.error === 'not_found') {
+          showToast('مش لاقيين الطلب ده');
+        } else {
+          showToast('مش قادرين نأكد دلوقتي، جرّب تاني');
+        }
+      });
+  };
 
   function hideBanner() {
     var bar = el('myOrderBanner');
@@ -3236,7 +3338,8 @@ var LOCAL_IMAGES = [
           try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) {}
           renderBanner(res.orderId, res.status);
         }
-      } else if (silent) {
+      } else if (silent && res && res.error === 'not_found') {
+        // بس لو الطلب مش موجود خالص. لو النت قطع، نسيب الشريط بحالته القديمة
         hideBanner();
       }
     });
@@ -3825,6 +3928,9 @@ var LOCAL_IMAGES = [
     restoreAdminBadge();
     if (false) {
     }
+
+    pinOrderBanner();
+    window.addEventListener('resize', pinOrderBanner);
 
     ['trackInput', 'trackName', 'trackPhone'].forEach(function (tid) {
       var input = el(tid);
