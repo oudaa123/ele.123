@@ -431,6 +431,17 @@ body.hide-price .notifications-sidebar{display:none;}
   background:var(--purple-050);border-radius:8px;padding:6px 8px;text-align:center;
 }
 
+/* قفل الأسعار: يغطي كل أشكال السعر (عادي / قديم / بعد الخصم) والعرض */
+body.hide-price .product-price,
+body.hide-price .product-price.original-price,
+body.hide-price .product-price.discount-price,
+body.hide-price .promo-show-old,
+body.hide-price .promo-show-new,
+body.hide-price .quantity-input,
+body.hide-price .add-to-cart-btn,
+body.hide-price .scarce-add{display:none !important;}
+body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
+
 /* ---------- زر حفظ السلة ---------- */
 #saveCartBtn{
   display:none;position:fixed;
@@ -3526,7 +3537,11 @@ var LOCAL_IMAGES = [
 
   function startStatusPoll() {
     if (statusPollTimer) return;
-    statusPollTimer = setInterval(pollOrderStatus, 60000);
+    setTimeout(pollOrderStatus, 1500);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) setTimeout(pollOrderStatus, 300);
+    });
+    statusPollTimer = setInterval(pollOrderStatus, 30000);
   }
 
   window.openTrackModal = function () {
@@ -4681,8 +4696,8 @@ window.ORDERS_SHIPPING = 0;
     if (!cards) { host.style.display = 'none'; host.innerHTML = ''; return; }
     host.innerHTML =
       '<div class="promo-show-head">' +
-        '<div class="promo-show-title">🔥 عروض شغّالة دلوقتي</div>' +
-        '<span class="promo-show-sub">الأسعار قبل الخصم مشطوبة</span>' +
+        '<div class="promo-show-title">🔥 عرض النار — خصم 15%</div>' +
+        '<span class="promo-show-sub">لفّ وشوف كل اللي عليه عرض</span>' +
       '</div>' +
       '<div class="promo-show-view"><div class="promo-show-track" id="promoShowTrack">' + cards + '</div></div>';
     host.style.display = 'block';
