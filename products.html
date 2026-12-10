@@ -1151,9 +1151,6 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .brand-text strong{font-size:12.5px;line-height:1.25;display:block;}
 .brand-text small{font-size:9.5px;letter-spacing:.06em;}
 @media (min-width:430px){ .brand-text strong{font-size:13.5px;} }
-
-</style>
-<style>
 /* ============================================================
    تنسيق عام أهدى (زي أمازون): مسافات منتظمة، هيدر رفيع،
    وكل الشرائط بنفس الشكل.
@@ -1190,13 +1187,18 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 
 /* ---------- شريط التتبع: سطر رفيع ---------- */
 .my-order-banner{
-  position:static !important;
+  position:sticky !important;
+  top:0;
   padding:8px 12px !important;border-radius:14px !important;
   margin:8px 12px 10px !important;
   box-shadow:0 2px 10px rgba(122,31,208,.08) !important;
 }
 .promo-show{position:static !important;box-shadow:none !important;background:transparent !important;padding:0 !important;border-radius:0 !important;}
-.my-order-banner .mob-track{display:none;}
+.my-order-banner .mob-track{display:block;margin-top:7px;}
+.my-order-banner .mob-rail{height:5px;}
+.my-order-banner .mob-dot{width:17px;height:17px;font-size:9px;}
+.my-order-banner .mob-lab{font-size:9px;}
+.my-order-banner .mob-note{font-size:10px;margin-top:3px;}
 .my-order-banner .mob-head{gap:6px;}
 .mob-title{font-size:11.5px !important;}
 .mob-title strong{font-size:12.5px !important;}
@@ -1216,8 +1218,6 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 /* ---------- مسافات الأقسام ---------- */
 #scarceSection{margin-top:4px;}
 #promoShowcase{margin-top:0;}
-</style>
-<style>
 .delivered-thanks{margin:8px 12px 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(145deg,#e8f9ee,#d4f5e0);border:1px solid #b7e6c8;text-align:center;display:none;box-shadow:0 2px 10px rgba(27,122,63,.08);}
 .delivered-thanks .dt-emoji{font-size:22px;line-height:1;}
 .delivered-thanks .dt-title{font-size:14px;font-weight:900;color:#1b7a3f;margin-top:2px;}
@@ -1228,8 +1228,6 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .admin-form-grid textarea{min-height:70px;resize:vertical;}
 .admin-save-btn{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;}
 .admin-save-btn:active{transform:scale(.98);}
-</style>
-<style>
 .admin-tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
 .admin-tabs::-webkit-scrollbar{display:none;}
 .admin-tab{flex:0 0 auto;white-space:nowrap;font-size:11.5px;padding:8px 11px;}
@@ -1238,6 +1236,16 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-items-title{font-size:12px;font-weight:900;color:#5b3a86;margin-bottom:5px;}
 .track-item-line{font-size:12px;font-weight:700;color:#3b2b52;line-height:1.6;}
 .track-items-total{margin-top:6px;padding-top:6px;border-top:1px dashed #e3d7f5;font-size:12.5px;font-weight:900;color:#8a2be2;}
+.mob-state{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f3ecff;color:#6b2fb3;white-space:nowrap;}
+.mob-state.s0{background:#fff4d6;color:#8a5a00;}
+.mob-state.s1{background:#e8f2ff;color:#1554a3;}
+.mob-state.s2{background:#e6f7ec;color:#146b39;}
+.mob-state.s3{background:#e8f9ee;color:#1b7a3f;}
+.track-recent{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin-top:4px;}
+.track-recent::-webkit-scrollbar{display:none;}
+.track-chip{flex:0 0 auto;border:1px solid #e3d7f5;background:#fff;color:#5b3a86;font-family:inherit;font-weight:800;font-size:11px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;}
+.track-chip.cur{background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;border-color:transparent;}
+.track-input-row input.locked{background:#f6f2ff;color:#6b2fb3;font-weight:900;}
 </style>
 </head>
 <body class="hide-price">
@@ -3296,6 +3304,8 @@ var LOCAL_IMAGES = [
     if (bar && head) bar.style.top = (head.offsetHeight || 0) + 'px';
   }
 
+  var STATE_LABEL = ['🧾 قيد التجهيز', '📦 تم التجهيز', '🚚 تم الشحن', '✅ تم التسليم'];
+
   function renderBanner(orderId, status) {
     var bar = el('myOrderBanner');
     if (!bar) return;
@@ -3304,7 +3314,10 @@ var LOCAL_IMAGES = [
     var no = el('myOrderNo'), st = el('myOrderStatus');
     var step = mobStepOf(status);
     if (no) no.innerText = orderId;
-    if (st) st.innerText = MOB_STEPS[step];
+    if (st) {
+      st.innerText = STATE_LABEL[step];
+      st.className = 'mob-state s' + step;
+    }
 
     var pct = (step / (MOB_STEPS.length - 1)) * 100;
     var fill = el('myOrderFill'), truck = el('myOrderTruck'), note = el('myOrderNote');
@@ -3516,6 +3529,7 @@ var LOCAL_IMAGES = [
     if (tp && !tp.value) tp.value = phone;
     closeCustomerPrompt();
     showToast('تمام يا ' + name + '، طلباتك هتظهر لك لوحدها');
+    try { showMyLatestOrder(); } catch (e) { /* تجاهل */ }
     var last = getLastOrder();
     if (last && last.orderId) doTrack(last.orderId, true);
   };
@@ -3544,13 +3558,20 @@ var LOCAL_IMAGES = [
   function showMyLatestOrder() {
     var c = savedCustomer();
     if (!c || !c.name || !c.phone) return;
-    var last = getLastOrder();
-    if (last && last.orderId) return;          // عنده طلب محفوظ أصلاً
     postJson({ action: 'latest', name: c.name, phone: normalizeDigits(c.phone) })
       .then(function (res) {
         if (!res || !res.ok) return;
+        var last = getLastOrder();
+        // نفس الطلب: نحدّث حالته بس. طلب جديد (مثلاً المحل سجّله بنفسه): نستبدله ونعرض الشريط
+        if (last && String(last.orderId) === String(res.orderId)) {
+          if (String(last.status) !== String(res.status)) {
+            last.status = res.status;
+            try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) { /* تجاهل */ }
+          }
+          renderBanner(res.orderId, res.status);
+          return;
+        }
         saveLastOrder(res.orderId, res.status, null);
-        renderBanner(res.orderId, res.status);
       });
   }
 
@@ -3718,6 +3739,17 @@ var LOCAL_IMAGES = [
     var html = '<div class="track-card">' +
       '<div class="track-order-no">طلب رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
 
+    // فواتير قبل كده (آخر ١٥ يوم) — يدوس على أي رقم يشوفه
+    if (data.recent && data.recent.length > 1) {
+      html += '<div class="track-recent">';
+      data.recent.forEach(function (r) {
+        var cur = String(r.orderId) === String(data.orderId);
+        html += '<button type="button" class="track-chip' + (cur ? ' cur' : '') + '" onclick="doTrack(\'' + escAttr(r.orderId) + '\', false)">' +
+          '#' + escAttr(r.orderId) + ' · ' + escAttr(r.status || '') + '</button>';
+      });
+      html += '</div>';
+    }
+
     // العميل يشوف هو طلب إيه
     if (data.items) {
       var lines = String(data.items).split('\n').filter(function (x) { return String(x).trim() !== ''; });
@@ -3833,7 +3865,11 @@ var LOCAL_IMAGES = [
     if (nameEl && !nameEl.value && c.name) nameEl.value = c.name;
     if (phoneEl && !phoneEl.value && c.phone) phoneEl.value = c.phone;
     var input = el('trackInput');
-    if (last && input && !input.value) input.value = last.orderId;
+    if (last && input && !input.value) {
+      input.value = last.orderId;
+      input.readOnly = true;
+      input.classList.add('locked');
+    }
     var box = el('trackResult');
     if (box) box.innerHTML = '';
     if (last) doTrack(last.orderId, true);
@@ -3869,6 +3905,7 @@ var LOCAL_IMAGES = [
           try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: nm, phone: phone, verified: true })); } catch (e) {}
           if (nameEl) nameEl.value = nm;
           if (passEl) passEl.value = '';
+          showMyLatestOrder();
           doTrack(orderId, false);
         } else if (box) {
           box.innerHTML = '<div class="track-error">الرقم أو الباسورد مش مظبوطين.</div>';
@@ -4280,6 +4317,31 @@ var LOCAL_IMAGES = [
   };
 
 
+
+  /* ---------- صوت تنبيه بسيط من غير أي ملف ---------- */
+  function ordBeep(times) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var t0 = ctx.currentTime;
+      var n = times || 1;
+      for (var i = 0; i < n; i++) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        o.type = 'sine';
+        o.frequency.value = i ? 660 : 880;
+        var s0 = t0 + i * 0.28;
+        g.gain.setValueAtTime(0.0001, s0);
+        g.gain.exponentialRampToValueAtTime(0.28, s0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, s0 + 0.22);
+        o.start(s0); o.stop(s0 + 0.24);
+      }
+      setTimeout(function () { try { ctx.close(); } catch (e) { /* تجاهل */ } }, 1200);
+    } catch (e) { /* تجاهل */ }
+  }
+  window.ordBeep = ordBeep;
+
   /* ---------- تنبيه الطلبات الجديدة لصاحب المحل ---------- */
   var newOrderTimer = null;
 
@@ -4291,16 +4353,30 @@ var LOCAL_IMAGES = [
     if (!isAdminDevice()) return;
     postJson({ action: 'ordersCount' }).then(function (res) {
       if (!res || !res.ok) return;
+
       var n = Number(res.newCount || 0);
       setAdminBadge(n);
+
       var prev = 0;
       try { prev = parseInt(localStorage.getItem('jannaAdminLastNew') || '0', 10) || 0; } catch (e) { prev = 0; }
       if (n > prev) {
         showToast('🔔 عندك ' + n + (n === 1 ? ' طلب جديد' : ' طلبات جديدة'));
-        try { if (navigator.vibrate) navigator.vibrate(150); } catch (e) { /* تجاهل */ }
+        try { ordBeep(2); } catch (e) { /* تجاهل */ }
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) { /* تجاهل */ }
         try { localStorage.setItem('jannaAdminNewCount', String(n)); } catch (e) { /* تجاهل */ }
       }
       try { localStorage.setItem('jannaAdminLastNew', String(n)); } catch (e) { /* تجاهل */ }
+
+      // العميل استلم طلبه؟ نبلّغ المحل
+      var lastDone = String(res.lastDelivered || '');
+      var prevDone = '';
+      try { prevDone = String(localStorage.getItem('jannaAdminLastDone') || ''); } catch (e) { prevDone = ''; }
+      if (lastDone && lastDone !== prevDone && Number(res.deliveredCount || 0) > 0) {
+        showToast('✅ العميل استلم الطلب رقم ' + lastDone);
+        try { ordBeep(3); } catch (e) { /* تجاهل */ }
+        try { if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]); } catch (e) { /* تجاهل */ }
+      }
+      if (lastDone) { try { localStorage.setItem('jannaAdminLastDone', lastDone); } catch (e) { /* تجاهل */ } }
     });
   }
 
