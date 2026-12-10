@@ -1584,7 +1584,8 @@ body.hide-price .track-items-total{display:none !important;}
     <button class="acct-btn primary" id="acctEditBtn" onclick="startEditAccount()">✏️ تغيير بياناتي</button>
     <div class="acct-edit" id="acctEdit" style="display:none">
       <input id="acctEditName" type="text" placeholder="الاسم" autocomplete="name">
-      <input id="acctEditPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel">
+      <input id="acctEditPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel" oninput="acctPhoneTyped(this.value)">
+      <div class="acct-note" id="acctLookupHint"></div>
       <div class="acct-row">
         <button class="acct-btn primary" onclick="saveAccountEdit()">حفظ</button>
         <button class="acct-btn ghost" onclick="cancelEditAccount()">إلغاء</button>
@@ -3983,6 +3984,38 @@ var LOCAL_IMAGES = [
     if (box) box.style.display = 'none';
   };
 
+  /* العميل بيكتب رقمه — بنجيب اسمه من القاعدة لو مسجل قبل كده */
+  var acctLookupTimer = null;
+  window.acctPhoneTyped = function (v) {
+    var digits = normalizeDigits(v || '');
+    var hint = el('acctLookupHint');
+    if (acctLookupTimer) { clearTimeout(acctLookupTimer); acctLookupTimer = null; }
+    if (digits.length < 10) { if (hint) hint.innerText = ''; return; }
+    if (hint) hint.innerText = 'بندوّر على رقمك…';
+    acctLookupTimer = setTimeout(function () {
+      postJson({ action: 'customerLookup', phone: digits }).then(function (res) {
+        if (!res || !res.ok || !res.found) {
+          if (hint) hint.innerText = 'رقم جديد — اكتب اسمك ونسجّله.';
+          return;
+        }
+        var nEl = el('acctEditName');
+        if (nEl && !String(nEl.value || '').trim()) nEl.value = res.name;
+        if (hint) hint.innerText = 'لقيناك يا ' + res.name + (Number(res.orders || 0) > 0 ? (' — عندك ' + res.orders + ' طلب') : '');
+      });
+    }, 450);
+  };
+
+  /* «فواتيري» من غير رقم محفوظ: بنسأله رقمه بس */
+  window.myInvoicesByPhone = function () {
+    var inp = el('invPhoneInput');
+    var digits = normalizeDigits(inp ? inp.value : '');
+    if (digits.length < 8) { showToast('اكتب رقم موبايل صح'); return; }
+    var c = savedCustomer() || {};
+    c.phone = digits;
+    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch (e) { /* تجاهل */ }
+    window.openMyInvoices();
+  };
+
   window.saveAccountEdit = function () {
     var nEl = el('acctEditName'), pEl = el('acctEditPhone');
     var name = nEl ? String(nEl.value || '').trim() : '';
@@ -4024,13 +4057,22 @@ var LOCAL_IMAGES = [
   window.openMyInvoices = function () {
     var m = el('myInvoicesModal'), box = el('myInvoicesList');
     if (m) m.style.display = 'block';
-    var c = savedCustomer();
-    if (!c || !c.name || !c.phone) {
-      if (box) box.innerHTML = '<div class="inv-empty">سجّل اسمك ورقمك الأول عشان فواتيرك تظهر هنا.</div>';
+    var c = savedCustomer() || {};
+    var lo0 = getLastOrder() || {};
+    var myPhone = normalizeDigits(c.phone || lo0.phone || '');
+    if (!myPhone) {
+      if (box) box.innerHTML =
+        '<div class="inv-empty">اكتب رقم موبايلك عشان نجيب فواتيرك.</div>' +
+        '<div style="display:flex;gap:8px;margin-top:10px;direction:rtl">' +
+          '<input id="invPhoneInput" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" ' +
+            'style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px;text-align:right">' +
+          '<button type="button" onclick="myInvoicesByPhone()" ' +
+            'style="padding:12px 18px;border-radius:12px;border:0;background:#6b21a8;color:#fff;font-weight:900;font-size:15px">اعرض</button>' +
+        '</div>';
       return;
     }
     if (box) box.innerHTML = '<div class="inv-empty">جاري التحميل…</div>';
-    postJson({ action: 'myInvoices', name: c.name, phone: normalizeDigits(c.phone) }).then(function (res) {
+    postJson({ action: 'myInvoices', name: (c.name || lo0.name || ''), phone: myPhone }).then(function (res) {
       if (!res || !res.ok) {
         /* السيرفر مش جاهز — منقفلش في وش العميل، بنعرض اللي على الجهاز */
         window.closeMyInvoices();
