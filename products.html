@@ -1260,6 +1260,24 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .admin-tabs::-webkit-scrollbar{display:none;}
 .admin-tab{flex:0 0 auto;white-space:nowrap;font-size:11.5px;padding:8px 11px;}
 
+/* ---------- شاشة العملاء ---------- */
+.cust-count{font-size:11.5px;font-weight:800;color:#8b7aa8;margin:0 0 8px;}
+.cust-row .admin-row-details span{background:#f5f0ff;border-radius:8px;padding:3px 8px;}
+.cust-btn{border:0;background:#f3edff;color:#6a1bb0;font-weight:800;font-family:inherit;border-radius:12px;padding:9px 12px;font-size:12.5px;cursor:pointer;white-space:nowrap;}
+.cust-btn:active{transform:scale(.97);}
+.cust-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;}
+.cust-actions .cust-btn{width:100%;padding:10px 6px;}
+.cust-actions .admin-del{grid-column:1 / -1;width:100%;padding:10px 6px;}
+.cust-ltr{direction:ltr;}
+.cust-pass-out{margin-top:9px;padding:9px 11px;border-radius:11px;background:#fff6d6;border:1px solid #ffe08a;font-size:12.5px;font-weight:900;color:#4a3d00;}
+.cust-pass-out .cpv{direction:ltr;display:inline-block;font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;background:#fff;border-radius:7px;padding:2px 9px;margin-inline-start:6px;font-size:13px;}
+.cust-pass-form{display:flex;gap:7px;margin-top:9px;}
+.cust-pass-form input{flex:1;min-width:0;padding:10px 11px;border:1px solid #e3d7f5;border-radius:11px;font-family:inherit;font-size:13px;background:#fff;color:#2b1b40;}
+.cust-pass-form input:focus{outline:none;border-color:#8a2be2;box-shadow:0 0 0 3px rgba(138,43,226,.14);}
+.cust-pass-form button{border:0;background:#8a2be2;color:#fff;font-weight:800;font-family:inherit;border-radius:11px;padding:0 15px;font-size:12.5px;cursor:pointer;}
+.cust-pass-form .cust-cancel{background:#f3edff;color:#6a1bb0;}
+.cust-del-armed{background:#c62828 !important;color:#fff !important;}
+
 .track-items{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#faf7ff;border:1px solid #ece2fb;text-align:right;}
 .track-items-title{font-size:12px;font-weight:900;color:#5b3a86;margin-bottom:5px;}
 .track-item-line{font-size:12px;font-weight:700;color:#3b2b52;line-height:1.6;}
@@ -3365,7 +3383,7 @@ var LOCAL_IMAGES = [
   }
 
   // أوامر آمنة يتكرر إرسالها لو حصل تايم أوت (مش بتنشئ حاجة جديدة)
-  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, track: 1, promo: 1, confirmDelivery: 1 };
+  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, adminCustomerPass: 1, adminListCustomers: 1, track: 1, promo: 1, confirmDelivery: 1 };
 
   window.postJson = postJson;            /* عشان السكربتات المضافة تقدر تنادي السيرفر */
 
@@ -5011,6 +5029,7 @@ var LOCAL_IMAGES = [
         '<div id="adminBody" style="display:none;">' +
           '<div class="admin-tabs">' +
             '<button type="button" class="admin-tab active" id="adminTabBtnOrders" onclick="adminTab(\'orders\')">📦 الطلبات</button>' +
+            '<button type="button" class="admin-tab" id="adminTabBtnClients" onclick="adminTab(\'clients\')">👥 العملاء</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnPromo" onclick="adminTab(\'promo\')">🎉 العروض</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnCustomers" onclick="adminTab(\'customers\')">📣 رسالة ترويجية</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnManual" onclick="adminTab(\'manual\')">➕ طلب يدوي</button>' +
@@ -5022,6 +5041,17 @@ var LOCAL_IMAGES = [
               '<button type="button" class="admin-refresh" onclick="adminLoad()">تحديث</button>' +
             '</div>' +
             '<div id="adminList" class="admin-list"></div>' +
+          '</div>' +
+          '<div id="adminTabClients" style="display:none;">' +
+            '<p class="admin-hint">كل العملاء اللي في شيت العملاء. دوّر بالاسم أو الرقم، وتشوف باسورد العميل أو تحط واحد جديد أو تمسح حسابه.</p>' +
+            '<div class="admin-search">' +
+              '<input id="custSearch" placeholder="اسم العميل أو رقمه">' +
+              '<button type="button" onclick="adminCustLoad()">بحث</button>' +
+              '<button type="button" class="admin-refresh" onclick="adminCustLoad()">تحديث</button>' +
+            '</div>' +
+            '<div id="custCount" class="cust-count"></div>' +
+            '<div id="custList" class="admin-list"></div>' +
+            '<div id="custListMsg" class="admin-msg"></div>' +
           '</div>' +
           '<div id="adminTabCustomers" style="display:none;">' +
             '<p class="admin-hint">اكتب رسالة وتتبعت إشعار لكل العملاء اللي فعّلوا الإشعارات على الموقع.</p>' +
@@ -5129,13 +5159,14 @@ var LOCAL_IMAGES = [
   };
 
   window.adminTab = function (tab) {
-    var panels = { orders: el('adminTabOrders'), promo: el('adminTabPromo'), customers: el('adminTabCustomers'), manual: el('adminTabManual') };
-    var btns = { orders: el('adminTabBtnOrders'), promo: el('adminTabBtnPromo'), customers: el('adminTabBtnCustomers'), manual: el('adminTabBtnManual') };
+    var panels = { orders: el('adminTabOrders'), clients: el('adminTabClients'), promo: el('adminTabPromo'), customers: el('adminTabCustomers'), manual: el('adminTabManual') };
+    var btns = { orders: el('adminTabBtnOrders'), clients: el('adminTabBtnClients'), promo: el('adminTabBtnPromo'), customers: el('adminTabBtnCustomers'), manual: el('adminTabBtnManual') };
     Object.keys(panels).forEach(function (k) {
       if (panels[k]) panels[k].style.display = (k === tab) ? 'block' : 'none';
       if (btns[k]) btns[k].className = 'admin-tab' + (k === tab ? ' active' : '');
     });
     if (tab === 'promo') window.adminPromoLoad();
+    if (tab === 'clients') window.adminCustLoad();
   };
 
   /* ---------- إشعارات الويب (OneSignal) ---------- */
@@ -5244,6 +5275,194 @@ var LOCAL_IMAGES = [
         window.adminLoad();
       } else {
         say('مش قادر أسجل الطلب: ' + (res && res.error ? res.error : 'خطأ'), true);
+      }
+    });
+  };
+
+  /* ---------- شاشة العملاء: الليستة + الباسورد + المسح ---------- */
+  var custRows = [];      // العملاء اللي معروضين دلوقتي
+  var custArmed = -1;     // رقم الصف اللي مستني تأكيد المسح
+
+  function custEsc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  function custListSay(text, bad) {
+    var b = el('custListMsg');
+    if (!b) return;
+    b.innerText = text || '';
+    b.className = 'admin-msg' + (bad ? ' bad' : ' ok');
+  }
+
+  function custMsgTo(i, text, bad) {
+    var b = el('custMsg' + i);
+    if (!b) return;
+    b.innerText = text || '';
+    b.className = 'admin-row-msg' + (bad ? ' bad' : ' ok');
+  }
+
+  function custErrorText(res) {
+    var e = (res && res.error) || '';
+    if (e === 'not_found') return 'مفيش عميل بالبيانات دي في شيت العملاء.';
+    if (e === 'need_phone') return 'رقم العميل مش موجود في الشيت.';
+    if (e === 'short_password') return 'الباسورد الجديد لازم ٤ حروف أو أرقام على الأقل.';
+    return adminErrorText(res);
+  }
+
+  function custDisarm() {
+    if (custArmed < 0) return;
+    var i = custArmed;
+    custArmed = -1;
+    var b = el('custDel' + i);
+    if (b) { b.disabled = false; b.innerText = '🗑️ امسح الحساب'; b.className = 'admin-del'; }
+    custMsgTo(i, '');
+  }
+
+  function custRowHtml(c, i) {
+    var orders = Number(c.orders || 0);
+    var total = Number(c.total || 0);
+    var last = c.lastOrder ? ('آخر طلب ' + custEsc(c.lastOrder)) : 'مفيش طلبات';
+    return '<div class="admin-row cust-row">' +
+      '<div class="admin-row-head">' +
+        '<strong>' + custEsc(c.name || '—') + '</strong>' +
+        '<span class="admin-row-phone cust-ltr">' + custEsc(c.phone || '') + '</span>' +
+        '<span class="admin-row-date">' + last + '</span>' +
+      '</div>' +
+      '<div class="admin-row-details">' +
+        '<span>الطلبات: ' + orders + '</span>' +
+        '<span>إجمالي المشتريات: ' + total + ' ج</span>' +
+      '</div>' +
+      '<div class="cust-actions">' +
+        '<button type="button" class="cust-btn" onclick="adminCustShowPass(' + i + ')">🔑 الباسورد</button>' +
+        '<button type="button" class="cust-btn" onclick="adminCustNewPass(' + i + ')">✏️ باسورد جديد</button>' +
+        '<button type="button" class="admin-del" id="custDel' + i + '" onclick="adminCustDelete(' + i + ')">🗑️ امسح الحساب</button>' +
+      '</div>' +
+      '<div class="cust-pass-out" id="custPassOut' + i + '" style="display:none;"></div>' +
+      '<div class="cust-pass-form" id="custPassForm' + i + '" style="display:none;">' +
+        '<input id="custNewPass' + i + '" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="الباسورد الجديد">' +
+        '<button type="button" onclick="adminCustSavePass(' + i + ')">حفظ</button>' +
+        '<button type="button" class="cust-cancel" onclick="adminCustCancel(' + i + ')">إلغاء</button>' +
+      '</div>' +
+      '<div class="admin-row-msg" id="custMsg' + i + '"></div>' +
+    '</div>';
+  }
+
+  function renderCustomers() {
+    var list = el('custList'), cnt = el('custCount');
+    if (!list) return;
+    if (cnt) cnt.innerText = custRows.length ? ('العدد: ' + custRows.length) : '';
+    if (!custRows.length) { list.innerHTML = '<div class="admin-empty">مفيش عملاء بالبيانات دي.</div>'; return; }
+    var html = '';
+    for (var i = 0; i < custRows.length; i++) html += custRowHtml(custRows[i], i);
+    list.innerHTML = html;
+  }
+
+  window.adminCustLoad = function () {
+    if (!adminPass) { custListSay('ادخل باسورد الإدارة الأول.', true); return; }
+    var box = el('custSearch');
+    var q = box ? String(box.value).trim() : '';
+    custListSay('بنحمّل...');
+    postJson({ action: 'adminListCustomers', pass: adminPass, query: q }).then(function (res) {
+      if (!res || !res.ok) { custListSay(custErrorText(res), true); return; }
+      custListSay('');
+      custRows = res.customers || [];
+      custArmed = -1;
+      renderCustomers();
+    });
+  };
+
+  window.adminCustShowPass = function (i) {
+    var c = custRows[i];
+    var out = el('custPassOut' + i);
+    if (!c || !out) return;
+    custDisarm();
+    if (out.dataset.shown === '1') { out.style.display = 'none'; out.dataset.shown = ''; return; }
+    out.style.display = 'block';
+    out.innerHTML = 'بندوّر على الباسورد...';
+    custMsgTo(i, '');
+    postJson({ action: 'adminCustomerPass', pass: adminPass, phone: c.phone }).then(function (res) {
+      if (res && res.ok) {
+        var pw = res.password ? custEsc(res.password) : '(مفيش باسورد محفوظ للعميل ده)';
+        out.innerHTML = 'الباسورد:<span class="cpv">' + pw + '</span>';
+        out.dataset.shown = '1';
+      } else {
+        out.style.display = 'none';
+        custMsgTo(i, custErrorText(res), true);
+      }
+    });
+  };
+
+  window.adminCustNewPass = function (i) {
+    if (!custRows[i]) return;
+    custDisarm();
+    var out = el('custPassOut' + i);
+    if (out) { out.style.display = 'none'; out.dataset.shown = ''; }
+    var f = el('custPassForm' + i);
+    if (f) f.style.display = 'flex';
+    custMsgTo(i, '');
+    setTimeout(function () { var inp = el('custNewPass' + i); if (inp) inp.focus(); }, 60);
+  };
+
+  window.adminCustCancel = function (i) {
+    var f = el('custPassForm' + i);
+    if (f) f.style.display = 'none';
+    var inp = el('custNewPass' + i);
+    if (inp) inp.value = '';
+    custMsgTo(i, '');
+  };
+
+  window.adminCustSavePass = function (i) {
+    var c = custRows[i];
+    var inp = el('custNewPass' + i);
+    var newPass = inp ? String(inp.value).trim() : '';
+    if (!c) return;
+    if (newPass.length < 4) { custMsgTo(i, 'الباسورد الجديد لازم ٤ حروف أو أرقام على الأقل.', true); return; }
+    custMsgTo(i, 'بنغيّر...');
+    postJson({ action: 'adminSetCustomerPass', pass: adminPass, phone: c.phone, newPassword: newPass }).then(function (res) {
+      if (res && res.ok) {
+        var shown = res.password || newPass;
+        var f = el('custPassForm' + i);
+        if (f) f.style.display = 'none';
+        if (inp) inp.value = '';
+        var out = el('custPassOut' + i);
+        if (out) {
+          out.style.display = 'block';
+          out.innerHTML = 'الباسورد:<span class="cpv">' + custEsc(shown) + '</span>';
+          out.dataset.shown = '1';
+        }
+        custMsgTo(i, 'تم التغيير — العميل يدخل بالباسورد الجديد على طول.');
+      } else {
+        custMsgTo(i, custErrorText(res), true);
+      }
+    });
+  };
+
+  window.adminCustDelete = function (i) {
+    var c = custRows[i];
+    if (!c) return;
+    if (custArmed !== i) {
+      custDisarm();
+      custArmed = i;
+      var b = el('custDel' + i);
+      if (b) { b.innerText = 'متأكد؟ امسح خالص'; b.className = 'admin-del cust-del-armed'; }
+      custMsgTo(i, 'ضغطة تانية والمسح بيحصل. طلباته القديمة مش هتتمسح.', true);
+      return;
+    }
+    var btn = el('custDel' + i);
+    if (btn) { btn.disabled = true; btn.innerText = 'بنمسح...'; }
+    var gone = c.name || c.phone;
+    postJson({ action: 'adminDeleteCustomer', pass: adminPass, phone: c.phone }).then(function (res) {
+      if (res && res.ok) {
+        custArmed = -1;
+        custRows.splice(i, 1);
+        renderCustomers();
+        custListSay('اتمسح حساب ' + gone + ' — مش هيقدر يدخل تاني. طلباته القديمة زي ما هي في شيت الطلبات.');
+      } else {
+        custArmed = -1;
+        if (btn) { btn.disabled = false; btn.innerText = '🗑️ امسح الحساب'; btn.className = 'admin-del'; }
+        custMsgTo(i, custErrorText(res), true);
       }
     });
   };
