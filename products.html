@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#8a2be2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1245,7 +1246,28 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-recent::-webkit-scrollbar{display:none;}
 .track-chip{flex:0 0 auto;border:1px solid #e3d7f5;background:#fff;color:#5b3a86;font-family:inherit;font-weight:800;font-size:11px;padding:6px 10px;border-radius:999px;cursor:pointer;white-space:nowrap;}
 .track-chip.cur{background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;border-color:transparent;}
+.track-chip{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 13px;border-radius:14px;}
+.track-chip .chip-date{font-size:11.5px;font-weight:900;line-height:1.2;}
+.track-chip .chip-no{font-size:9.5px;font-weight:800;opacity:.7;line-height:1.2;}
 .track-input-row input.locked{background:#f6f2ff;color:#6b2fb3;font-weight:900;}
+#welcomeName{display:none;color:#ffe9a8 !important;font-weight:900;font-size:11.5px;margin-top:1px;}
+.brand-tag{opacity:.75;font-size:9.5px;}
+
+/* ---------- نافذة حسابي ---------- */
+#accountModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+.acct-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:8vh auto 24px;padding:24px 18px 18px;text-align:center;}
+.acct-avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#8a2be2,#c2185b);color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 10px 24px rgba(138,43,226,.28);}
+.acct-name{font-size:17px;font-weight:900;color:var(--ink);margin-bottom:3px;}
+.acct-phone{font-size:14px;font-weight:800;color:var(--muted);letter-spacing:1px;direction:ltr;}
+.acct-note{font-size:11px;color:var(--muted);line-height:1.75;margin:10px 0 0;}
+.acct-btn{width:100%;height:46px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:800;margin-top:12px;}
+.acct-btn.primary{background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;box-shadow:0 8px 20px rgba(111,31,192,.3);}
+.acct-btn.ghost{background:#f2eff8;color:var(--ink-2);}
+.acct-edit{margin-top:14px;text-align:right;}
+.acct-edit input{width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:13px;padding:0 13px;font-family:inherit;font-size:14px;font-weight:700;background:#fbfaff;color:var(--ink);margin-bottom:9px;outline:none;}
+.acct-edit input:focus{border-color:var(--purple);background:#fff;}
+.acct-row{display:flex;gap:10px;}
+.acct-row .acct-btn{margin-top:0;}
 </style>
 </head>
 <body class="hide-price">
@@ -1278,7 +1300,8 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
     <a class="brand" href="index.html">
       <span class="brand-text">
         <strong>شركة جنة إكسسوارات المحمول</strong>
-        <small>ELEC.123</small>
+        <small id="welcomeName" style="display:none;"></small>
+        <small class="brand-tag">ELEC.123</small>
       </span>
     </a>
     <div class="app-actions">
@@ -1416,10 +1439,30 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
   <button class="nav-item" onclick="showTotal()">
     <span class="nav-ico">🛒</span><span>السلة</span><span id="navCartCount" class="nav-badge">0</span>
   </button>
-  <button class="nav-item" onclick="showPasswordModal()">
+  <button class="nav-item" onclick="openMyAccount()">
     <span class="nav-ico">👤</span><span>الحساب</span>
   </button>
 </nav>
+
+<div id="accountModal">
+  <div class="acct-card">
+    <button class="password-close" onclick="closeMyAccount()">×</button>
+    <div class="acct-avatar">👤</div>
+    <div class="acct-name" id="acctName">—</div>
+    <div class="acct-phone" id="acctPhone"></div>
+    <div class="acct-note" id="acctHint"></div>
+    <button class="acct-btn primary" id="acctEditBtn" onclick="startEditAccount()">✏️ تغيير بياناتي</button>
+    <div class="acct-edit" id="acctEdit" style="display:none">
+      <input id="acctEditName" type="text" placeholder="الاسم" autocomplete="name">
+      <input id="acctEditPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel">
+      <div class="acct-row">
+        <button class="acct-btn primary" onclick="saveAccountEdit()">حفظ</button>
+        <button class="acct-btn ghost" onclick="cancelEditAccount()">إلغاء</button>
+      </div>
+    </div>
+    <button class="acct-btn ghost" onclick="openPricePassword()">🔑 كلمة سر الأسعار</button>
+  </div>
+</div>
 
 <div id="passwordModal">
   <div class="password-content">
@@ -3528,6 +3571,7 @@ var LOCAL_IMAGES = [
     if (tn && !tn.value) tn.value = name;
     if (tp && !tp.value) tp.value = phone;
     closeCustomerPrompt();
+    try { renderWelcome(); } catch (e) { /* تجاهل */ }
     showToast('تمام يا ' + name + '، طلباتك هتظهر لك لوحدها');
     try { showMyLatestOrder(); } catch (e) { /* تجاهل */ }
     var last = getLastOrder();
@@ -3548,7 +3592,24 @@ var LOCAL_IMAGES = [
     });
   }
 
+
+  /* ---------- أهلاً يا [اسم العميل] ---------- */
+  function renderWelcome() {
+    var el2 = el('welcomeName');
+    if (!el2) return;
+    var c = savedCustomer();
+    if (c && c.name) {
+      el2.innerText = '👋 أهلاً يا ' + c.name;
+      el2.style.display = 'block';
+    } else {
+      el2.innerText = '';
+      el2.style.display = 'none';
+    }
+  }
+  window.renderWelcome = renderWelcome;
+
   function syncSavedCustomer() {
+    try { renderWelcome(); } catch (e) { /* تجاهل */ }
     var c = savedCustomer();
     if (c && c.name && c.phone) syncCustomerToSheet(c.name, c.phone);
     showMyLatestOrder();
@@ -3574,6 +3635,84 @@ var LOCAL_IMAGES = [
         saveLastOrder(res.orderId, res.status, null);
       });
   }
+
+  /* ---------- حسابي: الاسم والرقم وإمكانية تغييره ---------- */
+  window.openMyAccount = function () {
+    var c = savedCustomer();
+    var m = el('accountModal'), n = el('acctName'), p = el('acctPhone');
+    var hint = el('acctHint'), btn = el('acctEditBtn'), box = el('acctEdit');
+    if (box) box.style.display = 'none';
+    if (c && c.name && c.phone) {
+      if (n) n.innerText = c.name;
+      if (p) p.innerText = normalizeDigits(c.phone);
+      if (hint) hint.innerText = 'ده الاسم والرقم اللي طلباتك متسجلة بيهم. لو غيّرت الرقم، طلباتك القديمة هتفضل على الرقم القديم.';
+      if (btn) { btn.innerText = '✏️ تغيير بياناتي'; btn.style.display = 'block'; }
+    } else {
+      if (n) n.innerText = 'مفيش بيانات لسه';
+      if (p) p.innerText = '';
+      if (hint) hint.innerText = 'سجّل اسمك ورقمك، وبعد كده طلباتك تظهرلك لوحدها.';
+      if (btn) { btn.innerText = '📝 سجّل بياناتي'; btn.style.display = 'block'; }
+    }
+    if (m) m.style.display = 'block';
+  };
+
+  window.closeMyAccount = function () {
+    var m = el('accountModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.openPricePassword = function () {
+    window.closeMyAccount();
+    showPasswordModal();
+  };
+
+  window.startEditAccount = function () {
+    var c = savedCustomer();
+    if (!c || !c.name || !c.phone) {
+      window.closeMyAccount();
+      try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+      return;
+    }
+    var nEl = el('acctEditName'), pEl = el('acctEditPhone'), box = el('acctEdit');
+    var btn = el('acctEditBtn');
+    if (btn) btn.style.display = 'none';
+    if (nEl) nEl.value = c.name || '';
+    if (pEl) pEl.value = normalizeDigits(c.phone || '');
+    if (box) box.style.display = 'block';
+    if (nEl) nEl.focus();
+  };
+
+  window.cancelEditAccount = function () {
+    var box = el('acctEdit');
+    if (box) box.style.display = 'none';
+  };
+
+  window.saveAccountEdit = function () {
+    var nEl = el('acctEditName'), pEl = el('acctEditPhone');
+    var name = nEl ? String(nEl.value || '').trim() : '';
+    var phone = normalizeDigits(pEl ? pEl.value : '');
+    if (!name || phone.length < 8) { showToast('اكتب الاسم ورقم موبايل صح'); return; }
+    var old = savedCustomer();
+    var phoneChanged = !old || normalizeDigits(old.phone || '') !== phone;
+    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: name, phone: phone, verified: true })); } catch (e) { /* تجاهل */ }
+    if (phoneChanged) {
+      // الرقم اتغير: نمسح الطلب القديم المربوط بالرقم القديم ونطلب من السيرفر من الأول
+      try { localStorage.removeItem('jannaCustSynced'); } catch (e) { /* تجاهل */ }
+      try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) { /* تجاهل */ }
+      try { localStorage.removeItem('jannaOrders'); } catch (e) { /* تجاهل */ }
+      hideBanner();
+      var tr = el('trackResult'); if (tr) tr.innerHTML = '';
+    }
+    syncCustomerToSheet(name, phone);
+    var tn = el('trackName'), tp = el('trackPhone');
+    if (tn) tn.value = name;
+    if (tp) tp.value = phone;
+    try { renderWelcome(); } catch (e) { /* تجاهل */ }
+    window.cancelEditAccount();
+    window.openMyAccount();
+    showToast(phoneChanged ? ('تم تغيير الرقم يا ' + name) : ('تم الحفظ يا ' + name));
+    try { showMyLatestOrder(); } catch (e) { /* تجاهل */ }
+  };
 
   function maybeAskCustomer() {
     var known = savedCustomer();
@@ -3723,6 +3862,20 @@ var LOCAL_IMAGES = [
       '</div>';
   }
 
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function orderDateLabel(at) {
+    var m = String(at || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10) - 1, d = parseInt(m[3], 10);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var that = new Date(y, mo, d);
+    var diff = Math.round((today - that) / 86400000);
+    if (diff === 0) return 'النهاردة';
+    if (diff === 1) return 'امبارح';
+    return d + ' ' + (AR_MONTHS[mo] || '');
+  }
+
   function renderTrack(data, orderId) {
     var box = el('trackResult');
     if (!box) return;
@@ -3739,13 +3892,16 @@ var LOCAL_IMAGES = [
     var html = '<div class="track-card">' +
       '<div class="track-order-no">طلب رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
 
-    // فواتير قبل كده (آخر ١٥ يوم) — يدوس على أي رقم يشوفه
+    // شحنات قبل كده (آخر ١٠ أيام) — كل واحدة زرار فيه التاريخ، واليفتح يشوف رقمها وتفاصيلها
     if (data.recent && data.recent.length > 1) {
       html += '<div class="track-recent">';
       data.recent.forEach(function (r) {
         var cur = String(r.orderId) === String(data.orderId);
+        var lbl = orderDateLabel(r.at) || ('#' + r.orderId);
         html += '<button type="button" class="track-chip' + (cur ? ' cur' : '') + '" onclick="doTrack(\'' + escAttr(r.orderId) + '\', false)">' +
-          '#' + escAttr(r.orderId) + ' · ' + escAttr(r.status || '') + '</button>';
+          '<span class="chip-date">' + escAttr(lbl) + '</span>' +
+          '<span class="chip-no">#' + escAttr(r.orderId) + '</span>' +
+          '</button>';
       });
       html += '</div>';
     }
@@ -3905,6 +4061,7 @@ var LOCAL_IMAGES = [
           try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: nm, phone: phone, verified: true })); } catch (e) {}
           if (nameEl) nameEl.value = nm;
           if (passEl) passEl.value = '';
+          try { renderWelcome(); } catch (e) { /* تجاهل */ }
           showMyLatestOrder();
           doTrack(orderId, false);
         } else if (box) {
