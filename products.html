@@ -1261,6 +1261,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-items{margin:10px 0 4px;padding:10px 12px;border-radius:12px;background:#faf7ff;border:1px solid #ece2fb;text-align:right;}
 .track-items-title{font-size:12px;font-weight:900;color:#5b3a86;margin-bottom:5px;}
 .track-item-line{font-size:12px;font-weight:700;color:#3b2b52;line-height:1.6;}
+.track-hello{margin:-2px 0 8px;font-size:13px;font-weight:900;color:#0b7a56;background:#e6f7f0;border-radius:10px;padding:7px 10px;text-align:center;}
 .track-items-total{margin-top:6px;padding-top:6px;border-top:1px dashed #e3d7f5;font-size:12.5px;font-weight:900;color:#8a2be2;}
 body.hide-price .track-items-total{display:none !important;}
 .mob-state{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f3ecff;color:#6b2fb3;white-space:nowrap;}
@@ -3473,10 +3474,13 @@ var LOCAL_IMAGES = [
 
   function saveLastOrder(orderId, status, order) {
     try {
+      var _c = savedCustomer();
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
         orderId: String(orderId),
         status: status || 'قيد التجهيز',
         total: order ? order.finalTotal : 0,
+        name: (_c && _c.name) ? String(_c.name) : '',
+        phone: (_c && _c.phone) ? String(_c.phone).replace(/[^0-9]/g, '') : '',
         at: new Date().toISOString()
       }));
     } catch (e) { /* تجاهل */ }
@@ -4324,6 +4328,7 @@ var LOCAL_IMAGES = [
     try { renderOrdersList(); } catch (e) { /* تجاهل */ }
     var step = mobStepOf(data.status);
     var html = '<div class="track-card">' +
+      (data.customerName ? '<div class="track-hello">أهلاً يا ' + escAttr(data.customerName) + ' 👋</div>' : '') +
       '<div class="track-order-no">فاتورة رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
 
     // شحنات قبل كده (آخر ١٠ أيام) — كل واحدة زرار فيه التاريخ، واليفتح يشوف رقمها وتفاصيلها
@@ -4392,9 +4397,10 @@ var LOCAL_IMAGES = [
     var id = normalizeDigits(orderId);
     var box = el('trackResult');
     var nameEl = el('trackName'), phoneEl = el('trackPhone');
-    var c = savedCustomer();
-    var name = (nameEl && nameEl.value ? nameEl.value : (c.name || '')).trim();
-    var phone = normalizeDigits(phoneEl && phoneEl.value ? phoneEl.value : (c.phone || ''));
+    var c = savedCustomer() || {};
+    var lo = getLastOrder();
+    var name = (nameEl && nameEl.value ? nameEl.value : (c.name || (lo && lo.name) || '')).trim();
+    var phone = normalizeDigits(phoneEl && phoneEl.value ? phoneEl.value : (c.phone || (lo && lo.phone) || ''));
 
     if (!name || !phone) {
       if (!silent && box) {
@@ -4410,6 +4416,14 @@ var LOCAL_IMAGES = [
       if (res && res.ok) {
         try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
         try { localStorage.setItem('jannaTrackSeen_' + id, ordIdentityKey(name, phone)); } catch (e) { /* تجاهل */ }
+        /* الاسم والرقم اللي السيرفر قبلهم = بيانات العميل الصح، نحفظهم عشان المرة الجاية تبقى تلقائية */
+        try {
+          var cc = savedCustomer() || {};
+          if (!cc.verified || String(cc.phone || '').replace(/[^0-9]/g, '') !== String(phone).replace(/[^0-9]/g, '')) {
+            localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: (res.customerName || name), phone: String(phone).replace(/[^0-9]/g, ''), verified: true }));
+            try { renderWelcome(); } catch (e2) { /* تجاهل */ }
+          }
+        } catch (e) { /* تجاهل */ }
         var cb = el('orderCancelledBar'); if (cb) cb.style.display = 'none';
         var last = getLastOrder();
         if (last && String(last.orderId) === String(res.orderId)) {
@@ -4528,10 +4542,12 @@ var LOCAL_IMAGES = [
   function pollOrderStatus() {
     if (document.hidden) return;
     var last = getLastOrder();
-    var c = savedCustomer();
-    if (!last || !last.orderId || !c || !c.name || !c.phone) return;
+    var c = savedCustomer() || {};
+    var nm = (c && c.name) ? c.name : (last && last.name) || '';
+    var ph = (c && c.phone) ? c.phone : (last && last.phone) || '';
+    if (!last || !last.orderId || !nm || !ph) return;
     if (last.done) { hideBanner(); return; }
-    postJson({ action: 'track', orderId: last.orderId, name: c.name, phone: normalizeDigits(c.phone) })
+    postJson({ action: 'track', orderId: last.orderId, name: nm, phone: normalizeDigits(ph) })
       .then(function (res) {
         if (!res || !res.ok) return;
         var cur = getLastOrder();
@@ -4622,7 +4638,7 @@ var LOCAL_IMAGES = [
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden) setTimeout(pollOrderStatus, 300);
     });
-    statusPollTimer = setInterval(pollOrderStatus, 30000);
+    statusPollTimer = setInterval(pollOrderStatus, 15000);
   }
 
   window.openTrackModal = function () {
@@ -4630,10 +4646,12 @@ var LOCAL_IMAGES = [
     if (!m) return;
     m.style.display = 'block';
     var last = getLastOrder();
-    var c = savedCustomer();
+    var c = savedCustomer() || {};
+    var nm = (c && c.name) ? c.name : ((last && last.name) || '');
+    var ph = (c && c.phone) ? c.phone : ((last && last.phone) || '');
     var nameEl = el('trackName'), phoneEl = el('trackPhone');
-    if (nameEl && !nameEl.value && c.name) nameEl.value = c.name;
-    if (phoneEl && !phoneEl.value && c.phone) phoneEl.value = c.phone;
+    if (nameEl && !nameEl.value && nm) nameEl.value = nm;
+    if (phoneEl && !phoneEl.value && ph) phoneEl.value = ph;
     var input = el('trackInput');
     if (last && input && !input.value) {
       input.value = last.orderId;
@@ -5341,7 +5359,6 @@ var LOCAL_IMAGES = [
           '<button type="button" class="admin-cam" onclick="adminPhotoWaybill(\'' + escAttr(o.orderId) + '\')">📷 صوّر البوليصة</button>' +
           '<button type="button" class="admin-save" onclick="adminSave(\'' + escAttr(o.orderId) + '\')">حفظ</button>' +
           '<button type="button" class="admin-del" onclick="adminCancelOrder(\'' + escAttr(o.orderId) + '\')">🚫 إلغاء الشحنة</button>' +
-          '<button type="button" class="admin-cam" onclick="copyInvoiceLink(\'' + escAttr(o.orderId) + '\')">🔗 لينك الفاتورة</button>' +
           '<button type="button" class="admin-del admin-del-quiet" onclick="adminDeleteOrder(\'' + escAttr(o.orderId) + '\')">🗑️ مسح</button>' +
           '<span class="admin-row-msg"></span>' +
         '</div>' +
