@@ -1299,6 +1299,8 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .push-actions{display:flex;gap:8px;}
 .push-yes{flex:1;height:40px;border:0;border-radius:12px;background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
 .push-no{flex:0 0 84px;height:40px;border:0;border-radius:12px;background:#f2eff8;color:#6b5b86;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
+.addr-input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e3d7f5;border-radius:12px;padding:0 12px;font-family:inherit;font-size:12.5px;font-weight:700;background:#fbfaff;color:#3b2b52;margin:10px 0 0;}
+.addr-input:focus{border-color:#8a2be2;background:#fff;outline:none;}
 </style>
 </head>
 <body class="hide-price">
@@ -1486,7 +1488,10 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 
 <div id="orderCancelledBar">
   <span id="orderCancelledText">تم إلغاء الفاتورة من قبل المسئول</span>
-  <button type="button" onclick="dismissCancelledBar()">×</button>
+  <span style="display:flex;gap:6px;align-items:center">
+    <button type="button" id="cancelWaBtn" onclick="cancelledWhatsApp()" style="width:auto;padding:0 10px;border-radius:999px;background:#25d366;color:#fff;font-size:11px;font-weight:900">واتساب</button>
+    <button type="button" onclick="dismissCancelledBar()">×</button>
+  </span>
 </div>
 
 <div id="cancelBlockedModal">
@@ -1520,6 +1525,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 
 <div id="addToModal">
   <div class="acct-card">
+    <button class="password-close" onclick="cancelAddTo()">×</button>
     <div class="acct-avatar">🧾</div>
     <div class="acct-name">عندك فاتورة لسه بتتجهز</div>
     <div class="acct-note">فاتورتك <strong id="addToOrderNo">#</strong> لسه ما اتشحنتش. تحب نضيف الأصناف الجديدة على نفس الفاتورة، ولا تبقى فاتورة جديدة لوحدها؟</div>
@@ -1644,6 +1650,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
     </div>
 
     <div class="modal-buttons">
+      <input id="deliveryAddress" class="addr-input" placeholder="📍 العنوان (لو عايز توصيل) — المنصورة، شارع ...، عمارة ...">
       <button id="sendBtn">📤 ارسل فاتورتك واستلمها في اقل من 12 ساعه</button>
       <button onclick="saveInvoiceWithDate()">💾 احفظ الفاتوره بتاريخ</button>
       <button onclick="closeTotalModal()">❌ إغلاق</button>
@@ -2538,9 +2545,7 @@ function showTotal() {
                               <td>${formatPrice(lineTotal)} جنيه</td>
                               <td>
                                  <div class="cart-item-controls">
-                                     <button class="qty-btn" onclick="bumpQty('${productId}',-1)">−</button>
-                                     <input type="number" class="quantity-input-modal" min="1" value="${qty}" data-id="${productId}">
-                                     <button class="qty-btn" onclick="bumpQty('${productId}',1)">+</button>
+                                     <input type="number" class="quantity-input-modal" min="1" value="${qty}" data-id="${productId}" onclick="this.select()" onfocus="this.select()">
                                      <button class="delete-btn" onclick="deleteCartItem('${productId}')">🗑️ حذف</button>
                                  </div>
                               </td>`;
@@ -2567,6 +2572,10 @@ function showTotal() {
     
     updateInvoiceDate();
     
+    const addrInput = document.getElementById('deliveryAddress');
+    if (addrInput && !addrInput.value) {
+        try { addrInput.value = localStorage.getItem('jannaAddress') || ''; } catch (e) {}
+    }
     const totalModal = document.getElementById("totalModal");
     if (totalModal) totalModal.style.display = "block";
     
@@ -2632,6 +2641,12 @@ function sendInvoice() {
     message += `💰 *الإجمالي:* ${formatPrice(total)} جنيه\n`;
     message += `🚚 *الشحن:* ${formatPrice(shipping)} جنيه\n`;
     message += `💵 *المجموع النهائي:* ${formatPrice(finalTotal)} جنيه\n\n`;
+    const addrEl = document.getElementById('deliveryAddress');
+    const addr = addrEl ? String(addrEl.value || '').trim() : '';
+    if (addr) {
+        message += `📍 *العنوان:* ${addr}\n\n`;
+        try { localStorage.setItem('jannaAddress', addr); } catch (e) {}
+    }
     message += `شكراً لثقتكم بنا! 🎉`;
     
     localStorage.setItem('currentInvoiceMessage', message);
@@ -2722,6 +2737,7 @@ function saveInvoiceWithDate() {
         }
     });
     
+    try { var _ad = localStorage.getItem('jannaAddress'); if (_ad && !invoice.address) invoice.address = _ad; } catch (e) {}
     savedInvoices.push(invoice);
     localStorage.setItem('savedInvoices', JSON.stringify(savedInvoices));
     
@@ -3521,8 +3537,8 @@ var LOCAL_IMAGES = [
       if (meta) {
         var lo = getLastOrder();
         var bits = [];
-        if (lo && Number(lo.total) > 0) bits.push('قيمتها ' + formatPrice(lo.total) + ' ج');
         if (lo && lo.at) { var dl = orderDateLabel(lo.at); if (dl) bits.push('بتاريخ ' + dl); }
+        if (lo && Number(lo.total) > 0) bits.push('بمبلغ ' + formatPrice(lo.total) + ' ج');
         meta.innerText = bits.join(' · ');
       }
     }
@@ -3577,6 +3593,7 @@ var LOCAL_IMAGES = [
   function hideBanner() {
     var bar = el('myOrderBanner');
     if (bar) bar.style.display = 'none';
+    try { pinStrips(); } catch (e) { /* تجاهل */ }
   }
 
   /* العميل استلم: البانر يختفي خلاص وشكرًا */
@@ -3604,8 +3621,8 @@ var LOCAL_IMAGES = [
     var c = savedCustomer();
     box.innerHTML =
       '<div class="dt-emoji">✅</div>' +
-      '<div class="dt-title">تم استلام طلبك</div>' +
-      '<div class="dt-sub">شكرًا يا ' + (c && c.name ? c.name : '') + '، ومنوّر!</div>';
+      '<div class="dt-title">تم استلام فاتورتك</div>' +
+      '<div class="dt-sub">شكراً يا ' + (c && c.name ? c.name : '') + ' ❤️ ربنا يحسن سوقك ويرزقك</div>';
     box.style.display = 'block';
     setTimeout(function () { if (box) box.style.display = 'none'; }, 10000);
   }
@@ -3911,7 +3928,9 @@ var LOCAL_IMAGES = [
         return '<div class="inv-item">' +
           '<div class="inv-head" onclick="toggleInvoice(' + i + ')">' +
             '<div><div class="inv-date">' + escAttr(d) + '</div>' +
-            '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + '</div></div>' +
+            '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + ' · ' +
+              (String(o.status) === 'تم التسليم' ? '<span style="color:#1b8a4b">✅ تم الاستلام</span>' : '<span style="color:#b26a00">⏳ لسه</span>') +
+            '</div></div>' +
             '<div class="inv-sum">' + escAttr(formatPrice(o.finalTotal)) + ' ج</div>' +
           '</div>' +
           '<div class="inv-body" id="invBody' + i + '">' +
@@ -4306,9 +4325,21 @@ var LOCAL_IMAGES = [
     if (!bar) return;
     if (txt) txt.innerText = 'تم إلغاء الفاتورة' + (orderId ? (' رقم ' + orderId) : '') + ' من قبل المسئول';
     bar.style.display = 'flex';
-    try { localStorage.setItem(CANCEL_KEY, JSON.stringify({ at: Date.now(), orderId: String(orderId || '') })); } catch (e) { /* تجاهل */ }
+    var d = window.__lastTrack;
+    var num = String((d && d.pickup) || '').replace(/[^0-9]/g, '');
+    if (num.length < 8) num = '01022495795';
+    try { localStorage.setItem(CANCEL_KEY, JSON.stringify({ at: Date.now(), orderId: String(orderId || ''), phone: num })); } catch (e) { /* تجاهل */ }
     hideBanner();
   }
+
+  window.cancelledWhatsApp = function () {
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(CANCEL_KEY) || 'null'); } catch (e) { rec = null; }
+    var num = String((rec && rec.phone) || '01022495795').replace(/[^0-9]/g, '');
+    var intl = num.charAt(0) === '0' ? ('2' + num) : num;
+    var oid = rec && rec.orderId ? (' فاتورة رقم ' + rec.orderId) : '';
+    window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent('السلام عليكم، بخصوص' + oid + ' اللي اتلغت — عايز أستفسر'), '_blank');
+  };
 
   window.dismissCancelledBar = function () {
     var bar = el('orderCancelledBar');
@@ -6640,9 +6671,32 @@ window.ORDERS_SHIPPING = 0;
     window.invoicesOpen(i);
   };
 
+  /* فتح الفاتورة المحفوظة للعرض بس (قراءة) جوه نفس نافذة المعاينة */
   window.invoicesOpen = function (i) {
     window.closeInvoices();
-    if (typeof window.loadSavedInvoice === 'function') window.loadSavedInvoice(i);
+    var list = readJson(INVOICES_KEY, []);
+    if (!Array.isArray(list)) list = [];
+    var inv = list[i];
+    if (!inv) { if (typeof showToast === 'function') showToast('الفاتورة مش موجودة'); return; }
+    var m = el('invPreviewModal'), body = el('invPreviewBody'), t = el('invPreviewTitle');
+    if (t) t.innerText = '🧾 فاتورة ' + (inv.code || (i + 1));
+    var rows = (inv.items || []).map(function (it) {
+      return '<div class="pv-line"><span>' + esc(it.name) + ' × ' + esc(it.quantity) + '</span>' +
+             '<span>' + money(it.total) + ' ج</span></div>';
+    }).join('');
+    var addr = inv.address ? '<div class="pv-date">📍 ' + esc(inv.address) + '</div>' : '';
+    if (body) {
+      body.innerHTML = '<div class="pv-date">' + esc(inv.date || '') + '</div>' + addr + rows +
+        '<div class="pv-total"><span>الإجمالي</span><span>' + money(inv.finalTotal) + ' ج</span></div>';
+    }
+    var sb = el('invPreviewSend');
+    if (sb) sb.onclick = function () { window.closeInvPreview(); if (typeof window.sendSavedInvoice === 'function') window.sendSavedInvoice(i); };
+    var lb = el('invPreviewLoad');
+    if (lb) {
+      lb.innerText = '🛒 اطلبها تاني';
+      lb.onclick = function () { window.closeInvPreview(); if (typeof window.loadSavedInvoice === 'function') window.loadSavedInvoice(i); };
+    }
+    if (m) m.style.display = 'block';
   };
 
   window.invoicesSend = function (i) {
