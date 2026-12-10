@@ -201,7 +201,12 @@ header{
 }
 
 /* ---------- شريط الأقسام ---------- */
-.categories-container{display:block;margin-top:10px;}
+.categories-container{display:block;margin-top:8px;}
+/* صف الأزرار السريعة: سطر واحد بيتزحلق بدل ما يتكسر على سطرين */
+.quick-row{flex-wrap:nowrap !important;justify-content:flex-start !important;overflow-x:auto !important;overflow-y:hidden;gap:6px !important;padding-bottom:4px;}
+.quick-row::-webkit-scrollbar{display:none;}
+.quick-row .chip-btn{flex:0 0 auto;}
+
 .categories-bar{
   display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;
   scrollbar-width:none;
@@ -810,6 +815,12 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .site-footer-quiet{padding:22px 12px calc(104px + env(safe-area-inset-bottom));text-align:center;}
 .admin-quiet-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);color:#fff;font-size:12px;font-weight:700;font-family:inherit;border-radius:999px;padding:7px 15px;cursor:pointer;backdrop-filter:blur(4px);}
 .admin-quiet-btn:active{background:rgba(255,255,255,.3);}
+.promo-pill{
+  display:none;align-items:center;gap:6px;margin-inline-start:8px;
+  background:linear-gradient(135deg,#ff2d55,#ff6b00);color:#fff;
+  border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:900;
+  box-shadow:0 4px 12px rgba(255,45,85,.35);cursor:pointer;white-space:nowrap;
+}
 .admin-top-row{display:flex;justify-content:flex-start;padding:8px 12px 0;}
 .admin-count{display:inline-block;min-width:18px;height:18px;line-height:18px;border-radius:999px;background:#e53935;color:#fff;font-size:11px;font-weight:800;margin-inline-start:6px;padding:0 5px;text-align:center;vertical-align:middle;}
 
@@ -1111,6 +1122,10 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
   font-weight:900;
 }
 .inv-empty{text-align:center;color:var(--muted);font-size:13px;padding:6px 0 12px;}
+.inv-code-box{display:flex;gap:8px;margin:0 0 10px;}
+.inv-code-box input{flex:1 1 auto;min-width:0;border:1.5px solid #e2d2ff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:800;background:#fff;color:#3b2b52;}
+.inv-code-box input::placeholder{font-weight:600;color:#a89ab8;}
+.inv-code-go{background:#8a2be2 !important;color:#fff !important;border-color:#8a2be2 !important;font-weight:900;}
 .inv-row{
   display:flex;align-items:center;gap:10px;justify-content:space-between;
   border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;
@@ -1181,6 +1196,7 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 
   <div class="admin-top-row">
     <button type="button" id="adminOpenBtn" class="admin-quiet-btn" onclick="openAdmin()">⚙️ إدارة الطلبات<span id="adminNewCount" class="admin-count" style="display:none;">0</span></button>
+    <span id="promoHeaderPill" class="promo-pill" style="display:none;"></span>
   </div>
 
   <div class="search-wrap">
@@ -1248,9 +1264,7 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
     <div id="shippingMessage" style="font-size: 10px;">اشتري <span id="remainingAmount">500</span> جنيه أخرى</div>
   </div>
 
-  <div id="movingOfferBar" class="notification-item">
-    💥 خصم خاص للمندوب
-  </div>
+
 </div>
 
 <div id="showPricesBar" onclick="showPasswordModal()">
@@ -2417,12 +2431,43 @@ function closeNumbersModal() {
     if (numbersModal) numbersModal.style.display = 'none';
 }
 
+/* ============ كود الفاتورة ============ */
+function nextInvoiceCode() {
+    let n = 0;
+    try { n = parseInt(localStorage.getItem('jannaInvoiceSeq') || '0', 10) || 0; } catch (e) { n = 0; }
+    n += 1;
+    try { localStorage.setItem('jannaInvoiceSeq', String(n)); } catch (e) {}
+    return 'F-' + String(1000 + n);
+}
+
+function ensureInvoiceCodes() {
+    let changed = false;
+    (savedInvoices || []).forEach(function (inv) {
+        if (inv && !inv.code) { inv.code = nextInvoiceCode(); changed = true; }
+    });
+    if (changed) {
+        try { localStorage.setItem('savedInvoices', JSON.stringify(savedInvoices)); } catch (e) {}
+    }
+}
+
+function findInvoiceByCode(code) {
+    const want = String(code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!want) return -1;
+    ensureInvoiceCodes();
+    for (let i = 0; i < savedInvoices.length; i++) {
+        const c = String(savedInvoices[i].code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+        if (c === want) return i;
+    }
+    return -1;
+}
+
 function saveInvoiceWithDate() {
     const total = calculateTotal();
     const shipping = total >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
     const finalTotal = total + shipping;
     
     const invoice = {
+        code: nextInvoiceCode(),
         date: new Date().toLocaleString('ar-EG'),
         items: [],
         total: total,
@@ -2490,6 +2535,8 @@ function displaySavedInvoices() {
 function loadSavedInvoice(index) {
     const invoice = savedInvoices[index];
     if (!invoice) return;
+
+    if (invoice.code) showToast('الفاتورة ' + invoice.code);
     
     cart = {};
     
@@ -2508,6 +2555,7 @@ function sendSavedInvoice(index) {
     if (!invoice) return;
     
     let message = `📋 *فاتورة محفوظة من جنة*\n\n`;
+    if (invoice.code) message += `🔖 الكود: ${invoice.code}\n`;
     message += `📅 ${invoice.date}\n\n`;
     
     invoice.items.forEach(item => {
@@ -3473,6 +3521,19 @@ var LOCAL_IMAGES = [
     return u;
   }
 
+  /* لينك يفتح البوليصة للعميل من غير ما يحتاج صلاحية على الدرايف */
+  function waybillOpenUrl(url) {
+    var u = String(url == null ? '' : url).trim();
+    if (!/^https?:\/\//i.test(u)) return '';
+    if (/drive\.google\.com|docs\.google\.com/.test(u)) {
+      var m = u.match(/[?&]id=([a-zA-Z0-9_-]{20,})/) || u.match(/\/d\/([a-zA-Z0-9_-]{20,})/);
+      if (m && typeof SCRIPT_PRODUCTS_URL !== 'undefined' && SCRIPT_PRODUCTS_URL) {
+        return SCRIPT_PRODUCTS_URL + '?waybill=' + m[1];
+      }
+    }
+    return u;
+  }
+
   window.ordWaybillImageError = function (img) {
     var box = img && img.parentNode;
     if (!box || !box.parentNode) return;
@@ -3525,11 +3586,12 @@ var LOCAL_IMAGES = [
     var wb = waybillSrc(data.waybill);
     if (wb) {
       var safe = escAttr(wb);
+      var openUrl = escAttr(waybillOpenUrl(data.waybill) || wb);
       html += '<div class="track-waybill">' +
         '<div class="track-waybill-title">📷 بوليصة الشحن</div>' +
-        '<a class="track-waybill-img" href="' + safe + '" target="_blank" rel="noopener">' +
+        '<a class="track-waybill-img" href="' + openUrl + '" target="_blank" rel="noopener">' +
         '<img src="' + safe + '" alt="بوليصة الشحن" loading="lazy" onerror="ordWaybillImageError(this)"></a>' +
-        '<a class="track-waybill-open" href="' + safe + '" target="_blank" rel="noopener">🔗 افتح الصورة في تاب جديد</a>' +
+        '<a class="track-waybill-open" href="' + openUrl + '" target="_blank" rel="noopener">🔗 افتح صورة البوليصة</a>' +
         '</div>';
     }
 
@@ -3905,10 +3967,28 @@ var LOCAL_IMAGES = [
     adminMsg('');
   }
 
+  var adminPollTimer = null;
+
+  function startAdminPoll() {
+    if (adminPollTimer) return;
+    adminPollTimer = setInterval(function () {
+      var p = el('adminPanel');
+      if (!p || p.style.display === 'none') return;
+      if (document.hidden || !adminPass) return;
+      var q = el('adminSearch') ? normalizeDigits(el('adminSearch').value) : '';
+      if (q) return;                       // مش بنقاطع بحث مفتوح
+      var ae = document.activeElement;
+      var list = el('adminList');
+      if (ae && list && list.contains(ae)) return;   // مش بنقاطع وهو بيعدّل
+      window.adminLoad();
+    }, 20000);
+  }
+
   window.openAdmin = function () {
     buildAdminPanel();
     var p = el('adminPanel');
     if (p) p.style.display = 'flex';
+    startAdminPoll();
     if (adminPass) { showAdminBody(); window.adminLoad(); return; }
     var lb = el('adminLoginBox'), body = el('adminBody');
     if (lb) lb.style.display = 'block';
@@ -4632,27 +4712,24 @@ window.ORDERS_SHIPPING = 0;
     return 'باقي ' + minTxt;
   }
 
-  /* ---------- البانر ---------- */
+  /* ---------- شارة العرض في الهيدر (بدل البانر الأحمر) ---------- */
   function ensureBanner() {
     var banner = document.getElementById('promoBanner');
+    if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
+
+    var pill = document.getElementById('promoHeaderPill');
+    var head0 = document.getElementById('promoSectionHead');
     if (!promoActive()) {
-      if (banner && banner.parentNode) banner.parentNode.removeChild(banner);
-      var head0 = document.getElementById('promoSectionHead');
+      if (pill) pill.style.display = 'none';
       if (head0) head0.classList.remove('on');
       return;
     }
-    var anchor = document.getElementById('categories-view');
-    if (!anchor || !anchor.parentNode) return;
-    if (!banner) {
-      banner = document.createElement('div');
-      banner.id = 'promoBanner';
-      banner.className = 'promo-banner';
-      anchor.parentNode.insertBefore(banner, anchor);
+    if (pill) {
+      pill.innerHTML = '🔥 ' + (state.promo.name || 'عرض النار') + ' — خصم 15%';
+      pill.style.display = 'inline-flex';
+      pill.onclick = function () { window.JannaPromo.showOffers(); };
     }
-    banner.innerHTML =
-      '<div class="promo-banner-title">🎉 ' + state.promo.name + '</div>' +
-      '<div class="promo-banner-sub">' + label() + ' · ' + remainingText() + ' · دوس تشوف العروض</div>';
-    banner.onclick = function () { window.JannaPromo.showOffers(); };
+    if (head0) head0.classList.add('on');
   }
 
   /* ---------- الكروت ---------- */
@@ -4779,9 +4856,6 @@ window.ORDERS_SHIPPING = 0;
     }
     if (!cards) { host.style.display = 'none'; host.innerHTML = ''; return; }
     host.innerHTML =
-      '<div class="promo-show-head">' +
-        '<div class="promo-show-title">🔥 عرض النار — خصم 15%</div>' +
-      '</div>' +
       '<div class="promo-show-view"><div class="promo-show-track" id="promoShowTrack">' + cards + '</div></div>';
     host.style.display = 'block';
     showIdx = 0;
@@ -5527,7 +5601,21 @@ window.ORDERS_SHIPPING = 0;
       });
     }
 
-    html += '<h3 class="inv-sec-title">الفواتير المحفوظة</h3>';
+    // كود لكل فاتورة (حتى القديمة اللي اتحفظت قبل الميزة دي)
+    try {
+      var codesChanged = false;
+      invoices.forEach(function (inv) {
+        if (inv && !inv.code) { inv.code = nextInvoiceCode(); codesChanged = true; }
+      });
+      if (codesChanged) localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices));
+    } catch (e) { /* تجاهل */ }
+    lastInvoiceList = invoices;
+
+    html += '<h3 class="inv-sec-title">الفواتير المحفوظة</h3>' +
+      '<div class="inv-code-box">' +
+      '  <input id="invCodeInput" type="text" inputmode="text" placeholder="اكتب كود الفاتورة… مثال F-1001">' +
+      '  <button type="button" class="inv-btn inv-code-go" onclick="invoicesOpenByCode()">افتح</button>' +
+      '</div>';
 
     if (!invoices.length) {
       html += '<p class="inv-empty">مفيش فواتير محفوظة. من السلة اضغط «💾 احفظ الفاتوره بتاريخ».</p>';
@@ -5538,7 +5626,7 @@ window.ORDERS_SHIPPING = 0;
         html +=
           '<div class="inv-row">' +
           '  <div class="inv-main">' +
-          '    <div class="inv-no">فاتورة محفوظة</div>' +
+          '    <div class="inv-no">' + esc(inv.code || 'فاتورة') + '</div>' +
           '    <div class="inv-meta">' + esc(inv.date || '') + '</div>' +
           '    <div class="inv-meta">' + count + ' صنف · الإجمالي: <strong dir="ltr" style="unicode-bidi:isolate;">' + money(inv.finalTotal) + '</strong> جنيه</div>' +
           '  </div>' +
@@ -5571,6 +5659,21 @@ window.ORDERS_SHIPPING = 0;
     var input = el('trackInput');
     if (input) input.value = orderId || '';
     if (typeof window.openTrackModal === 'function') window.openTrackModal();
+  };
+
+  var lastInvoiceList = [];
+
+  window.invoicesOpenByCode = function () {
+    var inp = el('invCodeInput');
+    var want = String(inp ? inp.value : '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!want) return;
+    var i = -1;
+    for (var k = 0; k < lastInvoiceList.length; k++) {
+      var c = String(lastInvoiceList[k].code || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+      if (c === want) { i = k; break; }
+    }
+    if (i < 0) { if (typeof showToast === 'function') showToast('مفيش فاتورة بالكود ده'); return; }
+    window.invoicesOpen(i);
   };
 
   window.invoicesOpen = function (i) {
