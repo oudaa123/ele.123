@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-10-5';
+  window.JANNA_BUILD = '2026-12-10-8';
 </script>
 <style>
 /* ============================================================
@@ -1321,6 +1321,32 @@ body.hide-price .track-items-total{display:none !important;}
 .acct-edit input:focus{border-color:var(--purple);background:#fff;}
 .acct-row{display:flex;gap:10px;}
 .acct-row .acct-btn{margin-top:0;}
+#invEditModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(23,19,49,.55);
+  align-items:center;justify-content:center;padding:14px}
+#invEditModal[style*="block"]{display:flex !important}
+.inv-edit-rows{margin:6px 0 10px}
+.inv-edit-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid #eee6fb;
+  border-radius:12px;margin-bottom:7px;background:#fbf9ff}
+.inv-edit-row .n{flex:1;font-size:12.5px;font-weight:800;color:#171331;line-height:1.4}
+.inv-edit-row .q{display:flex;align-items:center;gap:6px}
+.inv-edit-row .q button{width:28px;height:28px;border-radius:9px;border:1px solid #e3d7f5;background:#fff;
+  font-weight:900;font-size:15px;color:#6b21a8;cursor:pointer}
+.inv-edit-row .q b{min-width:20px;text-align:center;font-size:13px}
+.inv-edit-row .p{font-size:11.5px;font-weight:900;color:#6b21a8;min-width:64px;text-align:center}
+.inv-edit-row .x{border:0;background:none;font-size:15px;cursor:pointer}
+.inv-edit-add{display:flex;gap:6px;margin-bottom:8px}
+.inv-edit-add select{flex:1;min-width:0;height:40px;border-radius:11px;border:1.5px solid #e4dbf7;
+  font-family:inherit;font-size:12px;font-weight:700;background:#fff;padding:0 8px}
+.inv-edit-add input{width:62px;height:40px;border-radius:11px;border:1.5px solid #e4dbf7;
+  font-family:inherit;font-size:13px;font-weight:800;text-align:center}
+.inv-edit-add button{height:40px;padding:0 12px;border-radius:11px;border:0;background:#6b21a8;color:#fff;
+  font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer}
+.inv-edit-addr{display:block;margin:4px 0 8px}
+.inv-edit-addr span{display:block;font-size:11.5px;font-weight:800;color:#6b5b86;margin-bottom:4px}
+.inv-edit-addr input{width:100%;box-sizing:border-box;height:42px;border-radius:11px;border:1.5px solid #e4dbf7;
+  font-family:inherit;font-size:12.5px;padding:0 10px}
+.inv-edit-total{text-align:center;font-size:15px;font-weight:900;color:#6b21a8;margin:4px 0 10px}
+.inv-edit-lock{font-size:11px;font-weight:800;color:#b26a00;margin-top:4px}
 #myInvoicesModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
 .inv-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:6vh auto 24px;padding:22px 16px 16px;text-align:right;}
 .inv-list{max-height:62vh;overflow-y:auto;}
@@ -1503,6 +1529,13 @@ body.hide-price .track-items-total{display:none !important;}
       </button>
       <div id="current-category-title" class="current-category-title"></div>
     </div>
+    <div id="guestPriceHint" onclick="showPasswordModal()">
+      <div class="gph-icon">👀</div>
+      <div class="gph-txt">
+        <strong>أنت داخل تجريبي — الأسعار مخفية</strong>
+        <span>اضغط هنا واكتب باسورد الأسعار اللي المحل اداهولك، والأسعار هتظهر على طول.</span>
+      </div>
+    </div>
     <div id="products-container" class="products-grid">
       <!-- سيتم تعبئتها بالجافاسكريبت -->
     </div>
@@ -1585,6 +1618,30 @@ body.hide-price .track-items-total{display:none !important;}
     <button class="password-close" onclick="closeMyInvoices()">×</button>
     <div class="acct-name" style="text-align:center;margin-bottom:12px">🧾 فواتيري</div>
     <div id="myInvoicesList" class="inv-list"><div class="inv-empty">جاري التحميل…</div></div>
+  </div>
+</div>
+
+<div id="invEditModal">
+  <div class="inv-card" style="max-height:88vh;overflow:auto">
+    <button class="password-close" onclick="closeInvEdit()">×</button>
+    <div class="acct-name" style="text-align:center;margin-bottom:4px">✏️ تعديل فاتورة <span id="invEditNo"></span></div>
+    <p class="admin-hint" style="text-align:center;margin:0 0 10px">تقدر تعدّل طول ما الفاتورة «قيد التجهيز». بعد التجهيز أو الشحن بتبقى عرض فقط.</p>
+    <div id="invEditRows" class="inv-edit-rows"></div>
+    <div class="inv-edit-add">
+      <select id="invAddSel"></select>
+      <input id="invAddQty" type="number" min="1" value="1" inputmode="numeric">
+      <button type="button" onclick="invEditAdd()">➕ ضيف</button>
+    </div>
+    <label class="inv-edit-addr">
+      <span>عنوان التوصيل</span>
+      <input id="invEditAddr" type="text" placeholder="اكتب العنوان لو محتاج تغيّره">
+    </label>
+    <div id="invEditTotal" class="inv-edit-total"></div>
+    <div class="acct-row">
+      <button class="acct-btn primary" onclick="saveInvEdit()">💾 حفظ التعديل</button>
+      <button class="acct-btn ghost" onclick="closeInvEdit()">إلغاء</button>
+    </div>
+    <div id="invEditMsg" class="admin-msg"></div>
   </div>
 </div>
 
@@ -3932,6 +3989,44 @@ var LOCAL_IMAGES = [
   /* الجلسة شغالة طول ما الموقع مفتوح.
      لو قفل الموقع وعدّى ٣٠ دقيقة قبل ما يفتح تاني → يطلب دخول من جديد. */
   var SESSION_IDLE_MS = 30 * 60 * 1000;
+
+  /* ---------- هوية العميل على الجهاز ----------
+     الهوية = الرقم + الاسم. لما يتغيّر حد فيهم يبقى ده عميل تاني على نفس
+     الجهاز، فبنمسح كاش العميل القديم (فواتير/آخر طلب) عشان محدش يشوف
+     بيانات التاني. البيانات نفسها على السيرفر ومابتتمسحش. */
+  function custIdentity(c) {
+    var ph = normalizeDigits((c && c.phone) || '');
+    var nm = String((c && c.name) || '').replace(/\s+/g, ' ').trim();
+    return ph + '|' + nm;
+  }
+
+  function purgeCustomerCaches() {
+    try { localStorage.removeItem('jannaOrders'); } catch (e) {}
+    try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
+    try {
+      var kill = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('jannaTrackSeen_') === 0) kill.push(k);
+      }
+      for (var j = 0; j < kill.length; j++) localStorage.removeItem(kill[j]);
+    } catch (e) {}
+  }
+
+  /* بتحفظ الجلسة، ولو العميل اتغيّر بتفضّي كاش اللي قبله */
+  window.__setCustomerIdentity = function (c, keepCaches) {
+    if (!c || !c.name || !c.phone) return null;
+    var prev = '';
+    try { prev = localStorage.getItem('jannaCustId') || ''; } catch (e) {}
+    var id = custIdentity(c);
+    if (prev && id && prev !== id && !keepCaches) purgeCustomerCaches();
+    try { localStorage.setItem('jannaCustId', id); } catch (e) {}
+    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch (e) {}
+    try { if (typeof window.__osLogin === 'function') window.__osLogin(id); } catch (e) {}
+    return id;
+  };
+  window.__custIdentity = custIdentity;
+
   function sessionOk() {
     var c = savedCustomer();
     if (!c || !c.name || !c.phone) return false;
@@ -3963,6 +4058,8 @@ var LOCAL_IMAGES = [
   window.__sessionVerified = false;
 
   function clearSession() {
+    try { if (typeof window.__osLogin === 'function') window.__osLogin(''); } catch (e) {}
+    try { localStorage.removeItem('jannaCustId'); } catch (e) {}
     try { localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
     try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
     try { localStorage.removeItem('jannaOrderPassOK'); } catch (e) {}
@@ -3980,7 +4077,7 @@ var LOCAL_IMAGES = [
     var c = savedCustomer();
     var phone = normalizeDigits(c && c.phone ? c.phone : '');
     if (!c || !c.name || !phone) { window.__sessionVerified = false; return Promise.resolve(false); }
-    return postJson({ action: 'customerLookup', phone: phone }).then(function (res) {
+    return postJson({ action: 'customerLookup', phone: phone, name: c.name }).then(function (res) {
       if (res && res.ok && res.found) {
         window.__sessionVerified = true;
         if (res.name && res.name !== c.name) {
@@ -4012,11 +4109,9 @@ var LOCAL_IMAGES = [
   };
 
   function finishLogin(name, phone) {
-    try {
-      localStorage.setItem(CUSTOMER_KEY, JSON.stringify({
-        name: name, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now()
-      }));
-    } catch (e) {}
+    var _c = { name: name, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now() };
+    if (typeof window.__setCustomerIdentity === 'function') window.__setCustomerIdentity(_c);
+    else { try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(_c)); } catch (e) {} }
     window.__sessionVerified = true;
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) {}
     try { sessionStorage.setItem(CUST_ASKED_KEY, '1'); } catch (e) {}
@@ -4174,7 +4269,12 @@ var LOCAL_IMAGES = [
     var c = savedCustomer();
     if (!c || !c.name || !c.phone) {
       window.closeMyAccount();
-      try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+      /* مفيش حساب على الجهاز: نفتح شاشة التسجيل/الدخول على طول —
+         حتى لو داخل تجريبي (maybeAskCustomer بترجع من غير ما تعمل حاجة للتجريبي) */
+      try {
+        if (typeof window.entryMenu === 'function') window.entryMenu();
+        else maybeAskCustomer();
+      } catch (e) { /* تجاهل */ }
       return;
     }
     var nEl = el('acctEditName'), pEl = el('acctEditPhone'), box = el('acctEdit');
@@ -4353,6 +4453,10 @@ var LOCAL_IMAGES = [
         '<div>' + escAttr(o.items || '') + '</div>' +
         '<div style="margin-top:6px;font-weight:900;color:#8a2be2">الإجمالي: ' +
           escAttr(formatPrice(total)) + ' ج</div>' +
+        (status === 'قيد التجهيز'
+          ? '<button type="button" onclick="invoicesEditOrder(\'' + escAttr(o.orderId) + '\')" ' +
+            'style="width:100%;margin-top:9px;padding:10px;border-radius:11px;border:0;background:#6b21a8;color:#fff;font-family:inherit;font-weight:900;font-size:13px;cursor:pointer">✏️ تعديل الفاتورة</button>'
+          : '<div class="inv-edit-lock">🔒 الفاتورة اتجهزت — عرض فقط</div>') +
       '</div>' +
     '</div>';
   }
@@ -4361,6 +4465,7 @@ var LOCAL_IMAGES = [
     var box = el('myInvoicesList');
     if (!box) return;
     var arr = (list || []).slice().reverse();
+    window.__invList = arr;
     if (!arr.length) { box.innerHTML = '<div class="inv-empty">مفيش فواتير لسه.</div>'; return; }
     box.innerHTML = arr.map(function (o, i) { return invItemHtml(o, i); }).join('');
   }
@@ -4371,6 +4476,177 @@ var LOCAL_IMAGES = [
     try { window.closeMyInvoices(); } catch (e) { /* تجاهل */ }
     if (typeof window.entryLogin === 'function') { window.entryLogin(); return; }
     try { window.maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+  };
+
+  /* ---------- تعديل الفاتورة (لين ما تكون «قيد التجهيز») ----------
+     سطر الصنف في الشيت:  اسم × كمية × سعر = إجمالي
+     العميل يغيّر الكمية أو يضيف/يشيل صنف — السعر نفسه مش بيتغيّر. */
+  var invEditState = null;
+
+  function parseItemsText(txt) {
+    var out = [];
+    String(txt || '').split('\n').forEach(function (ln) {
+      var t = String(ln || '').trim();
+      if (!t) return;
+      var m = t.match(/^(.*?)\s*×\s*(\d+)\s*×\s*([0-9.]+)\s*=\s*([0-9.]+)$/);
+      if (m) { out.push({ name: m[1].trim(), qty: Number(m[2]) || 1, price: Number(m[3]) || 0 }); return; }
+      var m2 = t.match(/^(.*?)\s*×\s*(\d+)$/);
+      if (m2) { out.push({ name: m2[1].trim(), qty: Number(m2[2]) || 1, price: null }); return; }
+      out.push({ name: t, qty: 1, price: null });
+    });
+    return out;
+  }
+
+  function invEditSum() {
+    if (!invEditState) return 0;
+    var t = 0;
+    invEditState.lines.forEach(function (l) {
+      if (l.price != null) t += (Number(l.qty) || 0) * Number(l.price);
+    });
+    return Math.round(t * 100) / 100;
+  }
+
+  function invEditRender() {
+    var st = invEditState, box = el('invEditRows');
+    if (!st || !box) return;
+    box.innerHTML = st.lines.map(function (l, k) {
+      var priced = (l.price != null);
+      return '<div class="inv-edit-row">' +
+        '<div class="n">' + escAttr(l.name) + (priced ? '' : '<div class="inv-edit-lock">سعر مش معروف — كلّم المحل</div>') + '</div>' +
+        (priced
+          ? '<div class="q"><button type="button" onclick="invEditQty(' + k + ',-1)">−</button>' +
+            '<b>' + escAttr(String(l.qty)) + '</b>' +
+            '<button type="button" onclick="invEditQty(' + k + ',1)">+</button></div>'
+          : '<div class="q"><b>' + escAttr(String(l.qty)) + '</b></div>') +
+        '<div class="p">' + (priced ? escAttr(formatPrice(l.qty * l.price)) + ' ج' : '—') + '</div>' +
+        '<button type="button" class="x" title="شيل الصنف" onclick="invEditRemove(' + k + ')">🗑</button>' +
+        '</div>';
+    }).join('');
+    var tot = el('invEditTotal');
+    if (tot) tot.innerText = 'إجمالي الأصناف: ' + formatPrice(invEditSum()) + ' ج';
+  }
+
+  window.invEditQty = function (k, d) {
+    if (!invEditState || !invEditState.lines[k]) return;
+    var l = invEditState.lines[k];
+    l.qty = Math.max(1, Math.min(999, (Number(l.qty) || 1) + d));
+    invEditRender();
+  };
+
+  window.invEditRemove = function (k) {
+    if (!invEditState) return;
+    invEditState.lines.splice(k, 1);
+    invEditRender();
+  };
+
+  window.invEditAdd = function () {
+    if (!invEditState) return;
+    var sel = el('invAddSel'), qEl = el('invAddQty');
+    var pid = sel ? String(sel.value || '') : '';
+    var qty = qEl ? (parseInt(qEl.value, 10) || 1) : 1;
+    if (!pid) return;
+    var idx = (typeof getProductIndexById === 'function') ? getProductIndexById(pid) : -1;
+    if (idx === -1 || !productsData[idx]) return;
+    var prod = productsData[idx];
+    var name = cleanProductName(prod.name);
+    var price = parseFloat(getAdjustedPrice(prod.price, prod.name)) || 0;
+    var hit = null;
+    invEditState.lines.forEach(function (l) { if (!hit && l.name === name) hit = l; });
+    if (hit) hit.qty = Math.min(999, (Number(hit.qty) || 0) + qty);
+    else invEditState.lines.push({ name: name, qty: Math.min(999, qty), price: price });
+    if (qEl) qEl.value = '1';
+    invEditRender();
+  };
+
+  window.closeInvEdit = function () {
+    var m = el('invEditModal');
+    if (m) m.style.display = 'none';
+    invEditState = null;
+  };
+
+  window.invoicesEditOrder = function (orderId) {
+    var c = savedCustomer() || {};
+    if (!c.name || !c.phone) { showToast('سجّل دخولك الأول'); return; }
+    var list = window.__invList || [];
+    var inv = null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].orderId) === String(orderId)) { inv = list[i]; break; }
+    }
+    if (!inv) { showToast('مش لاقيين الفاتورة دي'); return; }
+    var status = String(inv.status || '');
+    if (status !== 'قيد التجهيز') {
+      showToast('الفاتورة دي ' + (status || 'اتجهزت') + ' — مش مسموح بالتعديل');
+      return;
+    }
+    var lines = parseItemsText(inv.items);
+    if (!lines.length) { showToast('الفاتورة ملهاش أصناف'); return; }
+    invEditState = { orderId: String(inv.orderId), lines: lines, address: String(inv.address || '') };
+
+    var no = el('invEditNo'); if (no) no.innerText = '#' + inv.orderId;
+    var addr = el('invEditAddr'); if (addr) addr.value = String(inv.address || '');
+    var msg = el('invEditMsg'); if (msg) { msg.innerText = ''; msg.className = 'admin-msg'; }
+
+    /* قايمة المنتجات للإضافة */
+    var sel = el('invAddSel');
+    if (sel) {
+      var opts = ['<option value="">➕ ضيف صنف من المنتجات…</option>'];
+      try {
+        (productsData || []).forEach(function (p) {
+          if (!p || !p.id) return;
+          opts.push('<option value="' + escAttr(p.id) + '">' + escAttr(cleanProductName(p.name)) + '</option>');
+        });
+      } catch (e) { /* تجاهل */ }
+      sel.innerHTML = opts.join('');
+    }
+    invEditRender();
+    var m = el('invEditModal');
+    if (m) m.style.display = 'block';
+  };
+
+  window.saveInvEdit = function () {
+    var st = invEditState, msg = el('invEditMsg');
+    function say(t, bad) { if (msg) { msg.innerText = t; msg.className = 'admin-msg' + (bad ? ' bad' : ' ok'); } }
+    if (!st) return;
+    var lines = st.lines.filter(function (l) { return (Number(l.qty) || 0) > 0; });
+    if (!lines.length) { say('الفاتورة مينفعش تبقى فاضية', true); return; }
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].price == null) { say('فيه صنف سعره مش معروف — كلّم المحل يعدّل الفاتورة', true); return; }
+    }
+    var itemsText = lines.map(function (l) {
+      var line = Math.round((Number(l.qty) * Number(l.price)) * 100) / 100;
+      return l.name + ' × ' + l.qty + ' × ' + Number(l.price).toFixed(2) + ' = ' + line.toFixed(2);
+    }).join('\n');
+    var c = savedCustomer() || {};
+    var addrEl = el('invEditAddr');
+    var addr = addrEl ? String(addrEl.value || '').trim() : '';
+    say('بنحفظ…');
+    postJson({
+      action: 'customerEditOrder',
+      name: c.name, phone: normalizeDigits(c.phone || ''),
+      orderId: st.orderId, items: itemsText, address: addr
+    }).then(function (res) {
+      if (res && res.ok) {
+        /* نحدّث نسخة الجهاز كمان عشان تظهر فورًا */
+        try {
+          var lo = localOrdersList();
+          for (var k = 0; k < lo.length; k++) {
+            if (String(lo[k].orderId) === String(st.orderId)) {
+              lo[k].items = res.items; lo[k].total = res.total; lo[k].status = res.status;
+              if (res.address) lo[k].address = res.address;
+            }
+          }
+          saveLocalOrders(lo);
+        } catch (e) { /* تجاهل */ }
+        window.closeInvEdit();
+        showToast('اتعدلت الفاتورة ✅');
+        try { window.openMyInvoices(); } catch (e) { /* تجاهل */ }
+        return;
+      }
+      var err = res && res.error;
+      if (err === 'locked') { say('الفاتورة ' + ((res && res.status) || '') + ' — ممنوع التعديل بعد التجهيز', true); return; }
+      if (err === 'not_found') { say('مش لاقيين الفاتورة دي على حسابك', true); return; }
+      say('مش قادرين نحفظ التعديل دلوقتي — جرّب تاني', true);
+    });
   };
 
   window.openMyInvoices = function () {
@@ -4413,12 +4689,14 @@ var LOCAL_IMAGES = [
           if (sv.status) hit.status = sv.status;
           if (sv.finalTotal != null) { hit.total = sv.finalTotal; hit.finalTotal = sv.finalTotal; }
           if (sv.items) hit.items = sv.items;
+          if (sv.address != null) hit.address = sv.address;
           if (sv.at && !hit.at) hit.at = sv.at;
         } else {
           merged.push({
             orderId: id, status: sv.status || 'قيد التجهيز',
             total: (sv.finalTotal != null ? sv.finalTotal : 0),
-            finalTotal: sv.finalTotal, items: sv.items || '', at: sv.at || ''
+            finalTotal: sv.finalTotal, items: sv.items || '', at: sv.at || '',
+            address: sv.address || ''
           });
         }
       });
@@ -4738,9 +5016,10 @@ var LOCAL_IMAGES = [
     var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var that = new Date(y, mo, d);
     var diff = Math.round((today - that) / 86400000);
-    if (diff === 0) return 'النهاردة';
-    if (diff === 1) return 'امبارح';
-    return d + ' ' + (AR_MONTHS[mo] || '');
+    var full = d + ' ' + (AR_MONTHS[mo] || '') + ' ' + y;   /* ١٠ ديسمبر ٢٠٢٦ */
+    if (diff === 0) return 'النهاردة · ' + full;
+    if (diff === 1) return 'امبارح · ' + full;
+    return full;
   }
 
   function renderTrack(data, orderId) {
@@ -4867,8 +5146,11 @@ var LOCAL_IMAGES = [
         /* الاسم والرقم اللي السيرفر قبلهم = بيانات العميل الصح، نحفظهم عشان المرة الجاية تبقى تلقائية */
         try {
           var cc = savedCustomer() || {};
-          if (!cc.verified || String(cc.phone || '').replace(/[^0-9]/g, '') !== String(phone).replace(/[^0-9]/g, '')) {
-            localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: (res.customerName || name), phone: String(phone).replace(/[^0-9]/g, ''), verified: true }));
+          if (!cc.verified || String(cc.phone || '').replace(/[^0-9]/g, '') !== String(phone).replace(/[^0-9]/g, '')
+              || String(cc.name || '').trim() !== String(res.customerName || name).trim()) {
+            var _tc = { name: (res.customerName || name), phone: String(phone).replace(/[^0-9]/g, ''), verified: true };
+            if (typeof window.__setCustomerIdentity === 'function') window.__setCustomerIdentity(_tc);
+            else localStorage.setItem(CUSTOMER_KEY, JSON.stringify(_tc));
             try { renderWelcome(); } catch (e2) { /* تجاهل */ }
             /* التتبع بيثبت إن فيه طلب، بس الحساب لازم يكون لسه في شيت العملاء */
             try {
@@ -5299,8 +5581,10 @@ var LOCAL_IMAGES = [
             '<div class="admin-form-grid">' +
               '<label>اسم العميل<input id="custName" type="text" placeholder="مثال: حسين محمد"></label>' +
               '<label>الموبايل<input id="custPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>' +
+              '<label>الباسورد<input id="custPass" type="text" placeholder="باسورد العميل (٤ حروف/أرقام على الأقل)" autocomplete="off"></label>' +
             '</div>' +
             '<button type="button" class="admin-save-btn" onclick="adminAddCustomer()">حفظ العميل</button>' +
+            '<p class="admin-hint" style="margin-top:8px">العميل بيدخل من «تسجيل دخول» بالرقم والباسورد دول، ويشوف شحناته وفواتيره زي أي عميل عادي.</p>' +
             '<div id="custMsg" class="admin-msg"></div>' +
           '</div>' +
           '<div id="adminTabManual" style="display:none;">' +
@@ -5431,12 +5715,34 @@ var LOCAL_IMAGES = [
     });
   };
 
+  /* ربط الجهاز بالعميل: بنسجّله على OneSignal بالهوية بتاعته عشان الإشعارات
+     توصل لناسها. لو مفيش App ID الدالة بترجع من غير أي حاجة. */
+  window.__osLogin = function (id) {
+    try {
+      if (!window.ONESIGNAL_APP_ID) return;
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(function (OneSignal) {
+        try {
+          if (id) OneSignal.login(String(id));
+          else if (OneSignal.logout) OneSignal.logout();
+        } catch (e) { /* تجاهل */ }
+      });
+    } catch (e) { /* تجاهل */ }
+  };
+
   function initPush() {
     var appId = window.ONESIGNAL_APP_ID;
     if (!appId) return;
     window.OneSignalDeferred.push(function (OneSignal) {
       try {
         OneSignal.init({ appId: appId, serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } });
+        /* لو فيه عميل داخل بالفعل، نربط الجهاز بيه من أول لحظة */
+        try {
+          var cc = (typeof savedCustomer === 'function') ? savedCustomer() : null;
+          if (cc && cc.name && cc.phone && OneSignal.login) {
+            OneSignal.login(normalizeDigits(cc.phone) + '|' + String(cc.name).replace(/\s+/g, ' ').trim());
+          }
+        } catch (e) { /* تجاهل */ }
         OneSignal.Notifications.addEventListener('permissionChange', function (granted) { if (granted) hidePushPrompt(); });
         setTimeout(function () {
           var granted = false;
@@ -5477,6 +5783,7 @@ var LOCAL_IMAGES = [
     var phone = normalizeDigits(p ? p.value : '');
     var pass = s ? String(s.value).trim() : '';
     if (!name || phone.length < 8) { say('اكتب الاسم والموبايل', true); return; }
+    if (pass.length < 4) { say('اكتب باسورد للعميل (٤ حروف أو أرقام على الأقل) — من غيره مش هيعرف يدخل', true); if (s) s.focus(); return; }
     if (!adminPass) { say('ادخل باسورد الإدارة الأول', true); return; }
     say('بنحفظ...');
     postJson({ action: 'adminAddCustomer', pass: adminPass, name: name, phone: phone, password: pass }).then(function (res) {
@@ -6740,7 +7047,7 @@ window.ORDERS_SHIPPING = 0;
       return;
     }
     if (pill) {
-      pill.innerHTML = '🔥 ' + (state.promo.name || 'عرض النار') + ' — خصم 15%';
+      pill.innerHTML = '🔥 ' + (state.promo.name || 'عرض النار') + ' — ' + label();
       pill.style.display = 'inline-flex';
       pill.onclick = function () { window.JannaPromo.showOffers(); };
     }
@@ -7402,11 +7709,19 @@ window.ORDERS_SHIPPING = 0;
     }
   }
 
+  /* renderProducts بتحقن الكروت جوه requestAnimationFrame، فزرار «أظهر السعر»
+     لازم يتحط بعد ما الكروت تظهر فعلاً — مش على طول */
+  function addButtonsSoon() {
+    setTimeout(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }, 0);
+    setTimeout(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }, 250);
+    try { requestAnimationFrame(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }); } catch (e) { /* تجاهل */ }
+  }
+
   var origRender = window.renderProducts;
   if (typeof origRender === 'function') {
     window.renderProducts = function () {
       var out = origRender.apply(this, arguments);
-      setTimeout(function () { try { addButtons(); } catch (e) { /* تجاهل */ } }, 0);
+      addButtonsSoon();
       return out;
     };
   }
@@ -7424,6 +7739,21 @@ window.ORDERS_SHIPPING = 0;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   setTimeout(init, 1200);
+
+  /* أي كروت جديدة تتحقن في الشبكة → نضيف الزرار على طول */
+  try {
+    var grid = document.getElementById('products-container');
+    if (grid && window.MutationObserver) {
+      new MutationObserver(function () {
+        try {
+          var cards = grid.querySelectorAll('.product-item');
+          for (var i = 0; i < cards.length; i++) {
+            if (!cards[i].querySelector('.show-price-btn')) { addButtons(); return; }
+          }
+        } catch (e) { /* تجاهل */ }
+      }).observe(grid, { childList: true });
+    }
+  } catch (e) { /* تجاهل */ }
 })();
 
 </script>
@@ -7884,12 +8214,17 @@ window.ORDERS_SHIPPING = 0;
   /* ---------- ستايل وضع التجريبي ---------- */
   var st = document.createElement('style');
   st.textContent = [
-    'body.guest-mode #showPricesBar{display:none !important}',
-    'body.guest-mode .show-price-btn{display:none !important}',
-    'body.guest-mode .product-price{display:none !important}',
     'body.guest-mode .notifications-sidebar{display:none !important}',
     'body.guest-mode #acctPricePassBtn{display:none !important}',
     'body.guest-mode .admin-quiet-btn{display:none !important}',
+    /* دعوة السعر في وضع التجريبي — باينة طول ما الأسعار مقفولة */
+    '#guestPriceHint{display:none;box-sizing:border-box;width:100%;align-items:center;gap:10px;margin:6px 0 10px;padding:11px 13px;',
+    'border:1.5px dashed #ffb300;border-radius:14px;background:#fffbe8;cursor:pointer}',
+    '#guestPriceHint .gph-icon{font-size:20px;line-height:1}',
+    '#guestPriceHint .gph-txt{display:flex;flex-direction:column;gap:2px;text-align:right}',
+    '#guestPriceHint .gph-txt strong{font-size:13px;font-weight:900;color:#6b4a00}',
+    '#guestPriceHint .gph-txt span{font-size:11.5px;font-weight:700;color:#8a6a1f;line-height:1.5}',
+    'body.guest-mode.hide-price #guestPriceHint{display:flex}',
     '.entry-btn{width:100%;height:52px;border-radius:15px;border:none;cursor:pointer;font-family:inherit;',
     'font-size:15px;font-weight:900;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}',
     '.entry-btn.p{background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;box-shadow:0 10px 22px rgba(111,31,192,.28)}',
@@ -7913,10 +8248,21 @@ window.ORDERS_SHIPPING = 0;
     try { localStorage.removeItem('jannaPricesKey'); localStorage.removeItem('jannaPricesAt'); } catch (e) {}
     try { if (typeof lockPricesQuiet === 'function') lockPricesQuiet(); } catch (e) {}
     try { document.body.classList.add('hide-price'); } catch (e) {}
+    /* الزرار اللي بيفتح باسورد الأسعار لازم يفضل باين — التجريبي بيشوف الأسعار بالباسورد */
     var bar = el('showPricesBar');
-    if (bar) bar.style.display = 'none';
+    if (bar) bar.style.display = 'block';
     var btns = document.querySelectorAll('.show-price-btn');
-    for (var i = 0; i < btns.length; i++) btns[i].style.display = 'none';
+    for (var i = 0; i < btns.length; i++) btns[i].style.display = 'block';
+  }
+
+  /* الأسعار مفتوحة أصلاً بالباسورد (٣٠ دقيقة)؟ عشان التجريبي ميتقفلش عليه كل ريفريش */
+  function pricesAlreadyUnlocked() {
+    try {
+      var k = localStorage.getItem('jannaPricesKey');
+      var at = parseInt(localStorage.getItem('jannaPricesAt') || '0', 10) || 0;
+      if (!k || !at || (Date.now() - at) >= 30 * 60000) return false;
+      return (typeof PASSWORDS !== 'undefined') && !!PASSWORDS[k];
+    } catch (e) { return false; }
   }
 
   /* ---------- الشاشة الأولى ---------- */
@@ -7950,7 +8296,7 @@ window.ORDERS_SHIPPING = 0;
       '<button type="button" class="entry-btn p" onclick="entryRegister()">🆕 تسجيل جديد</button>' +
       '<button type="button" class="entry-btn s" onclick="entryLogin()">🔑 تسجيل دخول</button>' +
       '<button type="button" class="entry-btn g" onclick="entryGuest()">👀 دخول تجريبي</button>' +
-      '<p class="cust-sub" style="font-size:11px;margin-top:12px">الدخول التجريبي بيوريك المنتجات والأقسام بس — من غير أي أسعار.</p>'
+      '<p class="cust-sub" style="font-size:11px;margin-top:12px">الدخول التجريبي بيوريك المنتجات والأقسام — والأسعار بتظهر لو كتبت باسورد الأسعار اللي المحل اداهولك.</p>'
     );
   }
 
@@ -7988,17 +8334,15 @@ window.ORDERS_SHIPPING = 0;
     applyGuest();
     lockPricesNow();
     closeEntry();
-    toast('دخلت تجريبي — المنتجات بس من غير أسعار');
+    toast('دخلت تجريبي — اضغط «أظهر السعر» واكتب الباسورد لو محتاج الأسعار');
   };
 
   /* بعد الدخول/التسجيل: بنحفظ الجلسة بنفسنا (بنكتب نفس مفاتيح الموقع) */
   function doFinishLogin(name, phone) {
     var nm = String(name || '').trim();
-    try {
-      localStorage.setItem('jannaCustomer', JSON.stringify({
-        name: nm, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now()
-      }));
-    } catch (e) { /* تجاهل */ }
+    var _c = { name: nm, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now() };
+    if (typeof window.__setCustomerIdentity === 'function') window.__setCustomerIdentity(_c);
+    else { try { localStorage.setItem('jannaCustomer', JSON.stringify(_c)); } catch (e) { /* تجاهل */ } }
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) { /* تجاهل */ }
     try { sessionStorage.setItem('jannaCustAsked', '1'); } catch (e) { /* تجاهل */ }
     window.__sessionVerified = true;      /* داخل بباسورده دلوقتي — الحساب موجود */
@@ -8074,18 +8418,7 @@ window.ORDERS_SHIPPING = 0;
   };
   window.maybeAskCustomer = window.__entryMenu;
 
-  /* ---------- التجريبي: ممنوع أسعار وممنوع طلب ---------- */
-  var origShowPass = window.showPasswordModal;
-  window.showPasswordModal = function () {
-    if (isGuest()) { menuView(); return; }
-    if (origShowPass) return origShowPass.apply(this, arguments);
-  };
-
-  var origCheck = window.checkPassword;
-  window.checkPassword = function () {
-    if (isGuest()) { closeEntry(); lockPricesNow(); menuView(); return; }
-    return origCheck.apply(this, arguments);
-  };
+  /* ---------- التجريبي: الطلب ممنوع، لكن الأسعار بتتفتح بباسورد الأسعار ---------- */
 
   document.addEventListener('click', function (ev) {
     if (!isGuest()) return;
@@ -8196,7 +8529,7 @@ window.ORDERS_SHIPPING = 0;
   function boot() {
     dropStaleOrder();
     applyGuest();
-    if (isGuest()) lockPricesNow();
+    if (isGuest() && !pricesAlreadyUnlocked()) lockPricesNow();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
