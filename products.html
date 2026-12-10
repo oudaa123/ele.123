@@ -1762,7 +1762,7 @@ let currentPasswordConfig = null;
 // استرجاع فتح الأسعار بعد إعادة التحميل أو الخروج والدخول.
 // المفتاح المخزّن هو نفسه كلمة السر؛ لو اتغيّرت في الكود فوق، القديم ما يبقاش موجود
 // في PASSWORDS فالموقع بيطلب كلمة السر تاني لوحده.
-const PRICE_LOCK_MINUTES = 10;   // بعد ١٠ دقايق مفيش حركة، الأسعار تقفل تاني
+const PRICE_LOCK_MINUTES = 30;   // بعد ٣٠ دقيقة مفيش حركة (أو خروج ورجوع)، الأسعار تقفل تاني
 let priceLastTouch = 0;
 
 function priceTouch() {
@@ -1956,7 +1956,7 @@ function lockPricesQuiet() {
     try { localStorage.removeItem('jannaPricesKey'); localStorage.removeItem('jannaPricesAt'); } catch (e) {}
     togglePricesVisibility();
     if (productsView && productsView.style.display === 'block') filterProductsByCategory(currentCategory);
-    showToast('قفلنا الأسعار بعد ' + PRICE_LOCK_MINUTES + ' دقايق من غير حركة');
+    showToast('قفلنا الأسعار تاني — ادخل الرقم السري لو محتاجها');
 }
 
 function priceLockTick() {
@@ -3539,6 +3539,11 @@ var LOCAL_IMAGES = [
     window.addEventListener('resize', function () { try { pinStrips(); } catch (e) {} });
   } catch (e) {}
 
+  /* شريط العروض بيسيب مكانه للشحنة: أول ما يبقى فيه طلب شغّال يختفي */
+  function syncPromoStrip() {
+    try { if (window.JannaPromo && window.JannaPromo.syncOrderState) window.JannaPromo.syncOrderState(); } catch (e) { /* تجاهل */ }
+  }
+
   function pinOrderBanner() {
     var bar = el('myOrderBanner');
     var head = document.querySelector('header');
@@ -3591,7 +3596,7 @@ var LOCAL_IMAGES = [
     var bar = el('myOrderBanner');
     if (!bar) return;
     var doneNow = getLastOrder();
-    if (doneNow && doneNow.done) { bar.style.display = 'none'; return; }
+    if (doneNow && doneNow.done) { bar.style.display = 'none'; syncPromoStrip(); return; }
 
     var target = mobStepOf(status);
 
@@ -3638,6 +3643,7 @@ var LOCAL_IMAGES = [
     }
 
     bar.style.display = 'block';
+    syncPromoStrip();
     try { renderOrdersList(); } catch (e) { /* تجاهل */ }
     pinOrderBanner();
     try { pinStrips(); } catch (e) { /* تجاهل */ }
@@ -3699,6 +3705,7 @@ var LOCAL_IMAGES = [
     var bar = el('myOrderBanner');
     if (bar) bar.style.display = 'none';
     try { pinStrips(); } catch (e) { /* تجاهل */ }
+    syncPromoStrip();
   }
 
   /* العميل استلم: البانر يختفي خلاص وشكرًا */
@@ -4529,6 +4536,39 @@ var LOCAL_IMAGES = [
       });
   }
 
+  /* ---------- رابط فاتورة مباشر: products.html?inv=1047 ---------- */
+  function invoiceLinkUrl(orderId) {
+    var base = location.origin + location.pathname;
+    return base + '?inv=' + encodeURIComponent(String(orderId));
+  }
+  window.invoiceLinkUrl = invoiceLinkUrl;
+
+  window.copyInvoiceLink = function (orderId) {
+    var url = invoiceLinkUrl(orderId);
+    function done() { showToast('اتنسخ لينك الفاتورة #' + orderId); }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function () { window.prompt('انسخ اللينك:', url); });
+      } else {
+        window.prompt('انسخ اللينك:', url);
+      }
+    } catch (e) { window.prompt('انسخ اللينك:', url); }
+  };
+
+  (function openInvoiceFromLink() {
+    var m = /[?&](?:inv|order)=([0-9A-Za-z_-]+)/.exec(location.search || '');
+    if (!m) return;
+    var oid = m[1];
+    setTimeout(function () {
+      try {
+        if (typeof window.openTrackModal === 'function') window.openTrackModal();
+        var ti = document.getElementById('trackInput');
+        if (ti) ti.value = oid;
+        setTimeout(function () { try { window.doTrack(oid, false); } catch (e) { /* تجاهل */ } }, 350);
+      } catch (e) { /* تجاهل */ }
+    }, 900);
+  })();
+
   /* البار الأحمر مبيظهرش لوحده عند فتح الموقع — بس لما العميل يفتح التتبع ويلاقي الفاتورة مش موجودة */
   try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
 
@@ -4568,6 +4608,7 @@ var LOCAL_IMAGES = [
 
   /* الشرائح القديمة بتنادي doTrack من الـ onclick — لازم تكون على window */
   window.doTrack = doTrack;
+  window.renderTrack = renderTrack;
 
   window.doTrackOrder = function () {
     var input = el('trackInput');
@@ -5255,6 +5296,7 @@ var LOCAL_IMAGES = [
           '<button type="button" class="admin-cam" onclick="adminPhotoWaybill(\'' + escAttr(o.orderId) + '\')">📷 صوّر البوليصة</button>' +
           '<button type="button" class="admin-save" onclick="adminSave(\'' + escAttr(o.orderId) + '\')">حفظ</button>' +
           '<button type="button" class="admin-del" onclick="adminCancelOrder(\'' + escAttr(o.orderId) + '\')">🚫 إلغاء الشحنة</button>' +
+          '<button type="button" class="admin-cam" onclick="copyInvoiceLink(\'' + escAttr(o.orderId) + '\')">🔗 لينك الفاتورة</button>' +
           '<button type="button" class="admin-del admin-del-quiet" onclick="adminDeleteOrder(\'' + escAttr(o.orderId) + '\')">🗑️ مسح</button>' +
           '<span class="admin-row-msg"></span>' +
         '</div>' +
@@ -6030,6 +6072,7 @@ window.ORDERS_SHIPPING = 0;
     if (tr) tr.style.transform = 'translateX(0)';
     if (!showTimer) showTimer = setInterval(tickShowcase, 3500);
     try { if (window.JannaStrips) window.JannaStrips.pin(); } catch (e) { /* تجاهل */ }
+    try { syncOrderState(); } catch (e) { /* تجاهل */ }
   }
 
   function tickShowcase() {
@@ -6171,6 +6214,37 @@ window.ORDERS_SHIPPING = 0;
   window.JannaPromo.current = function () { return promoActive() ? state.promo : null; };
   window.JannaPromo.apply = applyResponse;
   window.JannaPromo.offers = promoProducts;
+
+  /* ---------- الشريط بيسيب الشاشة للشحنة ----------
+     طول ما مفيش طلب شغّال: الشريط ظاهر.
+     أول ما يبقى فيه طلب/فاتورة لسه ما اتقفلتش: الشريط يختفي خالص.
+     ولما العميل يستلم ويقفل الطلب: يرجع تاني. */
+  function orderTakesTop() {
+    try {
+      var bar = document.getElementById('myOrderBanner');
+      if (bar) {
+        var cs = window.getComputedStyle ? window.getComputedStyle(bar) : null;
+        var disp = cs ? cs.display : bar.style.display;
+        if (disp && disp !== 'none') return true;
+      }
+    } catch (e) { /* تجاهل */ }
+    return false;
+  }
+
+  function syncOrderState() {
+    var host = document.getElementById('promoShowcase');
+    if (!host) return;
+    var has = !!(host.innerHTML && host.innerHTML.replace(/\s/g, ''));
+    if (!has) { host.style.display = 'none'; return; }
+    if (orderTakesTop()) {
+      host.style.display = 'none';
+      host.setAttribute('data-order-hidden', '1');
+    } else {
+      host.removeAttribute('data-order-hidden');
+      host.style.display = 'block';
+    }
+  }
+  window.JannaPromo.syncOrderState = syncOrderState;
   window.JannaPromo.remainingFor = function (ms) {
     var savedEnd = state.endsAtMs, savedOff = state.clockOffset;
     state.endsAtMs = Date.now() + ms;
