@@ -386,9 +386,13 @@ body.hide-price .notifications-sidebar{display:none;}
 .new-product-badge{background:linear-gradient(135deg,#2ecc71,#0f9d58);}
 .scarce-badge{background:linear-gradient(135deg,#ffb300,#e65100);top:8px;inset-inline-start:auto;inset-inline-end:8px;}
 .scarce-wrap{margin:0 0 16px;}
-.promo-show{margin:0 0 14px;display:none;}
-.promo-show-head{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:16px;background:linear-gradient(135deg,#ffe1ea,#ffd0dd);border:1px solid #f5b3c6;margin:0 0 10px;}
-.promo-show-title{font-size:14px;font-weight:900;color:#b3123f;}
+.promo-show{margin:0 0 10px;display:none;position:sticky;z-index:880;background:#fff;padding:6px 10px 2px;border-radius:0 0 14px 14px;box-shadow:0 6px 14px rgba(122,31,208,.07);}
+.promo-show.compact{padding-top:2px;}
+.promo-show.compact .promo-show-img{height:64px;}
+.promo-show.compact .promo-show-card{flex:0 0 116px;}
+.promo-show.compact .promo-show-name{font-size:11px;height:30px;}
+.promo-show-head{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;background:none;border:0;margin:0;}
+.promo-show-title{font-size:13.5px;font-weight:900;color:#b3123f;letter-spacing:.2px;}
 .promo-show-sub{font-size:11px;font-weight:800;color:#c2547a;}
 .promo-show-view{overflow:hidden;}
 .promo-show-track{display:flex;gap:10px;transition:transform .6s ease;will-change:transform;}
@@ -830,6 +834,10 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .admin-search button{border:0;background:#ffd54f;color:#4a3200;font-weight:800;font-family:inherit;border-radius:12px;padding:0 14px;font-size:14px;cursor:pointer;}
 .admin-search .admin-refresh{background:#f3edff;color:#6a1bb0;}
 .admin-list{max-height:62vh;overflow-y:auto;}
+.admin-summary{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:9px 12px;border-radius:12px;background:#fff;border:1.5px solid #ffe0b2;font-size:12.5px;font-weight:900;}
+.admin-summary .as-ok{color:#1b7f3b;background:#e8f7ec;border-radius:8px;padding:3px 9px;}
+.admin-summary .as-wait{color:#b3123f;background:#ffe9ef;border-radius:8px;padding:3px 9px;}
+.admin-summary .as-all{color:#6a5c82;font-weight:800;}
 .admin-row{border:1px solid #eee3fb;border-radius:14px;padding:10px;margin-bottom:10px;background:#fcfaff;}
 .admin-row-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#4a3d63;margin-bottom:8px;}
 .admin-row-head strong{color:#8a2be2;font-size:15px;}
@@ -1035,11 +1043,13 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 
 /* ===== زر «اعرض الأسعار» مثبت فوق الشريط السفلي ===== */
 #showPricesBar{
-  position:fixed;left:12px;right:12px;
+  position:fixed;left:auto;right:12px;
   bottom:calc(78px + env(safe-area-inset-bottom,0px));
-  margin:0 auto;max-width:520px;z-index:70;
+  margin:0;width:auto;max-width:220px;z-index:70;
+  padding:8px 14px !important;font-size:12px !important;
+  border-radius:999px !important;box-shadow:0 6px 18px rgba(0,0,0,.22) !important;
 }
-@media(min-width:768px){#showPricesBar{max-width:560px;bottom:calc(86px + env(safe-area-inset-bottom,0px));}}
+@media(min-width:768px){#showPricesBar{max-width:240px;bottom:calc(86px + env(safe-area-inset-bottom,0px));}}
 
 /* ===== عدّاد واحد بس: في الشريط السفلي ===== */
 .icon-btn #cart-count{display:none !important;}
@@ -3120,6 +3130,27 @@ var LOCAL_IMAGES = [
     return i < 0 ? 0 : i;
   }
 
+  function pinStrips() {
+    var head = document.querySelector('header');
+    var hh = head ? (head.offsetHeight || 0) : 0;
+    var bar = el('myOrderBanner');
+    var barVisible = !!(bar && bar.style.display === 'block');
+    var bh = barVisible ? (bar.offsetHeight || 0) : 0;
+    if (bar) bar.style.top = hh + 'px';
+    var show = el('promoShowcase');
+    if (show) {
+      show.style.top = (hh + bh) + 'px';
+      if (window.pageYOffset > 60) show.classList.add('compact');
+      else show.classList.remove('compact');
+    }
+  }
+
+  try { window.JannaStrips = { pin: function () { try { pinStrips(); } catch (e) {} } }; } catch (e) {}
+  try {
+    window.addEventListener('scroll', function () { try { pinStrips(); } catch (e) {} }, { passive: true });
+    window.addEventListener('resize', function () { try { pinStrips(); } catch (e) {} });
+  } catch (e) {}
+
   function pinOrderBanner() {
     var bar = el('myOrderBanner');
     var head = document.querySelector('header');
@@ -3153,6 +3184,7 @@ var LOCAL_IMAGES = [
     }
     bar.style.display = 'block';
     pinOrderBanner();
+    try { pinStrips(); } catch (e) { /* تجاهل */ }
   }
 
   window.confirmMyOrder = function (orderId) {
@@ -3300,6 +3332,7 @@ var LOCAL_IMAGES = [
       return;
     }
     try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: name, phone: phone })); } catch (e) {}
+    syncCustomerToSheet(name, phone);
     var tn = el('trackName'), tp = el('trackPhone');
     if (tn && !tn.value) tn.value = name;
     if (tp && !tp.value) tp.value = phone;
@@ -3308,6 +3341,40 @@ var LOCAL_IMAGES = [
     var last = getLastOrder();
     if (last && last.orderId) doTrack(last.orderId, true);
   };
+
+  /* تسجيل العميل في شيت «العملاء» على السيرفر — مرة واحدة لكل رقم */
+  function syncCustomerToSheet(name, phone) {
+    var key = normalizeDigits(phone);
+    if (!name || !key) return;
+    try {
+      if (localStorage.getItem('jannaCustSynced') === key) return;
+    } catch (e) { /* تجاهل */ }
+    postJson({ action: 'register', name: name, phone: key }).then(function (res) {
+      if (res && res.ok) {
+        try { localStorage.setItem('jannaCustSynced', key); } catch (e) {}
+      }
+    });
+  }
+
+  function syncSavedCustomer() {
+    var c = savedCustomer();
+    if (c && c.name && c.phone) syncCustomerToSheet(c.name, c.phone);
+    showMyLatestOrder();
+  }
+
+  /* العميل معروف عندنا؟ نجيب آخر طلب ليه ونعرض شريط التتبع من غير ما يعمل حاجة */
+  function showMyLatestOrder() {
+    var c = savedCustomer();
+    if (!c || !c.name || !c.phone) return;
+    var last = getLastOrder();
+    if (last && last.orderId) return;          // عنده طلب محفوظ أصلاً
+    postJson({ action: 'latest', name: c.name, phone: normalizeDigits(c.phone) })
+      .then(function (res) {
+        if (!res || !res.ok) return;
+        saveLastOrder(res.orderId, res.status, null);
+        renderBanner(res.orderId, res.status);
+      });
+  }
 
   function maybeAskCustomer() {
     if (hasCustomer()) return;
@@ -3925,7 +3992,18 @@ var LOCAL_IMAGES = [
     var box = el('adminList');
     if (!box) return;
     if (!orders.length) { box.innerHTML = '<div class="admin-empty">مفيش طلبات هنا.</div>'; return; }
-    var html = '';
+
+    // ملخص: نفذت كام وباقي كام
+    var totalCount = orders.length;
+    var waiting = 0;
+    orders.forEach(function (o) { if (o && o.status === 'قيد التجهيز') waiting++; });
+    var finished = totalCount - waiting;
+
+    var html = '<div class="admin-summary">' +
+      '<span class="as-ok">✅ نفذت ' + finished + '</span>' +
+      '<span class="as-wait">⏳ باقي ' + waiting + '</span>' +
+      '<span class="as-all">من ' + totalCount + '</span>' +
+    '</div>';
     orders.forEach(function (o) {
       var opts = STATUS_LIST.map(function (s) {
         return '<option value="' + escAttr(s) + '"' + (s === o.status ? ' selected' : '') + '>' + escAttr(s) + '</option>';
@@ -4125,6 +4203,7 @@ var LOCAL_IMAGES = [
     wireNumberLinks();
     prefillCustomerFields();
     setTimeout(function () { try { maybeAskCustomer(); } catch (e) { /* تجاهل */ } }, 1200);
+    setTimeout(function () { try { syncSavedCustomer(); } catch (e) { /* تجاهل */ } }, 2200);
 
     // شاشة الإدارة: من ?admin=1 أو من زرار الفوتر
     if (/[?&]admin=1(&|$)/.test(location.search)) window.openAdmin();
@@ -4686,18 +4765,22 @@ window.ORDERS_SHIPPING = 0;
     var cards = showcaseHtml();
     var host = document.getElementById('promoShowcase');
     if (!host) {
-      var anchorEl = document.getElementById('scarceSection') || document.getElementById('categories-view');
-      if (!anchorEl || !anchorEl.parentNode) return;
+      var headerEl = document.querySelector('header');
       host = document.createElement('div');
       host.id = 'promoShowcase';
       host.className = 'promo-show';
-      anchorEl.parentNode.insertBefore(host, anchorEl);
+      if (headerEl && headerEl.parentNode) {
+        headerEl.parentNode.insertBefore(host, headerEl.nextSibling);
+      } else {
+        var anchorEl = document.getElementById('scarceSection') || document.getElementById('categories-view');
+        if (!anchorEl || !anchorEl.parentNode) return;
+        anchorEl.parentNode.insertBefore(host, anchorEl);
+      }
     }
     if (!cards) { host.style.display = 'none'; host.innerHTML = ''; return; }
     host.innerHTML =
       '<div class="promo-show-head">' +
         '<div class="promo-show-title">🔥 عرض النار — خصم 15%</div>' +
-        '<span class="promo-show-sub">لفّ وشوف كل اللي عليه عرض</span>' +
       '</div>' +
       '<div class="promo-show-view"><div class="promo-show-track" id="promoShowTrack">' + cards + '</div></div>';
     host.style.display = 'block';
@@ -4705,6 +4788,7 @@ window.ORDERS_SHIPPING = 0;
     var tr = document.getElementById('promoShowTrack');
     if (tr) tr.style.transform = 'translateX(0)';
     if (!showTimer) showTimer = setInterval(tickShowcase, 3500);
+    try { if (window.JannaStrips) window.JannaStrips.pin(); } catch (e) { /* تجاهل */ }
   }
 
   function tickShowcase() {
