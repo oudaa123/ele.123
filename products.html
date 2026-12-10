@@ -12,6 +12,8 @@
 <script>
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
+  /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
+  window.JANNA_BUILD = '2026-12-10-2';
 </script>
 <style>
 /* ============================================================
@@ -1313,6 +1315,7 @@ body.hide-price .track-items-total{display:none !important;}
 .acct-btn{width:100%;height:46px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:800;margin-top:12px;}
 .acct-btn.primary{background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;box-shadow:0 8px 20px rgba(111,31,192,.3);}
 .acct-btn.ghost{background:#f2eff8;color:var(--ink-2);}
+.acct-btn.danger{background:#fdecec;color:#c62828;border:1.5px solid #f5c9c9;}
 .acct-edit{margin-top:14px;text-align:right;}
 .acct-edit input{width:100%;box-sizing:border-box;height:46px;border:1.5px solid var(--line);border-radius:13px;padding:0 13px;font-family:inherit;font-size:14px;font-weight:700;background:#fbfaff;color:var(--ink);margin-bottom:9px;outline:none;}
 .acct-edit input:focus{border-color:var(--purple);background:#fff;}
@@ -1619,6 +1622,16 @@ body.hide-price .track-items-total{display:none !important;}
       <button class="acct-btn primary" onclick="changeMyPassword()">تغيير الباسورد</button>
     </div>
     <button class="acct-btn ghost" onclick="openPricePassword()">🔑 كلمة سر الأسعار</button>
+    <button class="acct-btn danger" id="acctDeleteBtn" onclick="askDeleteAccount()">🗑️ امسح حسابي</button>
+    <div class="acct-edit" id="acctDeleteBox" style="display:none">
+      <div class="acct-note">مسح الحساب بيمسح اسمك ورقمك وباسوردك، ومش هتقدر تدخل بالحساب ده تاني. طلباتك القديمة بتفضل في حساب المحل. اكتب باسوردك للتأكيد.</div>
+      <input id="acctDeletePass" type="text" placeholder="الباسورد" autocomplete="off">
+      <div class="acct-row">
+        <button class="acct-btn danger" onclick="confirmDeleteAccount()">أيوه، امسح حسابي</button>
+        <button class="acct-btn ghost" onclick="cancelDeleteAccount()">إلغاء</button>
+      </div>
+      <div class="acct-note" id="acctDeleteMsg" style="color:#b3261e;font-weight:800"></div>
+    </div>
   </div>
 </div>
 
@@ -3926,6 +3939,50 @@ var LOCAL_IMAGES = [
   }
   window.sessionOk = sessionOk;
 
+  /* ---------- التأكد إن حساب العميل لسه موجود في شيت العملاء ----------
+     الجلسة محفوظة على الجهاز، فلو المحل مسح العميل الجهاز لسه فاكره.
+     بنسأل السيرفر، ولو رد «مفيش عميل بالرقم ده» بنمسح الجلسة كلها. */
+  window.__sessionVerified = false;
+
+  function clearSession() {
+    try { localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
+    try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
+    try { localStorage.removeItem('jannaOrderPassOK'); } catch (e) {}
+    try { localStorage.removeItem('jannaCustSynced'); } catch (e) {}
+    try { sessionStorage.removeItem(CUST_ASKED_KEY); } catch (e) {}
+    window.__sessionVerified = false;
+    try { hideBanner(); } catch (e) {}
+    try { renderWelcome(); } catch (e) {}
+    var m = el('addToModal');
+    if (m) m.style.display = 'none';
+  }
+  window.__clearSession = clearSession;
+
+  function verifySession() {
+    var c = savedCustomer();
+    var phone = normalizeDigits(c && c.phone ? c.phone : '');
+    if (!c || !c.name || !phone) { window.__sessionVerified = false; return Promise.resolve(false); }
+    return postJson({ action: 'customerLookup', phone: phone }).then(function (res) {
+      if (res && res.ok && res.found) {
+        window.__sessionVerified = true;
+        if (res.name && res.name !== c.name) {
+          c.name = res.name;
+          try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch (e) {}
+        }
+        try { renderWelcome(); } catch (e) {}
+        return true;
+      }
+      if (res && res.ok && !res.found) { clearSession(); return false; }
+      /* مشكلة نت أو سيرفر: مش بنمسح حساب حد بسببها */
+      window.__sessionVerified = true;
+      return true;
+    }).catch(function () {
+      window.__sessionVerified = true;
+      return true;
+    });
+  }
+  window.__verifySession = verifySession;
+
   function hasCustomer() {
     return sessionOk();
   }
@@ -3942,6 +3999,7 @@ var LOCAL_IMAGES = [
         name: name, phone: phone, verified: true, loginAt: Date.now()
       }));
     } catch (e) {}
+    window.__sessionVerified = true;
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) {}
     try { sessionStorage.setItem(CUST_ASKED_KEY, '1'); } catch (e) {}
     var tn = el('trackName'), tp = el('trackPhone');
@@ -4004,7 +4062,8 @@ var LOCAL_IMAGES = [
     var el2 = el('welcomeName');
     if (!el2) return;
     var c = savedCustomer();
-    if (c && c.name) {
+    /* الاسم مايظهرش غير بعد ما نتأكد إن الحساب لسه موجود على السيرفر */
+    if (c && c.name && window.__sessionVerified) {
       el2.innerText = '👋 أهلاً يا ' + c.name;
       el2.style.display = 'block';
     } else {
@@ -4047,6 +4106,19 @@ var LOCAL_IMAGES = [
   /* ---------- حسابي: الاسم والرقم وإمكانية تغييره ---------- */
   window.openMyAccount = function () {
     var c = savedCustomer();
+    /* نضّف خانة المسح كل مرة تتفتح الشاشة */
+    var db = el('acctDeleteBox'), dm = el('acctDeleteMsg');
+    if (db) db.style.display = 'none';
+    if (dm) dm.innerText = '';
+    /* نتأكد إن الحساب لسه موجود قبل ما نعرض بياناته */
+    if (c && c.name && c.phone) {
+      verifySession().then(function (okAcc) {
+        if (!okAcc) {
+          window.closeMyAccount();
+          try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+        }
+      });
+    }
     var m = el('accountModal'), n = el('acctName'), p = el('acctPhone');
     var hint = el('acctHint'), btn = el('acctEditBtn'), box = el('acctEdit');
     if (box) box.style.display = 'none';
@@ -4134,6 +4206,50 @@ var LOCAL_IMAGES = [
       if (err === 'bad_password') showToast('الباسورد الحالي غلط');
       else if (err === 'short_password') showToast('الباسورد الجديد قصير');
       else showToast('مش قادر أغيّره دلوقتي — جرّب تاني');
+    });
+  };
+
+  /* ---------- مسح الحساب من ناحية العميل ---------- */
+  window.askDeleteAccount = function () {
+    var box = el('acctDeleteBox'), inp = el('acctDeletePass'), msg = el('acctDeleteMsg');
+    if (msg) msg.innerText = '';
+    if (inp) inp.value = '';
+    if (box) box.style.display = 'block';
+    setTimeout(function () { if (inp) inp.focus(); }, 60);
+  };
+
+  window.cancelDeleteAccount = function () {
+    var box = el('acctDeleteBox');
+    if (box) box.style.display = 'none';
+  };
+
+  window.confirmDeleteAccount = function () {
+    var c = savedCustomer() || {};
+    var phone = normalizeDigits(c.phone || '');
+    var inp = el('acctDeletePass'), msg = el('acctDeleteMsg');
+    var pass = inp ? String(inp.value || '').trim() : '';
+    function say(t) { if (msg) msg.innerText = t || ''; }
+    if (!phone) { say('مفيش حساب مفتوح — سجّل دخولك الأول'); return; }
+    if (!pass) { say('اكتب باسوردك الأول'); if (inp) inp.focus(); return; }
+    say('بنمسح…');
+    postJson({ action: 'customerDeleteSelf', phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok) {
+        clearSession();
+        window.closeMyAccount();
+        showToast('اتمسح حسابك — تقدر تسجل من جديد وقت ما تحب');
+        try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+        return;
+      }
+      var err = res && res.error;
+      if (err === 'bad_password') { say('الباسورد غلط'); return; }
+      if (err === 'no_password') { say('مفيش باسورد محفوظ للحساب ده — كلّم المحل'); return; }
+      if (err === 'not_found') {
+        clearSession();
+        window.closeMyAccount();
+        try { maybeAskCustomer(); } catch (e2) { /* تجاهل */ }
+        return;
+      }
+      say('مش قادر أمسح الحساب دلوقتي — جرّب تاني');
     });
   };
 
@@ -4674,6 +4790,12 @@ var LOCAL_IMAGES = [
           if (!cc.verified || String(cc.phone || '').replace(/[^0-9]/g, '') !== String(phone).replace(/[^0-9]/g, '')) {
             localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: (res.customerName || name), phone: String(phone).replace(/[^0-9]/g, ''), verified: true }));
             try { renderWelcome(); } catch (e2) { /* تجاهل */ }
+            /* التتبع بيثبت إن فيه طلب، بس الحساب لازم يكون لسه في شيت العملاء */
+            try {
+              verifySession().then(function (okv) {
+                if (!okv) { try { maybeAskCustomer(); } catch (e3) { /* تجاهل */ } }
+              });
+            } catch (e4) { /* تجاهل */ }
           }
         } catch (e) { /* تجاهل */ }
         var cb = el('orderCancelledBar'); if (cb) cb.style.display = 'none';
@@ -6049,11 +6171,18 @@ var LOCAL_IMAGES = [
 
     var last = getLastOrder();
     var cust = savedCustomer();
-    if (last && last.orderId) {
-      // مش بنعرض الشريط غير بعد ما نتأكد من الطلب — عشان ميبانش لحظة ويختفي
-      if (cust && cust.name && cust.phone) doTrack(last.orderId, true);
-      startStatusPoll();
-    }
+    // أول حاجة: نتأكد من السيرفر إن حساب العميل لسه موجود قبل ما نعرض اسم أو طلب
+    verifySession().then(function (okSession) {
+      if (!okSession) {
+        try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+        return;
+      }
+      if (last && last.orderId) {
+        // مش بنعرض الشريط غير بعد ما نتأكد من الطلب — عشان ميبانش لحظة ويختفي
+        if (cust && cust.name && cust.phone) doTrack(last.orderId, true);
+        startStatusPoll();
+      }
+    });
     restoreAdminBadge();
     startNewOrderWatch();
     if (false) {
@@ -7735,6 +7864,7 @@ window.ORDERS_SHIPPING = 0;
     } catch (e) { /* تجاهل */ }
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) { /* تجاهل */ }
     try { sessionStorage.setItem('jannaCustAsked', '1'); } catch (e) { /* تجاهل */ }
+    window.__sessionVerified = true;      /* داخل بباسورده دلوقتي — الحساب موجود */
     var tn = el('trackName'), tp = el('trackPhone');
     if (tn && !tn.value && nm) tn.value = nm;
     if (tp && !tp.value) tp.value = phone;
@@ -7877,14 +8007,28 @@ window.ORDERS_SHIPPING = 0;
 
   /* بوابة الطلب: بتتنادى من submitAndGo نفسها */
   var gateBusy = false;
+  var gateCheckedAt = 0;
   window.__orderGate = function (anchor, pickup) {
     if (gateBusy) return true;                       /* إحنا اللي فتحنا البوابة */
     if (isGuest() || !loggedIn()) { menuView(); return false; }
-    if (passVerified()) return true;
-    askOrderPassword(function () {
+    function proceed() {
       gateBusy = true;
       try { anchor.click(); } catch (e) { /* تجاهل */ }
       gateBusy = false;
+    }
+    /* لو لسه متأكدين من الحساب من دقيقة، مفيش داعي نسأل تاني */
+    if (gateCheckedAt && (Date.now() - gateCheckedAt) < 60000) {
+      if (passVerified()) return true;
+      askOrderPassword(proceed);
+      return false;
+    }
+    /* قبل أي طلب: نتأكد إن الحساب لسه موجود في شيت العملاء */
+    var check = (typeof window.__verifySession === 'function') ? window.__verifySession() : Promise.resolve(true);
+    check.then(function (ok) {
+      if (!ok) { menuView(); return; }
+      gateCheckedAt = Date.now();
+      if (passVerified()) { proceed(); return; }
+      askOrderPassword(proceed);
     });
     return false;
   };
@@ -7909,6 +8053,26 @@ window.ORDERS_SHIPPING = 0;
 
   window.__dropStaleOrder = dropStaleOrder;
 
+  /* ---------- فحص النسخة: عشان تعديلات الريبو توصل للعميل من غير كاش ---------- */
+  function checkBuild() {
+    var cur = window.JANNA_BUILD || '';
+    if (!cur || typeof fetch !== 'function') return;
+    fetch('products.html?_=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (!r || !r.ok) return null;
+      return r.text();
+    }).then(function (txt) {
+      if (!txt) return;
+      var m = String(txt).match(/JANNA_BUILD\s*=\s*['"]([^'"]+)['"]/);
+      if (!m || !m[1] || m[1] === cur) return;
+      var reloaded = '';
+      try { reloaded = sessionStorage.getItem('jannaBuildReload') || ''; } catch (e) { reloaded = ''; }
+      if (reloaded) return;                    /* reload واحد بس في الجلسة — مفيش لوب */
+      try { sessionStorage.setItem('jannaBuildReload', cur + '->' + m[1]); } catch (e) { /* تجاهل */ }
+      try { location.reload(); } catch (e) { /* تجاهل */ }
+    }).catch(function () { /* الفيتش فشل → مفيش أي حاجة */ });
+  }
+  window.__checkBuild = checkBuild;
+
   function boot() {
     dropStaleOrder();
     applyGuest();
@@ -7918,6 +8082,7 @@ window.ORDERS_SHIPPING = 0;
   else boot();
   setTimeout(boot, 800);
   setTimeout(boot, 2000);
+  setTimeout(function () { try { checkBuild(); } catch (e) { /* تجاهل */ } }, 1500);
 })();
 </script>
 </body>
