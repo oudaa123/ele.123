@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-10-12';
+  window.JANNA_BUILD = '2026-12-10-15';
 </script>
 <style>
 /* ============================================================
@@ -861,6 +861,17 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .admin-items-list .ai-name{flex:1 1 auto;font-weight:800;color:#3a2a52;word-break:break-word;}
 .admin-items-list .ai-qty{flex:0 0 auto;font-weight:900;color:#8a2be2;font-size:11.5px;}
 .admin-items-list .ai-price{flex:0 0 auto;color:#5d5470;font-size:11.5px;min-width:58px;text-align:left;}
+.admin-items-list .ai-line{flex:0 0 auto;font-weight:900;color:#8a2be2;font-size:12px;direction:ltr;unicode-bidi:isolate;white-space:nowrap;}
+/* قايمة طلبات العميل جوه نافذة التتبع */
+.track-orders{margin:0 0 10px;}
+.track-orders .to-title{font-size:13px;font-weight:900;color:#6a1bb0;margin-bottom:6px;}
+.track-orders .to-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#faf7ff;border:1px solid #eee3fb;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px;}
+.track-orders .to-main{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.track-orders .to-meta{color:#7a7190;font-size:11px;}
+.track-orders .to-status{color:#1b8a4b;font-weight:800;font-size:11.5px;}
+.track-orders .to-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;}
+.track-orders .to-total{font-weight:900;color:#c2185b;font-size:12.5px;}
+.track-orders .to-btn{border:0;background:#8a2be2;color:#fff;font-family:inherit;font-weight:900;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;}
 .admin-items-total{margin-top:6px;font-size:12.5px;font-weight:900;color:#c2185b;text-align:left;}
 .admin-pick-chip{display:inline-block;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#fff3e0;color:#b26a00;border:1px solid #ffd9a0;}
 /* اختيار التوصيل / الاستلام من المحل */
@@ -1478,9 +1489,9 @@ body.hide-price .track-items-total{display:none !important;}
   </div>
 
   <div class="quick-row">
+    <button id="trackChipBtn" class="chip-btn track-chip" onclick="openTrackModal()">📦 تتبع طلبك</button>
     <button class="chip-btn support-chip" onclick="window.open('https://wa.me/201022495795', '_blank')">☎️ الدعم الفني</button>
     <button class="chip-btn" onclick="openProductRequestModal()">📦 طلب منتج غير متوفر</button>
-    <button class="chip-btn track-chip" onclick="openTrackModal()">📦 تتبع طلبك</button>
     <button id="clearCartBtn" class="chip-btn danger" onclick="clearCart()">🗑️ مسح السلة</button>
   </div>
 
@@ -1833,7 +1844,7 @@ body.hide-price .track-items-total{display:none !important;}
     <div class="modal-buttons">
       <div class="pick-way" id="pickWayCart">
         <button type="button" id="pickDelivCart" class="pick-btn active" onclick="pickChoose('deliv')">🚚 توصيل</button>
-        <button type="button" id="pickStoreCart" class="pick-btn" onclick="pickChoose('store')">🏪 هاخدهم من المحل</button>
+        <button type="button" id="pickStoreCart" class="pick-btn" onclick="pickChoose('store')">🏪 استلام من المحل</button>
       </div>
       <input id="deliveryAddress" class="addr-input" placeholder="📍 العنوان (لو عايز توصيل) — المنصورة، شارع ...، عمارة ...">
       <button id="sendBtn">📤 ارسل فاتورتك واستلمها في اقل من 12 ساعه</button>
@@ -1874,6 +1885,7 @@ body.hide-price .track-items-total{display:none !important;}
       <input type="text" id="trackInput" inputmode="numeric" placeholder="رقم الطلب (اختياري)">
       <button class="track-go" onclick="doTrackOrder()">ادخل وشوف طلبك</button>
     </div>
+    <div id="trackOrdersList" class="track-orders"></div>
     <div id="trackResult" class="track-result"></div>
   </div>
 </div>
@@ -3630,8 +3642,7 @@ var LOCAL_IMAGES = [
     if (!id) return '';
     var lo = getLastOrder();
     if (lo && String(lo.orderId) === String(id) && lo.address) return String(lo.address);
-    var list = [];
-    try { list = JSON.parse(localStorage.getItem('jannaOrders') || '[]'); } catch (e) { list = []; }
+    var list = localOrdersList();
     if (Array.isArray(list)) {
       for (var i = list.length - 1; i >= 0; i--) {
         if (list[i] && String(list[i].orderId) === String(id) && list[i].address) return String(list[i].address);
@@ -3672,10 +3683,20 @@ var LOCAL_IMAGES = [
 
   /* كل الطلبات اللي اتسجلت على الجهاز ده — لشاشة «فواتيري» */
   function pushOrderHistory(entry) {
+    /* كل طلب محلي لازم يتسجّل برقم صاحبه — من غير كده بيبان لحساب تاني على نفس الجهاز */
+    var c = savedCustomer() || {};
+    var myPhone = String(c.phone || '').replace(/[^0-9]/g, '');
+    if (!myPhone) return;                       /* مفيش حساب مسجّل: مفيش تخزين محلي */
+    entry = entry || {};
+    entry.phone = myPhone;
     var list = [];
     try { list = JSON.parse(localStorage.getItem('jannaOrders') || '[]') || []; } catch (e) { list = []; }
     if (!Array.isArray(list)) list = [];
-    list = list.filter(function (x) { return x && String(x.orderId) !== String(entry.orderId); });
+    list = list.filter(function (x) {
+      if (!x) return false;
+      if (String(x.orderId) === String(entry.orderId)) return false;
+      return String(x.phone || '').replace(/[^0-9]/g, '') === myPhone;
+    });
     list.push(entry);
     if (list.length > 50) list = list.slice(list.length - 50);
     try { localStorage.setItem('jannaOrders', JSON.stringify(list)); } catch (e) { /* تجاهل */ }
@@ -4054,6 +4075,15 @@ var LOCAL_IMAGES = [
   function purgeCustomerCaches() {
     try { localStorage.removeItem('jannaOrders'); } catch (e) {}
     try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
+    /* السلة والعنوان والباسورد المحفوظ: بتاعة العميل اللي خرج، مايفضلوش للّي بعده */
+    try { localStorage.removeItem('savedCart'); } catch (e) {}
+    try { localStorage.removeItem(ORDER_ADDR_KEY); } catch (e) {}
+    try { localStorage.removeItem('jannaOrderPassOK'); } catch (e) {}
+    try { localStorage.removeItem('jannaCustSynced'); } catch (e) {}
+    try { localStorage.removeItem('jannaCustId'); } catch (e) {}
+    try { if (typeof cart !== 'undefined') { cart = {}; } } catch (e) {}
+    try { if (typeof updateCartCount === 'function') updateCartCount(); } catch (e) {}
+    try { if (typeof updateShippingBar === 'function') updateShippingBar(); } catch (e) {}
     try {
       var kill = [];
       for (var i = 0; i < localStorage.length; i++) {
@@ -4110,6 +4140,7 @@ var LOCAL_IMAGES = [
 
   function clearSession() {
     try { if (typeof window.__osLogin === 'function') window.__osLogin(''); } catch (e) {}
+    try { purgeCustomerCaches(); } catch (e) { /* تجاهل */ }
     try { localStorage.removeItem('jannaCustId'); } catch (e) {}
     try { localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
     try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
@@ -4223,6 +4254,7 @@ var LOCAL_IMAGES = [
 
   /* ---------- أهلاً يا [اسم العميل] ---------- */
   function renderWelcome() {
+    try { if (window.__applyTrackGate) window.__applyTrackGate(); } catch (e) { /* تجاهل */ }
     var el2 = el('welcomeName');
     if (!el2) return;
     var c = savedCustomer();
@@ -4471,17 +4503,39 @@ var LOCAL_IMAGES = [
 
   /* طلبات الجهاز (jannaOrders) — أساس «فواتيري»، ومش بتتمسح أبدًا */
   function localOrdersList() {
+    var c = savedCustomer() || {};
+    var myPhone = String(c.phone || '').replace(/[^0-9]/g, '');
     var l = [];
     try { l = JSON.parse(localStorage.getItem('jannaOrders') || '[]'); } catch (e) { l = []; }
     if (!Array.isArray(l)) l = [];
-    return l.filter(function (o) { return o && validOrderId(o.orderId); });
+    if (!myPhone) return [];                    /* مفيش حساب: مفيش طلبات معروضة */
+    /* أي طلب مالوش رقم، أو رقمه مش رقم الحساب الحالي، بيتشال من العرض */
+    return l.filter(function (o) {
+      if (!o || !validOrderId(o.orderId)) return false;
+      return String(o.phone || '').replace(/[^0-9]/g, '') === myPhone;
+    });
   }
 
   function saveLocalOrders(list) {
     try {
+      var c = savedCustomer() || {};
+      var myPhone = String(c.phone || '').replace(/[^0-9]/g, '');
+      if (!myPhone) return;                   /* مفيش حساب: مفيش كتابة محلية */
       var clean = (list || []).filter(function (o) { return o && validOrderId(o.orderId); });
       if (!clean.length) return;              /* ممنوع نكتب قايمة فاضية */
-      localStorage.setItem('jannaOrders', JSON.stringify(clean));
+      clean.forEach(function (o) { o.phone = myPhone; });
+      /* صفوف الحسابات التانية بتفضل زي ما هي — بنكتب على حسابنا بس */
+      var others = [];
+      try { others = JSON.parse(localStorage.getItem('jannaOrders') || '[]') || []; } catch (e) { others = []; }
+      if (!Array.isArray(others)) others = [];
+      others = others.filter(function (o) {
+        if (!o || !validOrderId(o.orderId)) return false;
+        var ph = String(o.phone || '').replace(/[^0-9]/g, '');
+        return ph && ph !== myPhone;
+      });
+      var all = others.concat(clean);
+      if (all.length > 120) all = all.slice(all.length - 120);
+      localStorage.setItem('jannaOrders', JSON.stringify(all));
     } catch (e) { /* تجاهل */ }
   }
 
@@ -4720,6 +4774,7 @@ var LOCAL_IMAGES = [
     var local = localOrdersList();
     if (local.length) renderInvoices(local);
     else if (box) box.innerHTML = '<div class="inv-empty">جاري التحميل…</div>';
+    /* ملاحظة: localOrdersList بترجّع طلبات الحساب الحالي بس — أي طلب لحساب تاني على نفس الجهاز مابيتعرضش */
 
     /* ٢) دمج مع السيرفر — أي رد فاضي أو فاشل ممنوع يمسح حاجة */
     postJson({ action: 'myInvoices', name: (c.name || lo0.name || ''), phone: myPhone }).then(function (res) {
@@ -4747,7 +4802,7 @@ var LOCAL_IMAGES = [
             orderId: id, status: sv.status || 'قيد التجهيز',
             total: (sv.finalTotal != null ? sv.finalTotal : 0),
             finalTotal: sv.finalTotal, items: sv.items || '', at: sv.at || '',
-            address: sv.address || ''
+            address: sv.address || '', phone: myPhone
           });
         }
       });
@@ -5446,10 +5501,39 @@ var LOCAL_IMAGES = [
     if (fields) fields.style.display = on ? 'none' : 'flex';
     if (hint) hint.style.display = on ? 'none' : 'block';
     if (title) title.innerText = on ? '📦 شحناتي' : 'تتبع طلبك';
+    var chip = document.getElementById('trackChipBtn');
+    if (chip) chip.innerText = on ? '📦 شحناتي' : '📦 تتبع طلبك';
     window.__trackLoggedIn = on;
     return on;
   }
   window.__applyTrackGate = applyTrackGate;
+
+  /* كل طلبات العميل من الشيت — عشان تبان من أي جهاز، مش من اللي على الجهاز بس */
+  function renderTrackOrders(res) {
+    var box = el('trackOrdersList');
+    if (!box) return;
+    var list = (res && res.ok && Array.isArray(res.invoices)) ? res.invoices : [];
+    var rows = list.map(function (o) {
+      if (!o) return '';
+      var id = String(o.orderId == null ? '' : o.orderId).replace(/[^0-9]/g, '');
+      if (!id) return '';
+      var when = String(o.at || '').slice(0, 16);
+      var tot = Number(o.finalTotal != null ? o.finalTotal : (o.total || 0));
+      return '<div class="to-row">' +
+        '<div class="to-main">' +
+          '<b dir="ltr">#' + escAttr(id) + '</b>' +
+          (when ? '<span class="to-meta">' + escAttr(when) + '</span>' : '') +
+          '<span class="to-status">' + escAttr(String(o.status || 'قيد التجهيز')) + '</span>' +
+        '</div>' +
+        '<div class="to-side">' +
+          '<span class="to-total">' + escAttr(tot.toFixed(2)) + ' ج</span>' +
+          '<button type="button" class="to-btn" onclick="doTrack(\'' + escAttr(id) + '\', false)">عرض</button>' +
+        '</div>' +
+      '</div>';
+    }).filter(function (x) { return x; }).join('');
+    if (!rows) { box.innerHTML = '<div class="to-title">📦 طلباتك</div><div class="track-loading">مفيش طلبات مسجّلة على رقمك لسه.</div>'; return; }
+    box.innerHTML = '<div class="to-title">📦 طلباتك (' + list.length + ')</div>' + rows;
+  }
 
   window.openTrackModal = function () {
     var m = el('trackModal');
@@ -5472,11 +5556,22 @@ var LOCAL_IMAGES = [
       }
     }
     /* داخل بحسابه: نجيب آخر شحنة (أو شحناته لو مفيش آخر طلب محفوظ) على طول */
+    var ol = el('trackOrdersList');
     if (on) {
+      if (ol) ol.innerHTML = '<div class="track-loading">بنجيب طلباتك…</div>';
       if (box) box.innerHTML = '<div class="track-loading">بنجيب شحناتك…</div>';
+      var c2 = savedCustomer() || {};
+      var ph2 = normalizeDigits(c2.phone || (last && last.phone) || '');
+      if (ph2) {
+        postJson({ action: 'myInvoices', name: (c2.name || (last && last.name) || ''), phone: ph2 })
+          .then(function (r) { renderTrackOrders(r); });
+      } else if (ol) {
+        ol.innerHTML = '';
+      }
       doTrack(last && last.orderId ? last.orderId : '', true);
       return;
     }
+    if (ol) ol.innerHTML = '';
     var c = savedCustomer() || {};
     var nm = (c && c.name) ? c.name : ((last && last.name) || '');
     var ph = (c && c.phone) ? c.phone : ((last && last.phone) || '');
@@ -6535,18 +6630,25 @@ var LOCAL_IMAGES = [
     var lines = [];
     try { lines = aiParseItems(itemsText) || []; } catch (e) { lines = []; }
     if (!lines.length) return '<div class="admin-row-items">' + escAttr(itemsText) + '</div>';
+    var sumAll = 0;
     var rows = lines.map(function (l) {
+      var q = Number(l.qty) || 0;
       var priced = (l.price != null);
-      var sum = priced ? (Number(l.qty) || 0) * Number(l.price) : 0;
+      var lineTotal = priced ? (q * Number(l.price)) : 0;
+      if (priced) sumAll += lineTotal;
+      /* الصيغة صريحة: كمية × سعر = إجمالي الصنف */
+      var expr = priced
+        ? (String(q) + ' × ' + aiMoney(l.price) + ' = ' + aiMoney(lineTotal) + ' ج')
+        : (String(q) + ' × —');
       return '<li>' +
         '<span class="ai-name">' + escAttr(l.name) + '</span>' +
-        '<span class="ai-qty">×' + escAttr(String(l.qty)) + '</span>' +
-        '<span class="ai-price">' + (priced ? escAttr(aiMoney(sum)) + ' ج' : '—') + '</span>' +
+        '<span class="ai-line">' + escAttr(expr) + '</span>' +
       '</li>';
     }).join('');
     var tot = Number(total || 0);
+    if (!tot) tot = sumAll;
     return '<div class="admin-items-list"><ul>' + rows + '</ul>' +
-      (tot ? '<div class="admin-items-total">الإجمالي: ' + tot.toFixed(2) + ' ج</div>' : '') +
+      (tot ? '<div class="admin-items-total">المجموع: ' + tot.toFixed(2) + ' ج</div>' : '') +
       '</div>';
   }
 
@@ -7125,9 +7227,12 @@ window.ORDERS_SHIPPING = 0;
    ============================================================ */
 window.JANNA_PICKUP_ADDR = '🏪 استلام من المحل';
 window.SHOP_INFO = {
-  address: '',                          /* مثال: 'المنصورة — شارع الجيش، برج النور، الدور الأول' */
-  hours: '',                            /* مثال: 'من ١٠ الصبح لـ ١٠ بالليل — الجمعة أجازة' */
-  phone: '01022495795'                  /* رقم المحل للاستلام */
+  name: 'محل جنة',
+  address: 'المنصورة - نبروة - سوق المحمول',
+  hours: '',                            /* مش متحددة — بتظهر «كلّم المحل تعرف المواعيد» */
+  phone: '01022495795',
+  waPhone: '01022495795',               /* لينك الواتساب على الرقم ده */
+  phones: ['01022495795', '01096005334']/* أرقام المحل — مكتب 01067070423 مش بيتعرض */
 };
 
 window.isPickupAddr = function (v) {
@@ -7141,15 +7246,29 @@ window.wbKind = function (url) {
 
 window.pickupCardHtml = function () {
   var s = window.SHOP_INFO || {};
-  var phone = String(s.phone || '').replace(/[^0-9]/g, '');
-  var wa = phone ? ('https://wa.me/' + (phone.indexOf('0') === 0 ? '2' + phone : phone)) : '';
+  function intl(p) {
+    var d = String(p || '').replace(/[^0-9]/g, '');
+    return d ? (d.indexOf('0') === 0 ? '2' + d : d) : '';
+  }
+  var waPhone = String(s.waPhone || s.phone || '').replace(/[^0-9]/g, '');
+  var wa = waPhone ? ('https://wa.me/' + intl(waPhone)) : '';
+  var name = String(s.name || '').trim();
   var addr = String(s.address || '').trim();
   var hours = String(s.hours || '').trim();
+  var list = (s.phones && s.phones.length ? s.phones : (s.phone ? [s.phone] : []));
   var lines = '';
+  if (name) lines += '<div class="pk-line"><b>' + name + '</b></div>';
   lines += '<div class="pk-line">📍 <b>العنوان:</b> ' + (addr || 'كلّم المحل يوصّفلك العنوان') + '</div>';
-  if (hours) lines += '<div class="pk-line">🕒 <b>المواعيد:</b> ' + hours + '</div>';
-  if (phone) lines += '<div class="pk-line">📞 <b>الرقم:</b> ' +
-    (wa ? '<a href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + phone + '</a>' : phone) + '</div>';
+  lines += '<div class="pk-line">🕒 <b>المواعيد:</b> ' + (hours || 'كلّم المحل تعرف المواعيد') + '</div>';
+  if (list.length) {
+    var nums = list.map(function (p) {
+      var d = String(p || '').replace(/[^0-9]/g, '');
+      if (!d) return '';
+      if (d === waPhone && wa) return '<a href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + d + '</a>';
+      return '<span dir="ltr">' + d + '</span>';
+    }).filter(function (x) { return x; }).join(' · ');
+    if (nums) lines += '<div class="pk-line">📞 <b>الأرقام:</b> ' + nums + '</div>';
+  }
   return '<div class="pickup-card"><div class="pk-title">🏪 استلام من المحل</div>' + lines + '</div>';
 };
 
@@ -8791,7 +8910,7 @@ window.pickChoose = function (mode) {
       '<div class="entry-ro"><span>الموبايل</span><strong dir="ltr">' + escH(digits(c.phone || '')) + '</strong></div>' +
       '<div class="pick-way" id="pickWay">' +
         '<button type="button" id="pickDeliv" class="pick-btn active" onclick="pickChoose(\'deliv\')">🚚 توصيل</button>' +
-        '<button type="button" id="pickStore" class="pick-btn" onclick="pickChoose(\'store\')">🏪 هاخدهم من المحل</button>' +
+        '<button type="button" id="pickStore" class="pick-btn" onclick="pickChoose(\'store\')">🏪 استلام من المحل</button>' +
       '</div>' +
       '<input id="opAddr" class="entry-input" type="text" placeholder="📍 العنوان (لو عايز توصيل)" autocomplete="street-address">' +
       '<div id="pickStoreBox" style="display:none"></div>' +
