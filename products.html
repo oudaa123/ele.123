@@ -3367,6 +3367,8 @@ var LOCAL_IMAGES = [
   // أوامر آمنة يتكرر إرسالها لو حصل تايم أوت (مش بتنشئ حاجة جديدة)
   var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, track: 1, promo: 1, confirmDelivery: 1 };
 
+  window.postJson = postJson;            /* عشان السكربتات المضافة تقدر تنادي السيرفر */
+
   function postJson(payload, timeoutMs) {
     var t = timeoutMs || POST_TIMEOUT;
     var safe = !!(payload && RETRY_SAFE[payload.action]);
@@ -3452,7 +3454,8 @@ var LOCAL_IMAGES = [
       finalTotal: Math.round((total + shipping) * 100) / 100,
       pickup: pickup,
       customerName: customer.name || '',
-      customerPhone: customer.phone || ''
+      customerPhone: customer.phone || '',
+      address: pendingOrderAddress()
     };
   }
 
@@ -3474,7 +3477,34 @@ var LOCAL_IMAGES = [
     box.style.display = on ? 'flex' : 'none';
   }
 
+  /* عنوان التوصيل اللي العميل كتبه في الفاتورة دي بس (مش محفوظ من قبل) */
+  var ORDER_ADDR_KEY = 'jannaOrderAddr';
+
+  function pendingOrderAddress() {
+    try { return String(localStorage.getItem(ORDER_ADDR_KEY) || '').trim(); } catch (e) { return ''; }
+  }
+
+  function orderAddressOf(orderId) {
+    var id = validOrderId(orderId);
+    if (!id) return '';
+    var lo = getLastOrder();
+    if (lo && String(lo.orderId) === String(id) && lo.address) return String(lo.address);
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('jannaOrders') || '[]'); } catch (e) { list = []; }
+    if (Array.isArray(list)) {
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i] && String(list[i].orderId) === String(id) && list[i].address) return String(list[i].address);
+      }
+    }
+    return '';
+  }
+  window.orderAddressOf = orderAddressOf;
+
   function saveLastOrder(orderId, status, order) {
+    var safeId = validOrderId(orderId);
+    if (!safeId) return;           /* رقم مش حقيقي: مفيش حفظ ومفيش بانر */
+    orderId = safeId;
+    var addr = (order && order.address) ? String(order.address).trim() : pendingOrderAddress();
     try {
       var _c = savedCustomer();
       localStorage.setItem(LAST_ORDER_KEY, JSON.stringify({
@@ -3483,6 +3513,7 @@ var LOCAL_IMAGES = [
         total: order ? order.finalTotal : 0,
         name: (_c && _c.name) ? String(_c.name) : '',
         phone: (_c && _c.phone) ? String(_c.phone).replace(/[^0-9]/g, '') : '',
+        address: addr,
         at: new Date().toISOString()
       }));
     } catch (e) { /* تجاهل */ }
@@ -3490,8 +3521,10 @@ var LOCAL_IMAGES = [
       orderId: String(orderId),
       status: status || 'قيد التجهيز',
       total: order ? order.finalTotal : 0,
+      address: addr,
       at: new Date().toISOString()
     });
+    try { localStorage.removeItem(ORDER_ADDR_KEY); } catch (e) { /* تجاهل */ }
     renderBanner(orderId, status);
   }
 
@@ -3618,6 +3651,13 @@ var LOCAL_IMAGES = [
   function renderBanner(orderId, status) {
     var bar = el('myOrderBanner');
     if (!bar) return;
+    var safeId = validOrderId(orderId);
+    if (!safeId) {                 /* رقم مش حقيقي → مفيش بانر خالص */
+      bar.style.display = 'none';
+      try { syncPromoStrip(); } catch (e) { /* تجاهل */ }
+      return;
+    }
+    orderId = safeId;
     var doneNow = getLastOrder();
     if (doneNow && doneNow.done) { bar.style.display = 'none'; syncPromoStrip(); return; }
 
@@ -3772,7 +3812,7 @@ var LOCAL_IMAGES = [
         '<div class="order-big">✅</div>' +
         '<h2 class="numbers-title" style="padding:0;text-align:center;">تم تسجيل طلبك</h2>' +
         '<div class="order-no-label">رقم طلبك</div>' +
-        '<div class="order-no" id="orderNoValue">' + data.orderId + '</div>' +
+        '<div class="order-no" id="orderNoValue">' + (validOrderId(data.orderId) || '—') + '</div>' +
         '<div class="order-status-line">الحالة: <strong>' + (data.status || 'قيد التجهيز') + '</strong></div>' +
         '<p class="order-note">احتفظ بالرقم ده عشان تعرف حالة طلبك في أي وقت.<br>بنفتح واتساب دلوقتي لإرسال الطلب للمحل.</p>' +
         '<p class="order-note order-follow">تحب تتابع الشحنة؟ ادخل اسمك ورقم موبايلك في «تتبع الطلب» (اختياري).</p>' +
@@ -3970,6 +4010,7 @@ var LOCAL_IMAGES = [
     postJson({ action: 'latest', name: c.name, phone: normalizeDigits(c.phone) })
       .then(function (res) {
         if (!res || !res.ok) return;
+        if (!validOrderId(res.orderId)) return;   /* رد مش فيه رقم حقيقي → نتجاهله */
         var last = getLastOrder();
         // نفس الطلب: نحدّث حالته بس. طلب جديد (مثلاً المحل سجّله بنفسه): نستبدله ونعرض الشريط
         if (last && String(last.orderId) === String(res.orderId)) {
@@ -4536,6 +4577,15 @@ var LOCAL_IMAGES = [
         '<div class="track-items-title">📦 فاتورتك</div>' +
         lines.map(function (ln) { return '<div class="track-item-line">' + escAttr(ln) + '</div>'; }).join('') +
         (data.finalTotal ? '<div class="track-items-total">الإجمالي: ' + escAttr(formatPrice(data.finalTotal)) + ' ج</div>' : '') +
+        '</div>';
+    }
+
+    /* عنوان التوصيل: بيظهر بس لو الطلب له عنوان فعلاً */
+    var addrTxt = String(data.address || orderAddressOf(data.orderId) || '').trim();
+    if (addrTxt) {
+      html += '<div class="track-address">' +
+        '<div class="track-items-title">📍 عنوان التوصيل</div>' +
+        '<div class="track-addr-text">' + escAttr(addrTxt) + '</div>' +
         '</div>';
     }
 
@@ -7335,6 +7385,11 @@ window.ORDERS_SHIPPING = 0;
 
 </script>
 
+<style>
+.track-address{margin:10px 0 2px;padding:11px 13px;border-radius:14px;background:#f7f4ff;border:1px solid #e6dcfb;}
+.track-address .track-items-title{margin-bottom:4px;}
+.track-addr-text{font-size:13.5px;font-weight:800;color:#2b2350;line-height:1.7;}
+</style>
 <script>
 /* ============================================================
    الشاشة الأولى (تسجيل جديد / تسجيل دخول / دخول تجريبي)
@@ -7360,6 +7415,7 @@ window.ORDERS_SHIPPING = 0;
     'body.guest-mode .product-price{display:none !important}',
     'body.guest-mode .notifications-sidebar{display:none !important}',
     'body.guest-mode #acctPricePassBtn{display:none !important}',
+    'body.guest-mode .admin-quiet-btn{display:none !important}',
     '.entry-btn{width:100%;height:52px;border-radius:15px;border:none;cursor:pointer;font-family:inherit;',
     'font-size:15px;font-weight:900;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}',
     '.entry-btn.p{background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;box-shadow:0 10px 22px rgba(111,31,192,.28)}',
@@ -7450,6 +7506,26 @@ window.ORDERS_SHIPPING = 0;
     toast('دخلت تجريبي — المنتجات بس من غير أسعار');
   };
 
+  /* بعد الدخول/التسجيل: بنحفظ الجلسة بنفسنا (بنكتب نفس مفاتيح الموقع) */
+  function doFinishLogin(name, phone) {
+    var nm = String(name || '').trim();
+    try {
+      localStorage.setItem('jannaCustomer', JSON.stringify({
+        name: nm, phone: phone, verified: true, loginAt: Date.now()
+      }));
+    } catch (e) { /* تجاهل */ }
+    try { localStorage.removeItem('jannaCustSynced'); } catch (e) { /* تجاهل */ }
+    try { sessionStorage.setItem('jannaCustAsked', '1'); } catch (e) { /* تجاهل */ }
+    var tn = el('trackName'), tp = el('trackPhone');
+    if (tn && !tn.value && nm) tn.value = nm;
+    if (tp && !tp.value) tp.value = phone;
+    var w = el('welcomeName');
+    if (w && nm) { w.innerText = '👋 أهلاً يا ' + nm; w.style.display = 'block'; }
+    closeEntry();
+    toast(nm ? ('أهلاً يا ' + nm) : 'أهلاً بيك');
+    try { if (typeof showMyLatestOrder === 'function') showMyLatestOrder(); } catch (e) { /* تجاهل */ }
+  }
+
   function hint(t) { var h = el('cpHint'); if (h) h.innerText = t; }
   function digits(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9]/g, ''); }
 
@@ -7466,7 +7542,7 @@ window.ORDERS_SHIPPING = 0;
         try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
         applyGuest();
         try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e) {}
-        if (typeof finishLogin === 'function') finishLogin(name, phone); else closeEntry();
+        doFinishLogin(name, phone);
         return;
       }
       var e = res && res.error;
@@ -7488,7 +7564,7 @@ window.ORDERS_SHIPPING = 0;
         try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
         applyGuest();
         try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e) {}
-        if (typeof finishLogin === 'function') finishLogin(res.name || '', phone); else closeEntry();
+        doFinishLogin(res.name || '', phone);
         return;
       }
       var e = res && res.error;
@@ -7539,11 +7615,13 @@ window.ORDERS_SHIPPING = 0;
   function askOrderPassword(next) {
     var c = {};
     try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
+    try { localStorage.removeItem('jannaOrderAddr'); } catch (e) { /* كل طلب يبدأ من غير عنوان */ }
     shell(
       '<div class="cust-title">تأكيد الطلب</div>' +
       '<p class="cust-sub">اكتب رقمك والباسورد عشان نسجل الطلب على حسابك</p>' +
       '<input id="opName" class="entry-input" type="text" value="' + String(c.name || '').replace(/"/g, '&quot;') + '" placeholder="اسمك">' +
       '<input id="opPhone" class="entry-input" type="tel" inputmode="numeric" maxlength="11" value="' + digits(c.phone || '') + '" readonly style="background:#f4f2fa;color:#6b7280">' +
+      '<input id="opAddr" class="entry-input" type="text" placeholder="عنوان التوصيل (اختياري)" autocomplete="street-address">' +
       '<input id="opPass" class="entry-input" type="text" placeholder="الباسورد" autocomplete="off">' +
       '<div id="cpHint" class="entry-hint"></div>' +
       '<button type="button" class="entry-btn p" onclick="entryOrderPassGo()">✅ أكّد الطلب</button>' +
@@ -7565,6 +7643,11 @@ window.ORDERS_SHIPPING = 0;
         return;
       }
       try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e2) {}
+      var addrVal = el('opAddr') ? String(el('opAddr').value || '').trim() : '';
+      try {
+        if (addrVal) localStorage.setItem('jannaOrderAddr', addrVal);
+        else localStorage.removeItem('jannaOrderAddr');
+      } catch (e4) { /* تجاهل */ }
       var nm = el('opName') ? String(el('opName').value || '').trim() : '';
       if (nm) { try { var c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; c.name = nm; localStorage.setItem('jannaCustomer', JSON.stringify(c)); } catch (e3) {} }
       closeEntry();
