@@ -2619,10 +2619,6 @@ function showTotal() {
     
     updateInvoiceDate();
     
-    const addrInput = document.getElementById('deliveryAddress');
-    if (addrInput && !addrInput.value) {
-        try { addrInput.value = localStorage.getItem('jannaAddress') || ''; } catch (e) {}
-    }
     const totalModal = document.getElementById("totalModal");
     if (totalModal) totalModal.style.display = "block";
     
@@ -2692,7 +2688,6 @@ function sendInvoice() {
     const addr = addrEl ? String(addrEl.value || '').trim() : '';
     if (addr) {
         message += `📍 *العنوان:* ${addr}\n\n`;
-        try { localStorage.setItem('jannaAddress', addr); } catch (e) {}
     }
     message += `شكراً لثقتكم بنا! 🎉`;
     
@@ -2708,10 +2703,10 @@ function showNumbersModal() {
     const storeNumber2 = document.getElementById('storeNumber2');
     const carNumber = document.getElementById('carNumber');
     
-    if (officeNumber) officeNumber.href = `https://wa.me/201067070423?text=${encodeURIComponent(message)}`;
-    if (storeNumber) storeNumber.href = `https://wa.me/201022495795?text=${encodeURIComponent(message)}`;
-    if (storeNumber2) storeNumber2.href = `https://wa.me/201096005334?text=${encodeURIComponent(message)}`;
-    if (carNumber) carNumber.href = `https://wa.me/201012253500?text=${encodeURIComponent(message)}`;
+    if (officeNumber) officeNumber.href = waHref('201067070423', message);
+    if (storeNumber) storeNumber.href = waHref('201022495795', message);
+    if (storeNumber2) storeNumber2.href = waHref('201096005334', message);
+    if (carNumber) carNumber.href = waHref('201012253500', message);
     
     const numbersModal = document.getElementById('numbersModal');
     if (numbersModal) numbersModal.style.display = 'block';
@@ -2784,7 +2779,6 @@ function saveInvoiceWithDate() {
         }
     });
     
-    try { var _ad = localStorage.getItem('jannaAddress'); if (_ad && !invoice.address) invoice.address = _ad; } catch (e) {}
     savedInvoices.push(invoice);
     localStorage.setItem('savedInvoices', JSON.stringify(savedInvoices));
     
@@ -3076,9 +3070,7 @@ function sendProductRequest() {
     }
     
     const message = `📦 *طلب منتج غير متوفر*\n\nالمنتج المطلوب: ${text}\n\nطلب من: متجر جنة`;
-    const whatsappUrl = `https://wa.me/201022495795?text=${encodeURIComponent(message)}`;
-    
-    window.open(whatsappUrl, '_blank');
+    openWhatsApp('201022495795', message);
     closeProductRequestModal();
     showToast('تم إرسال طلبك بنجاح');
 }
@@ -3514,8 +3506,25 @@ var LOCAL_IMAGES = [
     try { localStorage.setItem('jannaOrders', JSON.stringify(list)); } catch (e) { /* تجاهل */ }
   }
 
+  /* رقم طلب حقيقي: أرقام بس، ومش صفر ولا نصوص زي null/undefined */
+  function validOrderId(v) {
+    var t = String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).trim();
+    if (!/^[0-9]+$/.test(t)) return '';
+    if (Number(t) <= 0) return '';
+    return t;
+  }
+  window.validOrderId = validOrderId;
+
   function getLastOrder() {
-    try { return JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || 'null'); } catch (e) { return null; }
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(LAST_ORDER_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o || !validOrderId(o.orderId)) {
+      /* بيانات ناقصة أو قديمة بايظة — بنمسحها بدل ما نعرض فاتورة فاضية */
+      try { localStorage.removeItem(LAST_ORDER_KEY); } catch (e) {}
+      return null;
+    }
+    o.orderId = validOrderId(o.orderId);
+    return o;
   }
 
   /* شريط الحالة: أربع محطات والعربية بتتحرك مع الحالة */
@@ -4080,6 +4089,53 @@ var LOCAL_IMAGES = [
     if (b) b.classList.toggle('open');
   };
 
+  /* طلبات الجهاز (jannaOrders) — أساس «فواتيري»، ومش بتتمسح أبدًا */
+  function localOrdersList() {
+    var l = [];
+    try { l = JSON.parse(localStorage.getItem('jannaOrders') || '[]'); } catch (e) { l = []; }
+    if (!Array.isArray(l)) l = [];
+    return l.filter(function (o) { return o && validOrderId(o.orderId); });
+  }
+
+  function saveLocalOrders(list) {
+    try {
+      var clean = (list || []).filter(function (o) { return o && validOrderId(o.orderId); });
+      if (!clean.length) return;              /* ممنوع نكتب قايمة فاضية */
+      localStorage.setItem('jannaOrders', JSON.stringify(clean));
+    } catch (e) { /* تجاهل */ }
+  }
+
+  function invItemHtml(o, i) {
+    var d = orderDateLabel(o.at) || String(o.at || '').slice(0, 10);
+    var status = String(o.status || 'قيد التجهيز');
+    var done = status === 'تم التسليم';
+    var total = (o.total != null ? o.total : (o.finalTotal || 0));
+    return '<div class="inv-item">' +
+      '<div class="inv-head" onclick="toggleInvoice(' + i + ')">' +
+        '<div><div class="inv-date">' + escAttr(d) + '</div>' +
+        '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + ' · ' +
+          (done ? '<span style="color:#1b8a4b">✅ تم الاستلام</span>'
+                : '<span style="color:#b26a00">⏳ لسه بتتجهز</span>') +
+        '</div></div>' +
+        '<div class="inv-sum">' + escAttr(formatPrice(total)) + ' ج</div>' +
+      '</div>' +
+      '<div class="inv-body" id="invBody' + i + '">' +
+        '<div class="inv-status">' + escAttr(status) + '</div>' +
+        '<div>' + escAttr(o.items || '') + '</div>' +
+        '<div style="margin-top:6px;font-weight:900;color:#8a2be2">الإجمالي: ' +
+          escAttr(formatPrice(total)) + ' ج</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderInvoices(list) {
+    var box = el('myInvoicesList');
+    if (!box) return;
+    var arr = (list || []).slice().reverse();
+    if (!arr.length) { box.innerHTML = '<div class="inv-empty">مفيش فواتير لسه.</div>'; return; }
+    box.innerHTML = arr.map(function (o, i) { return invItemHtml(o, i); }).join('');
+  }
+
   window.openMyInvoices = function () {
     var m = el('myInvoicesModal'), box = el('myInvoicesList');
     if (m) m.style.display = 'block';
@@ -4095,37 +4151,42 @@ var LOCAL_IMAGES = [
         '</div>';
       return;
     }
-    if (box) box.innerHTML = '<div class="inv-empty">جاري التحميل…</div>';
+
+    /* ١) اللي على الجهاز يظهر فورًا، من غير انتظار السيرفر */
+    var local = localOrdersList();
+    if (local.length) renderInvoices(local);
+    else if (box) box.innerHTML = '<div class="inv-empty">جاري التحميل…</div>';
+
+    /* ٢) دمج مع السيرفر — أي رد فاضي أو فاشل ممنوع يمسح حاجة */
     postJson({ action: 'myInvoices', name: (c.name || lo0.name || ''), phone: myPhone }).then(function (res) {
-      if (!res || !res.ok) {
-        /* السيرفر مش جاهز — منقفلش في وش العميل، بنعرض اللي على الجهاز */
-        window.closeMyInvoices();
-        if (typeof window.openInvoices === 'function') { window.openInvoices(); return; }
-        if (box) box.innerHTML = '<div class="inv-empty">مش قادرين نجيب فواتيرك دلوقتي. جرّب تاني.</div>';
+      if (!res || !res.ok || !Array.isArray(res.invoices)) {
+        if (!local.length && box) box.innerHTML = '<div class="inv-empty">مش قادرين نجيب فواتيرك دلوقتي. جرّب تاني.</div>';
         return;
       }
-      var list = res.invoices || [];
-      if (!list.length) {
-        if (box) box.innerHTML = '<div class="inv-empty">مفيش فواتير لسه.</div>';
-        return;
-      }
-      box.innerHTML = list.map(function (o, i) {
-        var d = orderDateLabel(o.at) || String(o.at || '').slice(0, 10);
-        return '<div class="inv-item">' +
-          '<div class="inv-head" onclick="toggleInvoice(' + i + ')">' +
-            '<div><div class="inv-date">' + escAttr(d) + '</div>' +
-            '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + ' · ' +
-              (String(o.status) === 'تم التسليم' ? '<span style="color:#1b8a4b">✅ تم الاستلام</span>' : '<span style="color:#b26a00">⏳ لسه بتتجهز</span>') +
-            '</div></div>' +
-            '<div class="inv-sum">' + escAttr(formatPrice(o.finalTotal)) + ' ج</div>' +
-          '</div>' +
-          '<div class="inv-body" id="invBody' + i + '">' +
-            '<div class="inv-status">' + escAttr(o.status || '') + '</div>' +
-            '<div>' + escAttr(o.items || '') + '</div>' +
-            '<div style="margin-top:6px;font-weight:900;color:#8a2be2">الإجمالي: ' + escAttr(formatPrice(o.finalTotal)) + ' ج</div>' +
-          '</div>' +
-        '</div>';
-      }).join('');
+      var merged = local.slice();
+      res.invoices.forEach(function (sv) {
+        if (!sv) return;
+        var id = validOrderId(sv.orderId);
+        if (!id) return;
+        var hit = null;
+        for (var k = 0; k < merged.length; k++) {
+          if (String(merged[k].orderId) === id) { hit = merged[k]; break; }
+        }
+        if (hit) {
+          if (sv.status) hit.status = sv.status;
+          if (sv.finalTotal != null) { hit.total = sv.finalTotal; hit.finalTotal = sv.finalTotal; }
+          if (sv.items) hit.items = sv.items;
+          if (sv.at && !hit.at) hit.at = sv.at;
+        } else {
+          merged.push({
+            orderId: id, status: sv.status || 'قيد التجهيز',
+            total: (sv.finalTotal != null ? sv.finalTotal : 0),
+            finalTotal: sv.finalTotal, items: sv.items || '', at: sv.at || ''
+          });
+        }
+      });
+      saveLocalOrders(merged);
+      renderInvoices(merged);
     });
   };
 
@@ -4134,8 +4195,14 @@ var LOCAL_IMAGES = [
 
   function showAddToPrompt(orderId) {
     var m = el('addToModal'), t = el('addToOrderNo'), b = el('addToBtn');
-    if (t) t.innerText = '#' + orderId;
-    if (b) b.innerText = '➕ ضيفه على فاتورة رقم ' + orderId;
+    var real = validOrderId(orderId);
+    if (!real) {                      /* مفيش رقم حقيقي: مفيش صندوق */
+      if (m) m.style.display = 'none';
+      pendingSubmit = null;
+      return;
+    }
+    if (t) t.innerText = '#' + real;
+    if (b) b.innerText = '➕ ضيفه على فاتورة رقم ' + real;
     if (m) m.style.display = 'block';
   }
 
@@ -4196,6 +4263,8 @@ var LOCAL_IMAGES = [
   };
 
   function maybeAskCustomer() {
+    /* الشاشة الأولى الجديدة (تسجيل جديد / دخول / تجريبي) */
+    if (typeof window.__entryMenu === 'function') { window.__entryMenu(); return; }
     sessionOk();                       /* لو الجلسة خلصت بيمسح البيانات القديمة */
     var known = savedCustomer();
     if (known && known.name && known.phone && known.verified) return;
@@ -4237,6 +4306,8 @@ var LOCAL_IMAGES = [
 
   function submitAndGo(anchor, pickup) {
     if (submitting) return;
+    /* لازم حساب + باسورد قبل أي طلب */
+    if (typeof window.__orderGate === 'function' && !window.__orderGate(anchor, pickup)) return;
     var href = anchor.getAttribute('href') || '';
     var items = collectItems();
     saveCustomerFields();
@@ -4252,11 +4323,12 @@ var LOCAL_IMAGES = [
 
     // عنده طلب لسه بيتجهز؟ نسأله الأول: نضيف عليه ولا طلب لوحده
     var prev = getLastOrder();
-    var prevOpen = prev && prev.orderId && !prev.done &&
+    var prevId = prev ? validOrderId(prev.orderId) : '';
+    var prevOpen = !!prevId && !prev.done &&
       (String(prev.status) === MOB_STEPS[0] || String(prev.status) === MOB_STEPS[1]);
     if (prevOpen) {
-      pendingSubmit = { order: order, href: href, prevId: String(prev.orderId) };
-      showAddToPrompt(String(prev.orderId));
+      pendingSubmit = { order: order, href: href, prevId: prevId };
+      showAddToPrompt(prevId);
       return;
     }
 
@@ -4308,6 +4380,47 @@ var LOCAL_IMAGES = [
     if (n.charAt(0) === '0') n = '2' + n;
     return 'https://wa.me/' + n;
   }
+
+  /* هل إحنا على موبايل؟ (عشان نفتح تطبيق واتساب مش واتس ويب) */
+  function isMobileUA() {
+    try {
+      return /Android|iPhone|iPad|iPod|Mobile|Windows Phone|webOS|BlackBerry/i.test(navigator.userAgent || '') ||
+             (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent || ''));
+    } catch (e) { return false; }
+  }
+  window.isMobileUA = isMobileUA;
+
+  function waIntl(number) {
+    var n = String(number == null ? '' : number).replace(/[^0-9]/g, '');
+    if (n.charAt(0) === '0') n = '2' + n;
+    return n;
+  }
+  window.waIntl = waIntl;
+
+  /* اللينك المناسب: تطبيق على الموبايل، واتس ويب على الديسكتوب */
+  function waHref(number, text) {
+    var n = waIntl(number);
+    var t = text ? ('&text=' + encodeURIComponent(text)) : '';
+    if (isMobileUA()) return 'whatsapp://send?phone=' + n + t;
+    return 'https://wa.me/' + n + (text ? ('?text=' + encodeURIComponent(text)) : '');
+  }
+  window.waHref = waHref;
+
+  /* الفتح الموحّد لكل لينكات الواتس */
+  window.openWhatsApp = function (number, text) {
+    var n = waIntl(number);
+    if (!n) return false;
+    if (isMobileUA()) {
+      window.location.href = 'whatsapp://send?phone=' + n + (text ? ('&text=' + encodeURIComponent(text)) : '');
+      /* لو التطبيق مش موجود، المتصفح هيفضل على الصفحة — بنفتح الويب بعد لحظة */
+      setTimeout(function () {
+        window.open('https://wa.me/' + n + (text ? ('?text=' + encodeURIComponent(text)) : ''), '_blank');
+      }, 1200);
+      return true;
+    }
+    window.open('https://wa.me/' + n + (text ? ('?text=' + encodeURIComponent(text)) : ''), '_blank');
+    return true;
+  };
 
   function escAttr(s) {
     return String(s == null ? '' : s)
@@ -4556,7 +4669,7 @@ var LOCAL_IMAGES = [
       return;
     }
     var msg = 'السلام عليكم، عايز ألغي فاتورة رقم ' + d.orderId + (d.customerName ? (' باسم ' + d.customerName) : '');
-    window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(msg), '_blank');
+    openWhatsApp(intl, msg);
   };
 
   /* ---------- شريط أحمر: الفاتورة اتلغت من المسئول ---------- */
@@ -4580,7 +4693,7 @@ var LOCAL_IMAGES = [
     var num = String((rec && rec.phone) || '01022495795').replace(/[^0-9]/g, '');
     var intl = num.charAt(0) === '0' ? ('2' + num) : num;
     var oid = rec && rec.orderId ? (' فاتورة رقم ' + rec.orderId) : '';
-    window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent('السلام عليكم، بخصوص' + oid + ' اللي اتلغت — عايز أستفسر'), '_blank');
+    openWhatsApp(intl, 'السلام عليكم، بخصوص' + oid + ' اللي اتلغت — عايز أستفسر');
   };
 
   window.dismissCancelledBar = function () {
@@ -5405,10 +5518,14 @@ var LOCAL_IMAGES = [
 
   window.adminWa = function (orderId) {
     var o = adminOrdersMap[orderId];
-    if (!o) { return; }
-    if (!o.customerPhone) { setRowMsg(orderId, 'مفيش رقم موبايل للعميل ده', true); return; }
-    var url = waLink(o.customerPhone) + '?text=' + encodeURIComponent(waTrackMsg(o));
-    window.open(url, '_blank');
+    if (!o) return;
+    var ph = String(o.customerPhone == null ? '' : o.customerPhone).replace(/[^0-9]/g, '');
+    if (ph.length < 8) {                 /* مفيش رقم على الطلب ده */
+      setRowMsg(orderId, 'الطلب ده مالوش رقم', true);
+      showToast('الطلب ده مالوش رقم');
+      return;
+    }
+    openWhatsApp(ph, waTrackMsg(o));
   };
 
   function renderAdminOrders(orders) {
@@ -7216,6 +7333,290 @@ window.ORDERS_SHIPPING = 0;
   row.appendChild(closeBtn);
 })();
 
+</script>
+
+<script>
+/* ============================================================
+   الشاشة الأولى (تسجيل جديد / تسجيل دخول / دخول تجريبي)
+   + قفل الأسعار خالص في وضع التجريبي
+   + الباسورد وقت الطلب (تحقق من نفس الحساب)
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var GUEST_KEY = 'jannaGuest';
+  var ORDER_PASS_KEY = 'jannaOrderPassOK';
+
+  function el(id) { return document.getElementById(id); }
+  function isGuest() { try { return localStorage.getItem(GUEST_KEY) === '1'; } catch (e) { return false; } }
+  function loggedIn() { try { return typeof sessionOk === 'function' && sessionOk(); } catch (e) { return false; } }
+  function toast(t) { try { showToast(t); } catch (e) { /* تجاهل */ } }
+
+  /* ---------- ستايل وضع التجريبي ---------- */
+  var st = document.createElement('style');
+  st.textContent = [
+    'body.guest-mode #showPricesBar{display:none !important}',
+    'body.guest-mode .show-price-btn{display:none !important}',
+    'body.guest-mode .product-price{display:none !important}',
+    'body.guest-mode .notifications-sidebar{display:none !important}',
+    'body.guest-mode #acctPricePassBtn{display:none !important}',
+    '.entry-btn{width:100%;height:52px;border-radius:15px;border:none;cursor:pointer;font-family:inherit;',
+    'font-size:15px;font-weight:900;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;}',
+    '.entry-btn.p{background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;box-shadow:0 10px 22px rgba(111,31,192,.28)}',
+    '.entry-btn.s{background:#f2eff8;color:#171331;border:1.5px solid #e4dbf7}',
+    '.entry-btn.g{background:#fff8e1;color:#6b5b00;border:1.5px solid #ffe082}',
+    '.entry-input{width:100%;box-sizing:border-box;height:50px;border:1.5px solid #e4dbf7;border-radius:14px;',
+    'padding:0 14px;font-family:inherit;font-size:15px;font-weight:700;background:#fbfaff;color:#171331;margin-top:10px;outline:none}',
+    '.entry-input:focus{border-color:#8a2be2;background:#fff}',
+    '.entry-hint{font-size:12px;font-weight:800;color:#b3261e;margin:8px 2px 0;min-height:16px}',
+    '.entry-back{border:none;background:none;color:#6b7280;font-family:inherit;font-size:13px;font-weight:800;',
+    'margin-top:12px;cursor:pointer;text-decoration:underline}'
+  ].join('');
+  document.head.appendChild(st);
+
+  function applyGuest() { document.body.classList.toggle('guest-mode', isGuest()); }
+
+  function lockPricesNow() {
+    try { localStorage.removeItem('jannaPricesKey'); localStorage.removeItem('jannaPricesAt'); } catch (e) {}
+    try { if (typeof lockPricesQuiet === 'function') lockPricesQuiet(); } catch (e) {}
+    try { document.body.classList.add('hide-price'); } catch (e) {}
+    var bar = el('showPricesBar');
+    if (bar) bar.style.display = 'none';
+    var btns = document.querySelectorAll('.show-price-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].style.display = 'none';
+  }
+
+  /* ---------- الشاشة الأولى ---------- */
+  function closeEntry() {
+    var w = el('custPrompt');
+    if (w && w.parentNode) w.parentNode.removeChild(w);
+  }
+
+  function shell(inner) {
+    closeEntry();
+    var wrap = document.createElement('div');
+    wrap.id = 'custPrompt';
+    wrap.className = 'cust-overlay';
+    wrap.innerHTML = '<div class="cust-box">' + inner + '</div>';
+    document.body.appendChild(wrap);
+    return wrap;
+  }
+
+  function menuView() {
+    shell(
+      '<div class="cust-title">أهلاً بيك في جنة 👋</div>' +
+      '<p class="cust-sub">اختار إزاي تحب تبدأ</p>' +
+      '<button type="button" class="entry-btn p" onclick="entryRegister()">🆕 تسجيل جديد</button>' +
+      '<button type="button" class="entry-btn s" onclick="entryLogin()">🔑 تسجيل دخول</button>' +
+      '<button type="button" class="entry-btn g" onclick="entryGuest()">👀 دخول تجريبي</button>' +
+      '<p class="cust-sub" style="font-size:11px;margin-top:12px">الدخول التجريبي بيوريك المنتجات والأقسام بس — من غير أي أسعار.</p>'
+    );
+  }
+
+  window.entryRegister = function () {
+    shell(
+      '<div class="cust-title">تسجيل جديد</div>' +
+      '<p class="cust-sub">اكتب اسمك ورقمك واختار باسورد</p>' +
+      '<input id="cpName" class="entry-input" type="text" placeholder="اسمك" autocomplete="name">' +
+      '<input id="cpPhone" class="entry-input" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل 01xxxxxxxxx">' +
+      '<input id="cpPass" class="entry-input" type="text" placeholder="اختار باسورد (٤ حروف/أرقام على الأقل)" autocomplete="off">' +
+      '<div id="cpHint" class="entry-hint"></div>' +
+      '<button type="button" class="entry-btn p" onclick="entryDoRegister()">✅ سجّلني</button>' +
+      '<button type="button" class="entry-back" onclick="entryMenu()">رجوع</button>'
+    );
+    var p = el('cpPhone'); if (p) p.focus();
+  };
+
+  window.entryLogin = function () {
+    shell(
+      '<div class="cust-title">تسجيل دخول</div>' +
+      '<p class="cust-sub">رقمك والباسورد بس</p>' +
+      '<input id="cpPhone" class="entry-input" type="tel" inputmode="numeric" maxlength="11" placeholder="رقم الموبايل 01xxxxxxxxx">' +
+      '<input id="cpPass" class="entry-input" type="text" placeholder="الباسورد" autocomplete="off">' +
+      '<div id="cpHint" class="entry-hint"></div>' +
+      '<button type="button" class="entry-btn p" onclick="entryDoLogin()">🔑 ادخل</button>' +
+      '<button type="button" class="entry-back" onclick="entryMenu()">رجوع</button>'
+    );
+    var p = el('cpPhone'); if (p) p.focus();
+  };
+
+  window.entryMenu = menuView;
+
+  window.entryGuest = function () {
+    try { localStorage.setItem(GUEST_KEY, '1'); } catch (e) {}
+    applyGuest();
+    lockPricesNow();
+    closeEntry();
+    toast('دخلت تجريبي — المنتجات بس من غير أسعار');
+  };
+
+  function hint(t) { var h = el('cpHint'); if (h) h.innerText = t; }
+  function digits(v) { return String(v == null ? '' : v).replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/[^0-9]/g, ''); }
+
+  window.entryDoRegister = function () {
+    var name = el('cpName') ? String(el('cpName').value || '').trim() : '';
+    var phone = digits(el('cpPhone') ? el('cpPhone').value : '');
+    var pass = el('cpPass') ? String(el('cpPass').value || '').trim() : '';
+    if (!name) { hint('اكتب اسمك'); return; }
+    if (!/^01[0-9]{9}$/.test(phone)) { hint('رقم الموبايل ١١ رقم ويبدأ بـ 01'); return; }
+    if (pass.length < 4) { hint('الباسورد ٤ حروف أو أرقام على الأقل'); return; }
+    hint('بنسجّلك…');
+    postJson({ action: 'register', name: name, phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok) {
+        try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+        applyGuest();
+        try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e) {}
+        if (typeof finishLogin === 'function') finishLogin(name, phone); else closeEntry();
+        return;
+      }
+      var e = res && res.error;
+      if (e === 'phone_taken' || e === 'exists') { hint('الرقم ده مسجل قبل كده — جرّب «تسجيل دخول»'); return; }
+      if (e === 'bad_phone') { hint('رقم الموبايل ١١ رقم ويبدأ بـ 01'); return; }
+      if (e === 'short_password') { hint('الباسورد ٤ حروف أو أرقام على الأقل'); return; }
+      hint('مش قادر أسجّلك دلوقتي — جرّب تاني');
+    });
+  };
+
+  window.entryDoLogin = function () {
+    var phone = digits(el('cpPhone') ? el('cpPhone').value : '');
+    var pass = el('cpPass') ? String(el('cpPass').value || '').trim() : '';
+    if (!/^01[0-9]{9}$/.test(phone)) { hint('رقم الموبايل ١١ رقم ويبدأ بـ 01'); return; }
+    if (!pass) { hint('اكتب الباسورد'); return; }
+    hint('بندخّلك…');
+    postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok) {
+        try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
+        applyGuest();
+        try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e) {}
+        if (typeof finishLogin === 'function') finishLogin(res.name || '', phone); else closeEntry();
+        return;
+      }
+      var e = res && res.error;
+      if (e === 'bad_password') { hint('الباسورد غلط'); return; }
+      if (e === 'not_found' || e === 'no_password') { hint('مفيش حساب بالرقم ده — اعمل «تسجيل جديد»'); return; }
+      hint('مش قادر أوصل للسيرفر — جرّب تاني');
+    });
+  };
+
+  /* الشاشة الأولى بتحل محل القديمة */
+  window.__entryMenu = function () {
+    if (isGuest()) return;
+    if (loggedIn()) return;
+    if (el('custPrompt')) return;
+    menuView();
+  };
+  window.maybeAskCustomer = window.__entryMenu;
+
+  /* ---------- التجريبي: ممنوع أسعار وممنوع طلب ---------- */
+  var origShowPass = window.showPasswordModal;
+  window.showPasswordModal = function () {
+    if (isGuest()) { menuView(); return; }
+    if (origShowPass) return origShowPass.apply(this, arguments);
+  };
+
+  var origCheck = window.checkPassword;
+  window.checkPassword = function () {
+    if (isGuest()) { closeEntry(); lockPricesNow(); menuView(); return; }
+    return origCheck.apply(this, arguments);
+  };
+
+  document.addEventListener('click', function (ev) {
+    if (!isGuest()) return;
+    var t = ev.target;
+    var hit = t && t.closest ? t.closest('.add-to-cart-btn, #sendBtn') : null;
+    if (!hit) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    toast('سجّل أو ادخل الأول عشان تطلب');
+    menuView();
+  }, true);
+
+  /* ---------- الباسورد وقت الطلب ---------- */
+  function passVerified() {
+    try { var c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; return localStorage.getItem(ORDER_PASS_KEY) === digits(c.phone || ''); } catch (e) { return false; }
+  }
+
+  function askOrderPassword(next) {
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
+    shell(
+      '<div class="cust-title">تأكيد الطلب</div>' +
+      '<p class="cust-sub">اكتب رقمك والباسورد عشان نسجل الطلب على حسابك</p>' +
+      '<input id="opName" class="entry-input" type="text" value="' + String(c.name || '').replace(/"/g, '&quot;') + '" placeholder="اسمك">' +
+      '<input id="opPhone" class="entry-input" type="tel" inputmode="numeric" maxlength="11" value="' + digits(c.phone || '') + '" readonly style="background:#f4f2fa;color:#6b7280">' +
+      '<input id="opPass" class="entry-input" type="text" placeholder="الباسورد" autocomplete="off">' +
+      '<div id="cpHint" class="entry-hint"></div>' +
+      '<button type="button" class="entry-btn p" onclick="entryOrderPassGo()">✅ أكّد الطلب</button>' +
+      '<button type="button" class="entry-back" onclick="closeEntry()">إلغاء</button>'
+    );
+    window.__orderPassNext = next;
+    var p = el('opPass'); if (p) p.focus();
+  }
+
+  window.entryOrderPassGo = function () {
+    var phone = digits(el('opPhone') ? el('opPhone').value : '');
+    var pass = el('opPass') ? String(el('opPass').value || '').trim() : '';
+    if (!pass) { hint('اكتب الباسورد'); return; }
+    hint('بنتأكد…');
+    postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+      if (!res || !res.ok) {
+        var e = res && res.error;
+        hint(e === 'bad_password' ? 'الباسورد غلط' : 'مش قادر أتأكد دلوقتي — جرّب تاني');
+        return;
+      }
+      try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e2) {}
+      var nm = el('opName') ? String(el('opName').value || '').trim() : '';
+      if (nm) { try { var c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; c.name = nm; localStorage.setItem('jannaCustomer', JSON.stringify(c)); } catch (e3) {} }
+      closeEntry();
+      var next = window.__orderPassNext; window.__orderPassNext = null;
+      if (typeof next === 'function') next();
+    });
+  };
+
+  /* بوابة الطلب: بتتنادى من submitAndGo نفسها */
+  var gateBusy = false;
+  window.__orderGate = function (anchor, pickup) {
+    if (gateBusy) return true;                       /* إحنا اللي فتحنا البوابة */
+    if (isGuest() || !loggedIn()) { menuView(); return false; }
+    if (passVerified()) return true;
+    askOrderPassword(function () {
+      gateBusy = true;
+      try { anchor.click(); } catch (e) { /* تجاهل */ }
+      gateBusy = false;
+    });
+    return false;
+  };
+
+  /* عند الإقلاع */
+  /* طلب معلّق بايظ أو من غير رقم حقيقي → يتشال قبل أي عرض */
+  function dropStaleOrder() {
+    try {
+      var raw = localStorage.getItem('jannaLastOrder');
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      var ok = (o && typeof window.validOrderId === 'function') ? window.validOrderId(o.orderId) : '';
+      if (!ok) {
+        localStorage.removeItem('jannaLastOrder');
+        var m = el('addToModal');
+        if (m) m.style.display = 'none';
+        var b = el('myOrderBanner');
+        if (b) b.style.display = 'none';
+      }
+    } catch (e) { /* تجاهل */ }
+  }
+
+  window.__dropStaleOrder = dropStaleOrder;
+
+  function boot() {
+    dropStaleOrder();
+    applyGuest();
+    if (isGuest()) lockPricesNow();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(boot, 800);
+  setTimeout(boot, 2000);
+})();
 </script>
 </body>
 </html>
