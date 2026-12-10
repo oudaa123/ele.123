@@ -8,6 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>شركة جنة إكسسوارات المحمول</title>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
+  window.ONESIGNAL_APP_ID = '';
+</script>
 <style>
 /* ============================================================
    شركة جنة إكسسوارات المحمول — تصميم جديد (شكل فقط، بدون أي تغيير في المنطق)
@@ -1254,7 +1259,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .brand-tag{opacity:.75;font-size:9.5px;}
 
 /* ---------- نافذة حسابي ---------- */
-#accountModal,#addToModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+#accountModal,#addToModal,#cancelBlockedModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
 .acct-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:8vh auto 24px;padding:24px 18px 18px;text-align:center;}
 .acct-avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#8a2be2,#c2185b);color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 10px 24px rgba(138,43,226,.28);}
 .acct-name{font-size:17px;font-weight:900;color:var(--ink);margin-bottom:3px;}
@@ -1268,7 +1273,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .acct-edit input:focus{border-color:var(--purple);background:#fff;}
 .acct-row{display:flex;gap:10px;}
 .acct-row .acct-btn{margin-top:0;}
-#myInvoicesModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+#myInvoicesModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
 .inv-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:6vh auto 24px;padding:22px 16px 16px;text-align:right;}
 .inv-list{max-height:62vh;overflow-y:auto;}
 .inv-item{border:1px solid #ece2fb;border-radius:14px;margin-bottom:9px;overflow:hidden;background:#fff;}
@@ -1280,6 +1285,20 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .inv-body.open{display:block;}
 .inv-status{display:inline-block;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f2eff8;color:#6b5b86;margin-bottom:6px;}
 .inv-empty{text-align:center;font-size:12.5px;font-weight:800;color:#8a7fa0;padding:22px 8px;}
+#invPreviewModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+.pv-line{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:700;color:#4b3b63;padding:7px 0;border-bottom:1px dashed #efe7fb;}
+.pv-date{font-size:11.5px;font-weight:800;color:#8a7fa0;margin-bottom:6px;}
+.pv-total{display:flex;justify-content:space-between;font-size:14px;font-weight:900;color:#8a2be2;margin-top:10px;}
+.qty-btn{width:30px;height:30px;border-radius:9px;border:1px solid #e3d7f5;background:#faf7ff;color:#5b3a86;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;line-height:1;}
+.mob-meta{font-size:11px;font-weight:800;color:#7a6f8c;padding:0 4px 6px;text-align:right;}
+.mob-cancel{width:100%;margin-top:10px;height:42px;border-radius:12px;border:1.5px solid #f0b7b7;background:#fff5f5;color:#b3261e;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;}
+.order-cancelled-bar{display:none;position:fixed;left:8px;right:8px;top:0;z-index:9000;align-items:center;justify-content:space-between;gap:10px;background:#b3261e;color:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.28);}
+.order-cancelled-bar button{border:0;background:rgba(255,255,255,.22);color:#fff;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;}
+.push-prompt{display:none;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8000;background:#fff;border:1.5px solid #e3d7f5;border-radius:16px;box-shadow:0 14px 34px rgba(60,30,110,.22);padding:12px 13px;}
+.push-txt{font-size:12.5px;font-weight:900;color:#3b2b52;margin-bottom:9px;line-height:1.6;}
+.push-actions{display:flex;gap:8px;}
+.push-yes{flex:1;height:40px;border:0;border-radius:12px;background:linear-gradient(145deg,#8a2be2,#6f1fc0);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
+.push-no{flex:0 0 84px;height:40px;border:0;border-radius:12px;background:#f2eff8;color:#6b5b86;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
 </style>
 </head>
 <body class="hide-price">
@@ -1364,10 +1383,11 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 
 <div id="myOrderBanner" class="my-order-banner" style="display:none;">
   <div class="mob-head">
-    <span class="mob-title">📦 طلبك رقم <strong id="myOrderNo"></strong></span>
+    <span class="mob-title">📦 فاتورتك رقم <strong id="myOrderNo"></strong></span>
     <span class="mob-state" id="myOrderStatus">قيد التجهيز</span>
     <button class="my-order-btn" onclick="openTrackModal()">التفاصيل</button>
   </div>
+  <div class="mob-meta" id="myOrderMeta"></div>
   <div class="mob-track">
     <div class="mob-rail">
       <div class="mob-fill" id="myOrderFill"></div>
@@ -1455,6 +1475,40 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
     <span class="nav-ico">👤</span><span>الحساب</span>
   </button>
 </nav>
+
+<div id="pushPrompt" class="push-prompt">
+  <div class="push-txt">🔔 عايز يوصلك إشعار أول ما فاتورتك تتحرك أو ينزل عرض جديد؟</div>
+  <div class="push-actions">
+    <button type="button" class="push-yes" onclick="enablePush()">فعّل الإشعارات</button>
+    <button type="button" class="push-no" onclick="dismissPushPrompt()">بعدين</button>
+  </div>
+</div>
+
+<div id="orderCancelledBar">
+  <span id="orderCancelledText">تم إلغاء الفاتورة من قبل المسئول</span>
+  <button type="button" onclick="dismissCancelledBar()">×</button>
+</div>
+
+<div id="cancelBlockedModal">
+  <div class="acct-card">
+    <div class="acct-avatar">🚚</div>
+    <div class="acct-name">الشحنة اتحركت خلاص</div>
+    <div class="acct-note">الفاتورة دي اتشحنت، فمش ينفع تتلغي من هنا. كلّمنا على الرقم ده ونظبطها مع بعض:</div>
+    <div class="acct-phone" id="cancelBlockedPhone" style="font-size:18px;margin:8px 0"></div>
+    <a class="acct-btn primary" id="cancelBlockedCall" href="tel:01022495795" style="display:block;line-height:46px;text-decoration:none;color:#fff">📞 اتصل بينا</a>
+    <button class="acct-btn ghost" onclick="closeCancelBlocked()">إغلاق</button>
+  </div>
+</div>
+
+<div id="invPreviewModal">
+  <div class="inv-card">
+    <button class="password-close" onclick="closeInvPreview()">×</button>
+    <div class="acct-name" id="invPreviewTitle" style="text-align:center;margin-bottom:12px">🧾 فاتورة</div>
+    <div id="invPreviewBody"></div>
+    <button class="acct-btn primary" id="invPreviewSend">📤 إرسال الفاتورة</button>
+    <button class="acct-btn ghost" id="invPreviewLoad">📂 تحميلها في السلة</button>
+  </div>
+</div>
 
 <div id="myInvoicesModal">
   <div class="inv-card">
@@ -2484,7 +2538,9 @@ function showTotal() {
                               <td>${formatPrice(lineTotal)} جنيه</td>
                               <td>
                                  <div class="cart-item-controls">
+                                     <button class="qty-btn" onclick="bumpQty('${productId}',-1)">−</button>
                                      <input type="number" class="quantity-input-modal" min="1" value="${qty}" data-id="${productId}">
+                                     <button class="qty-btn" onclick="bumpQty('${productId}',1)">+</button>
                                      <button class="delete-btn" onclick="deleteCartItem('${productId}')">🗑️ حذف</button>
                                  </div>
                               </td>`;
@@ -2673,6 +2729,48 @@ function saveInvoiceWithDate() {
     displaySavedInvoices();
 }
 
+  /* ---------- معاينة الفاتورة المحفوظة قبل الإرسال ---------- */
+  window.closeInvPreview = function () {
+    var m = el('invPreviewModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.previewSavedInvoice = function (index) {
+    var inv = savedInvoices[index];
+    if (!inv) return;
+    if (!pricesVisible) {
+      showPasswordModal();
+      showToast('ادخل كلمة السر الأول عشان تشوف الفاتورة');
+      return;
+    }
+    var m = el('invPreviewModal'), body = el('invPreviewBody'), t = el('invPreviewTitle');
+    if (t) t.innerText = '🧾 فاتورة ' + (inv.code || (index + 1));
+    var rows = (inv.items || []).map(function (it) {
+      return '<div class="pv-line"><span>' + escAttr(it.name) + ' × ' + escAttr(it.quantity) + '</span>' +
+             '<span>' + escAttr(formatPrice(it.total)) + ' ج</span></div>';
+    }).join('');
+    if (body) {
+      body.innerHTML = '<div class="pv-date">' + escAttr(inv.date || '') + '</div>' + rows +
+        '<div class="pv-total"><span>الإجمالي</span><span>' + escAttr(formatPrice(inv.finalTotal)) + ' ج</span></div>';
+    }
+    var sendBtn = el('invPreviewSend');
+    if (sendBtn) sendBtn.onclick = function () { window.closeInvPreview(); sendSavedInvoice(index); };
+    var loadBtn = el('invPreviewLoad');
+    if (loadBtn) loadBtn.onclick = function () { window.closeInvPreview(); loadSavedInvoice(index); };
+    if (m) m.style.display = 'block';
+  };
+
+  /* زرار + و − للكمية جوه الفاتورة */
+  window.bumpQty = function (productId, delta) {
+    var cur = Number(cart[productId] || 0);
+    var next = cur + delta;
+    if (next < 1) next = 1;
+    cart[productId] = next;
+    updateCartCount();
+    updateShippingBar();
+    showTotal();
+  };
+
 function displaySavedInvoices() {
     const savedInvoicesList = document.getElementById('savedInvoicesList');
     if (!savedInvoicesList) return;
@@ -2696,7 +2794,7 @@ function displaySavedInvoices() {
             </div>
             <div class="saved-invoice-actions">
                 <button class="saved-invoice-load" onclick="loadSavedInvoice(${index})">📂 فتح</button>
-                <button class="saved-invoice-send" onclick="sendSavedInvoice(${index})">📤 إرسال</button>
+                <button class="saved-invoice-send" onclick="previewSavedInvoice(${index})">👁️ عرض وإرسال</button>
                 <button class="saved-invoice-delete" onclick="deleteSavedInvoice(${index})">🗑️ حذف</button>
             </div>
         `;
@@ -2720,6 +2818,8 @@ function loadSavedInvoice(index) {
     updateCartCount();
     updateShippingBar();
     showTotal();
+    var tm = document.getElementById('totalModal');
+    if (tm) tm.style.display = 'block';
     showToast('تم تحميل الفاتورة المحفوظة');
 }
 
@@ -3381,39 +3481,69 @@ var LOCAL_IMAGES = [
 
   var STATE_LABEL = ['🧾 قيد التجهيز', '📦 تم التجهيز', '🚚 تم الشحن', '✅ تم التسليم'];
 
+  var bannerStepShown = null;
+
   function renderBanner(orderId, status) {
     var bar = el('myOrderBanner');
     if (!bar) return;
     var doneNow = getLastOrder();
     if (doneNow && doneNow.done) { bar.style.display = 'none'; return; }
-    var no = el('myOrderNo'), st = el('myOrderStatus');
-    var step = mobStepOf(status);
-    if (no) no.innerText = orderId;
-    if (st) {
-      st.innerText = STATE_LABEL[step];
-      st.className = 'mob-state s' + step;
-    }
 
-    var pct = (step / (MOB_STEPS.length - 1)) * 100;
-    var fill = el('myOrderFill'), truck = el('myOrderTruck'), note = el('myOrderNote');
-    if (fill) fill.style.width = pct + '%';
-    if (truck) truck.style.right = pct + '%';
-    if (note) note.innerText = MOB_NOTES[step];
+    var target = mobStepOf(status);
 
-    // العميل بيعرف إنه استلم بنفسه — الزرار بيظهر بس لما الشحنة تكون في الطريق
-    var cbtn = el('myOrderConfirm');
-    if (cbtn) cbtn.style.display = (step === 2) ? 'block' : 'none';
+    function paint(step) {
+      var no = el('myOrderNo'), st = el('myOrderStatus');
+      if (no) no.innerText = orderId;
+      if (st) {
+        st.innerText = STATE_LABEL[step];
+        st.className = 'mob-state s' + step;
+      }
+      var pct = (step / (MOB_STEPS.length - 1)) * 100;
+      var fill = el('myOrderFill'), truck = el('myOrderTruck'), note = el('myOrderNote');
+      if (fill) fill.style.width = pct + '%';
+      if (truck) truck.style.right = pct + '%';
+      if (note) note.innerText = MOB_NOTES[step];
 
-    var nodes = el('myOrderNodes');
-    if (nodes) {
-      var all = nodes.querySelectorAll('.mob-node');
-      for (var i = 0; i < all.length; i++) {
-        all[i].className = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : ''));
+      // العميل بيعرف إنه استلم بنفسه — الزرار بيظهر بس لما الشحنة تكون في الطريق
+      var cbtn = el('myOrderConfirm');
+      if (cbtn) cbtn.style.display = (step === 2) ? 'block' : 'none';
+
+      var nodes = el('myOrderNodes');
+      if (nodes) {
+        var all = nodes.querySelectorAll('.mob-node');
+        for (var i = 0; i < all.length; i++) {
+          all[i].className = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : ''));
+        }
+      }
+
+      // فاتورتك رقم كذا · قيمتها كذا · بتاريخ كذا
+      var meta = el('myOrderMeta');
+      if (meta) {
+        var lo = getLastOrder();
+        var bits = [];
+        if (lo && Number(lo.total) > 0) bits.push('قيمتها ' + formatPrice(lo.total) + ' ج');
+        if (lo && lo.at) { var dl = orderDateLabel(lo.at); if (dl) bits.push('بتاريخ ' + dl); }
+        meta.innerText = bits.join(' · ');
       }
     }
+
     bar.style.display = 'block';
     pinOrderBanner();
     try { pinStrips(); } catch (e) { /* تجاهل */ }
+
+    if (bannerStepShown === null || target <= bannerStepShown) {
+      bannerStepShown = target;
+      paint(target);
+      return;
+    }
+    // حركة تشويق: نعدّي على المحطات اللي فاتت واحدة واحدة
+    var s0 = bannerStepShown;
+    bannerStepShown = target;
+    var cur = s0 + 1;
+    (function nextStep() {
+      paint(cur);
+      if (cur < target) { cur++; setTimeout(nextStep, 900); }
+    })();
   }
 
   window.confirmMyOrder = function (orderId) {
@@ -4039,6 +4169,7 @@ var LOCAL_IMAGES = [
   function renderTrack(data, orderId) {
     var box = el('trackResult');
     if (!box) return;
+    window.__lastTrack = data || null;
 
     if (!data || !data.ok) {
       var msg = (data && (data.error === 'not_found' || data.error === 'need_name_phone'))
@@ -4095,6 +4226,9 @@ var LOCAL_IMAGES = [
     if (step === 2) {
       html += '<button type="button" class="mob-confirm" onclick="confirmMyOrder(\'' + escAttr(data.orderId) + '\')">✅ استلمت طلبي</button>';
     }
+    if (step < 2) {
+      html += '<button type="button" class="mob-cancel" onclick="requestCancelOrder()">❌ إلغاء الفاتورة</button>';
+    }
 
     html += '</div>';
     box.innerHTML = html;
@@ -4133,10 +4267,71 @@ var LOCAL_IMAGES = [
           renderBanner(res.orderId, res.status);
         }
       } else if (silent && res && res.error === 'not_found') {
-        // بس لو الطلب مش موجود خالص. لو النت قطع، نسيب الشريط بحالته القديمة
-        hideBanner();
+        // الفاتورة اختفت من عندنا — يعني المسئول لغاها
+        showCancelledBar(id);
       }
     });
+  }
+
+  /* ---------- إلغاء الفاتورة من عند العميل ---------- */
+  window.closeCancelBlocked = function () {
+    var m = el('cancelBlockedModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.requestCancelOrder = function () {
+    var d = window.__lastTrack;
+    if (!d || !d.ok) return;
+    var step = mobStepOf(d.status);
+    var num = String(d.pickup == null ? '' : d.pickup).replace(/[^0-9]/g, '');
+    if (num.length < 8) num = '01022495795';
+    var intl = num.charAt(0) === '0' ? ('2' + num) : num;
+
+    if (step >= 2) {
+      var ph = el('cancelBlockedPhone'), callBtn = el('cancelBlockedCall'), m = el('cancelBlockedModal');
+      if (ph) ph.innerText = num;
+      if (callBtn) callBtn.setAttribute('href', 'tel:' + num);
+      if (m) m.style.display = 'block';
+      return;
+    }
+    var msg = 'السلام عليكم، عايز ألغي فاتورة رقم ' + d.orderId + (d.customerName ? (' باسم ' + d.customerName) : '');
+    window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  /* ---------- شريط أحمر: الفاتورة اتلغت من المسئول ---------- */
+  var CANCEL_KEY = 'jannaCancelledOrder';
+
+  function showCancelledBar(orderId) {
+    var bar = el('orderCancelledBar'), txt = el('orderCancelledText');
+    if (!bar) return;
+    if (txt) txt.innerText = 'تم إلغاء الفاتورة' + (orderId ? (' رقم ' + orderId) : '') + ' من قبل المسئول';
+    bar.style.display = 'flex';
+    try { localStorage.setItem(CANCEL_KEY, JSON.stringify({ at: Date.now(), orderId: String(orderId || '') })); } catch (e) { /* تجاهل */ }
+    hideBanner();
+  }
+
+  window.dismissCancelledBar = function () {
+    var bar = el('orderCancelledBar');
+    if (bar) bar.style.display = 'none';
+    try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
+    var last = getLastOrder();
+    if (last) {
+      last.done = true;
+      try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) { /* تجاهل */ }
+    }
+  };
+
+  function checkCancelledBar() {
+    var rec = null;
+    try { rec = JSON.parse(localStorage.getItem(CANCEL_KEY) || 'null'); } catch (e) { rec = null; }
+    if (!rec || !rec.at) return;
+    if (Date.now() - Number(rec.at) > 24 * 60 * 60 * 1000) {
+      try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
+      return;
+    }
+    var bar = el('orderCancelledBar'), txt = el('orderCancelledText');
+    if (txt) txt.innerText = 'تم إلغاء الفاتورة' + (rec.orderId ? (' رقم ' + rec.orderId) : '') + ' من قبل المسئول';
+    if (bar) bar.style.display = 'flex';
   }
 
   /* ---------- الحالة بتتحدّث لوحدها من غير ما العميل يعمل حاجة ---------- */
@@ -4161,6 +4356,8 @@ var LOCAL_IMAGES = [
         if (box && box.innerHTML) renderTrack(res, res.orderId);
       });
   }
+
+  try { setTimeout(checkCancelledBar, 1200); } catch (e) { /* تجاهل */ }
 
   function startStatusPoll() {
     if (statusPollTimer) return;
@@ -4302,7 +4499,7 @@ var LOCAL_IMAGES = [
           '<div class="admin-tabs">' +
             '<button type="button" class="admin-tab active" id="adminTabBtnOrders" onclick="adminTab(\'orders\')">📦 الطلبات</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnPromo" onclick="adminTab(\'promo\')">🎉 العروض</button>' +
-            '<button type="button" class="admin-tab" id="adminTabBtnCustomers" onclick="adminTab(\'customers\')">👤 العملاء</button>' +
+            '<button type="button" class="admin-tab" id="adminTabBtnCustomers" onclick="adminTab(\'customers\')">📣 رسالة ترويجية</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnManual" onclick="adminTab(\'manual\')">➕ طلب يدوي</button>' +
           '</div>' +
           '<div id="adminTabOrders">' +
@@ -4314,7 +4511,15 @@ var LOCAL_IMAGES = [
             '<div id="adminList" class="admin-list"></div>' +
           '</div>' +
           '<div id="adminTabCustomers" style="display:none;">' +
-            '<p class="admin-hint">العميل اللي بيطلب من برة الموقع: ضيفه هنا بالاسم والموبايل، وبعده ابعتله لينك الموقع وقوله يدوس «تتبع طلبك» ويكتب اسمه ورقمه.</p>' +
+            '<p class="admin-hint">اكتب رسالة وتتبعت إشعار لكل العملاء اللي فعّلوا الإشعارات على الموقع.</p>' +
+            '<div class="admin-form-grid">' +
+              '<label>العنوان<input id="bcTitle" type="text" placeholder="مثال: خصم ٢٠٪ النهاردة"></label>' +
+              '<label>الرسالة<textarea id="bcBody" placeholder="اكتب الجملة اللي عايزها توصل للعملاء"></textarea></label>' +
+            '</div>' +
+            '<button type="button" class="admin-save-btn" onclick="adminBroadcast()">📣 ابعت للعملاء</button>' +
+            '<div id="bcMsg" class="admin-msg"></div>' +
+            '<hr style="margin:18px 0;border:0;border-top:1px dashed #e3d7f5">' +
+            '<p class="admin-hint">إضافة عميل يدوي:</p>' +
             '<div class="admin-form-grid">' +
               '<label>اسم العميل<input id="custName" type="text" placeholder="مثال: حسين محمد"></label>' +
               '<label>الموبايل<input id="custPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>' +
@@ -4418,6 +4623,73 @@ var LOCAL_IMAGES = [
       if (btns[k]) btns[k].className = 'admin-tab' + (k === tab ? ' active' : '');
     });
     if (tab === 'promo') window.adminPromoLoad();
+  };
+
+  /* ---------- إشعارات الويب (OneSignal) ---------- */
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+  function hidePushPrompt() {
+    var p = el('pushPrompt');
+    if (p) p.style.display = 'none';
+  }
+
+  window.dismissPushPrompt = function () {
+    hidePushPrompt();
+    try { localStorage.setItem('jannaPushDismissed', '1'); } catch (e) { /* تجاهل */ }
+  };
+
+  function showPushPrompt() {
+    try { if (localStorage.getItem('jannaPushDismissed') === '1') return; } catch (e) { /* تجاهل */ }
+    var p = el('pushPrompt');
+    if (p) p.style.display = 'block';
+  }
+
+  window.enablePush = function () {
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(function (OneSignal) {
+      OneSignal.Notifications.requestPermission().then(function (granted) {
+        hidePushPrompt();
+        if (granted) showToast('تمام، هنبلغك أول ما فاتورتك تتحرك 🔔');
+      });
+    });
+  };
+
+  function initPush() {
+    var appId = window.ONESIGNAL_APP_ID;
+    if (!appId) return;
+    window.OneSignalDeferred.push(function (OneSignal) {
+      try {
+        OneSignal.init({ appId: appId, serviceWorkerPath: 'OneSignalSDKWorker.js', notifyButton: { enable: false } });
+        OneSignal.Notifications.addEventListener('permissionChange', function (granted) { if (granted) hidePushPrompt(); });
+        setTimeout(function () {
+          var granted = false;
+          try { granted = !!OneSignal.Notifications.permission; } catch (e) { granted = false; }
+          if (!granted) showPushPrompt();
+        }, 3000);
+      } catch (e) { /* تجاهل */ }
+    });
+  }
+  try { setTimeout(initPush, 800); } catch (e) { /* تجاهل */ }
+
+  /* ---------- رسالة ترويجية لكل اللي فعّلوا الإشعارات ---------- */
+  window.adminBroadcast = function () {
+    var t = el('bcTitle'), b = el('bcBody'), msg = el('bcMsg');
+    function say(x, bad) { if (msg) { msg.innerText = x; msg.className = 'admin-msg' + (bad ? ' bad' : ' ok'); } }
+    var title = t ? String(t.value).trim() : '';
+    var body = b ? String(b.value).trim() : '';
+    if (!body) { say('اكتب الرسالة الأول', true); return; }
+    if (!adminPass) { say('ادخل باسورد الإدارة الأول', true); return; }
+    say('بنبعت...');
+    postJson({ action: 'broadcast', pass: adminPass, title: title || 'شركة جنة', body: body }).then(function (res) {
+      if (res && res.ok) {
+        say('اتبعتت لـ ' + (res.sent || 0) + ' عميل ✅', false);
+        if (b) b.value = '';
+      } else if (res && res.error === 'not_configured') {
+        say('الإشعارات لسه مش متفعّلة — محتاجة مفتاحين من OneSignal', true);
+      } else {
+        say('مش قادرة تبعت دلوقتي، جرّب تاني', true);
+      }
+    });
   };
 
   window.adminAddCustomer = function () {
@@ -5780,7 +6052,6 @@ window.ORDERS_SHIPPING = 0;
         if (!isBaseline) fresh++;
       } else {
         map[h] = rec;
-        if (rec.b !== 1 && (now - Number(rec.t)) <= WINDOW_MS) fresh++;
       }
     }
     save(map);
