@@ -4546,14 +4546,28 @@ var LOCAL_IMAGES = [
   }
 
   /* ---------- رابط فاتورة مباشر: products.html?inv=1047 ---------- */
-  function invoiceLinkUrl(orderId) {
+  function invoiceLinkUrl(orderId, name, phone) {
     var base = location.origin + location.pathname;
-    return base + '?inv=' + encodeURIComponent(String(orderId));
+    var q = '?inv=' + encodeURIComponent(String(orderId));
+    var ph = String(phone || '').replace(/[^0-9]/g, '');
+    if (ph) q += '&ph=' + encodeURIComponent(ph);
+    if (name) q += '&nm=' + encodeURIComponent(String(name).trim());
+    return base + q;
   }
+
+  /* بيانات صفوف الإدارة — عشان زرار اللينك ياخد اسم العميل ورقمه */
+  var adminRowById = {};
+  window.__adminRowIndex = function (orders) {
+    adminRowById = {};
+    (orders || []).forEach(function (o) {
+      if (o && o.orderId) adminRowById[String(o.orderId)] = { name: o.customerName || '', phone: o.customerPhone || '' };
+    });
+  };
   window.invoiceLinkUrl = invoiceLinkUrl;
 
   window.copyInvoiceLink = function (orderId) {
-    var url = invoiceLinkUrl(orderId);
+    var row = adminRowById[String(orderId)] || {};
+    var url = invoiceLinkUrl(orderId, row.name, row.phone);
     function done() { showToast('اتنسخ لينك الفاتورة #' + orderId); }
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -4565,15 +4579,36 @@ var LOCAL_IMAGES = [
   };
 
   (function openInvoiceFromLink() {
-    var m = /[?&](?:inv|order)=([0-9A-Za-z_-]+)/.exec(location.search || '');
+    var q = location.search || '';
+    var m = /[?&](?:inv|order)=([0-9A-Za-z_-]+)/.exec(q);
     if (!m) return;
     var oid = m[1];
+    var mp = /[?&]ph=([0-9]+)/.exec(q);
+    var mn = /[?&]nm=([^&]*)/.exec(q);
+    var ph = mp ? decodeURIComponent(mp[1]) : '';
+    var nm = mn ? decodeURIComponent(mn[1].replace(/\+/g, ' ')) : '';
+    /* نشيل الباراميترز من العنوان عشان الريفريش ما يفتحش المودال تاني */
+    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) { /* تجاهل */ }
     setTimeout(function () {
       try {
         if (typeof window.openTrackModal === 'function') window.openTrackModal();
         var ti = document.getElementById('trackInput');
         if (ti) ti.value = oid;
-        setTimeout(function () { try { window.doTrack(oid, false); } catch (e) { /* تجاهل */ } }, 350);
+        var ne = document.getElementById('trackName'), pe = document.getElementById('trackPhone');
+        if (ne && nm && !ne.value) ne.value = nm;
+        if (pe && ph && !pe.value) pe.value = ph;
+        setTimeout(function () {
+          try { window.doTrack(oid, false); } catch (e) { /* تجاهل */ }
+          /* لو الطلب ظهر، نحفظ العميل على جهازه عشان المرة الجاية يفتح على طول */
+          if (ph && nm) {
+            setTimeout(function () {
+              var d = window.__lastTrack;
+              if (d && d.ok) {
+                try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: nm, phone: ph, verified: true })); } catch (e) { /* تجاهل */ }
+              }
+            }, 1200);
+          }
+        }, 350);
       } catch (e) { /* تجاهل */ }
     }, 900);
   })();
@@ -5260,6 +5295,7 @@ var LOCAL_IMAGES = [
   function renderAdminOrders(orders) {
     var box = el('adminList');
     if (!box) return;
+    try { if (window.__adminRowIndex) window.__adminRowIndex(orders); } catch (e) { /* تجاهل */ }
     if (!orders.length) { box.innerHTML = '<div class="admin-empty">مفيش طلبات هنا.</div>'; return; }
 
     // ملخص: نفذت كام وباقي كام
