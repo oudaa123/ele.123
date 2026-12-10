@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-10-2';
+  window.JANNA_BUILD = '2026-12-10-5';
 </script>
 <style>
 /* ============================================================
@@ -701,7 +701,7 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .mob-node.cur .mob-lab{color:#c2185b;}
 .mob-node.done .mob-lab{color:#7a5fb0;}
 .mob-note{margin-top:9px;font-size:12px;font-weight:800;color:#5b4a7a;text-align:center;}
-.cust-overlay{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);padding:18px;}
+.cust-overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);padding:18px;}
 .cust-box{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;box-shadow:0 18px 50px rgba(0,0,0,.25);}
 .cust-title{font-size:17px;font-weight:900;color:#3b2b52;text-align:center;margin-bottom:6px;}
 .cust-sub{font-size:12.5px;font-weight:700;color:#7a6f8c;text-align:center;line-height:1.6;margin:0 0 14px;}
@@ -1622,6 +1622,14 @@ body.hide-price .track-items-total{display:none !important;}
       <button class="acct-btn primary" onclick="changeMyPassword()">تغيير الباسورد</button>
     </div>
     <button class="acct-btn ghost" onclick="openPricePassword()">🔑 كلمة سر الأسعار</button>
+    <button class="acct-btn ghost" id="acctLogoutBtn" onclick="askLogout()">🚪 تسجيل الخروج</button>
+    <div class="acct-edit" id="acctLogoutBox" style="display:none">
+      <div class="acct-note">لو خرجت، الجلسة بتقفل على طول — يعني هتحتاج تكتب رقمك والباسورد تاني عشان تدخل، ومش هتستنى الـ٣٠ دقيقة. طلباتك وفواتيرك مش بتتمسح.</div>
+      <div class="acct-row">
+        <button class="acct-btn danger" onclick="confirmLogout()">أيوه، اخرج</button>
+        <button class="acct-btn ghost" onclick="cancelLogout()">إلغاء</button>
+      </div>
+    </div>
     <button class="acct-btn danger" id="acctDeleteBtn" onclick="askDeleteAccount()">🗑️ امسح حسابي</button>
     <div class="acct-edit" id="acctDeleteBox" style="display:none">
       <div class="acct-note">مسح الحساب بيمسح اسمك ورقمك وباسوردك، ومش هتقدر تدخل بالحساب ده تاني. طلباتك القديمة بتفضل في حساب المحل. اكتب باسوردك للتأكيد.</div>
@@ -1671,13 +1679,13 @@ body.hide-price .track-items-total{display:none !important;}
     <div class="order-customer">
       <div class="order-customer-row">
         <label for="orderCustomerName">اسمك</label>
-        <input id="orderCustomerName" type="text" autocomplete="name" placeholder="اكتب اسمك">
+        <input id="orderCustomerName" type="text" readonly tabindex="-1" placeholder="—">
       </div>
       <div class="order-customer-row">
         <label for="orderCustomerPhone">رقم موبايلك</label>
-        <input id="orderCustomerPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+        <input id="orderCustomerPhone" type="tel" readonly tabindex="-1" placeholder="—">
       </div>
-      <p class="order-customer-hint">اكتب اسمك ورقم موبايلك — بيهم تعرف تتابع طلبك بعد كده.</p>
+      <p class="order-customer-hint">الاسم والرقم من حسابك اللي داخل بيه — مش محتاج تكتبهم.</p>
     </div>
     <div class="numbers-list">
       <a href="#" class="number-item" id="officeNumber">📞 01067070423 (المكتب)</a>
@@ -1759,9 +1767,9 @@ body.hide-price .track-items-total{display:none !important;}
 <div id="trackModal" class="numbers-modal">
   <div class="numbers-content">
     <button class="numbers-close" onclick="closeTrackModal()">×</button>
-    <h2 class="numbers-title">تتبع طلبك</h2>
-    <p class="track-hint">اكتب رقم موبايلك واسمك — والباسورد لو المحل اداهولك</p>
-    <div class="track-input-row" style="flex-direction:column;gap:8px;">
+    <h2 class="numbers-title" id="trackTitle">تتبع طلبك</h2>
+    <p class="track-hint" id="trackHint">اكتب رقم موبايلك واسمك — والباسورد لو المحل اداهولك</p>
+    <div class="track-input-row" id="trackFields" style="flex-direction:column;gap:8px;">
       <input type="tel" id="trackPhone" inputmode="tel" placeholder="رقم موبايلك 01xxxxxxxxx">
       <input type="text" id="trackName" placeholder="اسمك">
       <input type="password" id="trackPass" placeholder="الباسورد (اختياري)" autocomplete="current-password">
@@ -2727,6 +2735,7 @@ function sendInvoice() {
 }
 
 function showNumbersModal() {
+    try { if (typeof window.__prefillOrderCustomer === 'function') window.__prefillOrderCustomer(); } catch (e) { /* تجاهل */ }
     const message = localStorage.getItem('currentInvoiceMessage');
     
     const officeNumber = document.getElementById('officeNumber');
@@ -3878,14 +3887,15 @@ var LOCAL_IMAGES = [
 
   /* ---------- الإرسال ---------- */
   /* ---------- بيانات العميل (اسم + رقم) ---------- */
+  /* الاسم والرقم من حساب الجلسة بس — مفيش أي قراءة من خانات ولا كاش قديم */
   function customerNameValue() {
-    var el = document.getElementById('orderCustomerName');
-    return el ? String(el.value || '').trim() : '';
+    var c = savedCustomer() || {};
+    return String(c.name || '').trim();
   }
 
   function customerPhoneValue() {
-    var el = document.getElementById('orderCustomerPhone');
-    return el ? normalizeDigits(el.value) : '';
+    var c = savedCustomer() || {};
+    return normalizeDigits(c.phone || '');
   }
 
   /* الاسم والرقم إجباريين قبل أي رقم واتساب — عليهم التتبع */
@@ -3911,26 +3921,23 @@ var LOCAL_IMAGES = [
     if (!window.ordRequireName()) { ev.preventDefault(); ev.stopPropagation(); }
   }, true);
 
+  /* الخانتين للعرض بس — الحساب هو المصدر الوحيد، مفيش كتابة منه */
   function saveCustomerFields() {
-    var nameEl = el('orderCustomerName'), phoneEl = el('orderCustomerPhone');
-    var data = {
-      name: nameEl ? nameEl.value.trim() : '',
-      phone: phoneEl ? normalizeDigits(phoneEl.value) : ''
-    };
-    if (!data.name && !data.phone) return;
-    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(data)); } catch (e) { /* تجاهل */ }
+    prefillCustomerFields();
   }
 
   /* تسجيل العميل مرة واحدة: الاسم والرقم بيتحفظوا على جهازه، وبعدها طلباته تظهر لوحده */
   var CUST_ASKED_KEY = 'jannaCustAsked';
 
-  /* الجلسة: شغالة طول ما المتصفح مفتوح، وبتنتهي بعد ٢٤ ساعة */
-  var SESSION_MS = 24 * 60 * 60 * 1000;
+  /* الجلسة شغالة طول ما الموقع مفتوح.
+     لو قفل الموقع وعدّى ٣٠ دقيقة قبل ما يفتح تاني → يطلب دخول من جديد. */
+  var SESSION_IDLE_MS = 30 * 60 * 1000;
   function sessionOk() {
     var c = savedCustomer();
     if (!c || !c.name || !c.phone) return false;
-    if (!c.loginAt) return true;              /* حساب قديم قبل التحديث — بنسيبه يفتح مرة */
-    if ((Date.now() - Number(c.loginAt)) > SESSION_MS) {
+    var seen = Number(c.lastSeenAt || 0) || Number(c.loginAt || 0);
+    if (!seen) return true;                   /* حساب قديم قبل التحديث — بنسيبه يفتح مرة */
+    if ((Date.now() - seen) > SESSION_IDLE_MS) {
       try { localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
       try { sessionStorage.removeItem(CUST_ASKED_KEY); } catch (e) {}
       return false;
@@ -3938,6 +3945,17 @@ var LOCAL_IMAGES = [
     return true;
   }
   window.sessionOk = sessionOk;
+
+  /* بصمة «لسه فاتح الموقع» — بتتحدث كل دقيقة وكل مرة الصفحة تتخفي */
+  function touchSession() {
+    var c = savedCustomer();
+    if (!c || !c.name || !c.phone) return;
+    var seen = Number(c.lastSeenAt || 0) || Number(c.loginAt || 0);
+    if (seen && (Date.now() - seen) > SESSION_IDLE_MS) return;   /* خلصت خلاص */
+    c.lastSeenAt = Date.now();
+    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch (e) { /* تجاهل */ }
+  }
+  window.__touchSession = touchSession;
 
   /* ---------- التأكد إن حساب العميل لسه موجود في شيت العملاء ----------
      الجلسة محفوظة على الجهاز، فلو المحل مسح العميل الجهاز لسه فاكره.
@@ -3996,7 +4014,7 @@ var LOCAL_IMAGES = [
   function finishLogin(name, phone) {
     try {
       localStorage.setItem(CUSTOMER_KEY, JSON.stringify({
-        name: name, phone: phone, verified: true, loginAt: Date.now()
+        name: name, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now()
       }));
     } catch (e) {}
     window.__sessionVerified = true;
@@ -4110,6 +4128,8 @@ var LOCAL_IMAGES = [
     var db = el('acctDeleteBox'), dm = el('acctDeleteMsg');
     if (db) db.style.display = 'none';
     if (dm) dm.innerText = '';
+    var lb = el('acctLogoutBox');
+    if (lb) lb.style.display = 'none';
     /* نتأكد إن الحساب لسه موجود قبل ما نعرض بياناته */
     if (c && c.name && c.phone) {
       verifySession().then(function (okAcc) {
@@ -4122,6 +4142,10 @@ var LOCAL_IMAGES = [
     var m = el('accountModal'), n = el('acctName'), p = el('acctPhone');
     var hint = el('acctHint'), btn = el('acctEditBtn'), box = el('acctEdit');
     if (box) box.style.display = 'none';
+    /* خانة التعديل بتبدأ ببياناته الحالية */
+    var en = el('acctEditName'), ep = el('acctEditPhone');
+    if (en) en.value = (c && c.name) ? c.name : '';
+    if (ep) ep.value = (c && c.phone) ? normalizeDigits(c.phone) : '';
     if (c && c.name && c.phone) {
       if (n) n.innerText = c.name;
       if (p) p.innerText = normalizeDigits(c.phone);
@@ -4212,6 +4236,8 @@ var LOCAL_IMAGES = [
   /* ---------- مسح الحساب من ناحية العميل ---------- */
   window.askDeleteAccount = function () {
     var box = el('acctDeleteBox'), inp = el('acctDeletePass'), msg = el('acctDeleteMsg');
+    var lb = el('acctLogoutBox');
+    if (lb) lb.style.display = 'none';
     if (msg) msg.innerText = '';
     if (inp) inp.value = '';
     if (box) box.style.display = 'block';
@@ -4251,6 +4277,34 @@ var LOCAL_IMAGES = [
       }
       say('مش قادر أمسح الحساب دلوقتي — جرّب تاني');
     });
+  };
+
+  /* ---------- تسجيل الخروج: بيقفل الجلسة على طول (مش بيستنى الـ٣٠ دقيقة) ---------- */
+  window.askLogout = function () {
+    var db = el('acctDeleteBox'), dm = el('acctDeleteMsg'), eb = el('acctEdit');
+    if (db) db.style.display = 'none';
+    if (dm) dm.innerText = '';
+    if (eb) eb.style.display = 'none';
+    var box = el('acctLogoutBox');
+    if (box) box.style.display = 'block';
+  };
+
+  window.cancelLogout = function () {
+    var box = el('acctLogoutBox');
+    if (box) box.style.display = 'none';
+  };
+
+  window.confirmLogout = function () {
+    var box = el('acctLogoutBox');
+    if (box) box.style.display = 'none';
+    /* نفس مفاتيح الجلسة اللي التحقق بيمسحها — مفيش أي بيانات تانية بتتمسح */
+    try { clearSession(); } catch (e) { /* تجاهل */ }
+    try { window.closeMyAccount(); } catch (e) { /* تجاهل */ }
+    try { window.closeTrackModal(); } catch (e) { /* تجاهل */ }
+    try { window.closeInvoices(); } catch (e) { /* تجاهل */ }
+    try { renderWelcome(); } catch (e) { /* تجاهل */ }
+    try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+    showToast('خرجت — تقدر تدخل تاني وقت ما تحب');
   };
 
   /* ---------- فواتيري: كل فواتير العميل بتاريخها، للقراءة بس ---------- */
@@ -4311,6 +4365,14 @@ var LOCAL_IMAGES = [
     box.innerHTML = arr.map(function (o, i) { return invItemHtml(o, i); }).join('');
   }
 
+  /* من «فواتيري» وهو مش داخل: نفتحله نافذة الدخول، وبعد ما يدخل تفتح الفواتير لوحدها */
+  window.invoicesGoLogin = function () {
+    window.__afterLoginOpenInvoices = true;
+    try { window.closeMyInvoices(); } catch (e) { /* تجاهل */ }
+    if (typeof window.entryLogin === 'function') { window.entryLogin(); return; }
+    try { window.maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+  };
+
   window.openMyInvoices = function () {
     var m = el('myInvoicesModal'), box = el('myInvoicesList');
     if (m) m.style.display = 'block';
@@ -4321,7 +4383,7 @@ var LOCAL_IMAGES = [
       if (box) box.innerHTML =
         '<div class="inv-empty">لازم تدخل برقمك والباسورد عشان تشوف فواتيرك.</div>' +
         '<div style="margin-top:12px">' +
-          '<button type="button" onclick="closeMyInvoices();maybeAskCustomer();" ' +
+          '<button type="button" onclick="invoicesGoLogin()" ' +
             'style="width:100%;padding:13px;border-radius:12px;border:0;background:#6b21a8;color:#fff;font-weight:900;font-size:15px">دخول</button>' +
         '</div>';
       return;
@@ -4471,13 +4533,23 @@ var LOCAL_IMAGES = [
     if (h) h.innerHTML = 'كلّم المحل على <b dir="ltr">01022495795</b> وهو يديك الباسورد.';
   };
 
+  /* خانتين الاسم والرقم: بتتعبّى من الحساب كل مرة، للقراءة بس */
   function prefillCustomerFields() {
-    var c = {};
-    try { c = JSON.parse(localStorage.getItem(CUSTOMER_KEY) || '{}') || {}; } catch (e) { c = {}; }
+    var c = savedCustomer() || {};
+    var ok = !!(c.name && c.phone);
     var nameEl = el('orderCustomerName'), phoneEl = el('orderCustomerPhone');
-    if (nameEl && c.name && !nameEl.value) nameEl.value = c.name;
-    if (phoneEl && c.phone && !phoneEl.value) phoneEl.value = c.phone;
+    if (nameEl) {
+      nameEl.value = ok ? String(c.name || '') : '';
+      nameEl.readOnly = true;
+      nameEl.setAttribute('readonly', 'readonly');
+    }
+    if (phoneEl) {
+      phoneEl.value = ok ? normalizeDigits(c.phone || '') : '';
+      phoneEl.readOnly = true;
+      phoneEl.setAttribute('readonly', 'readonly');
+    }
   }
+  window.__prefillOrderCustomer = prefillCustomerFields;
 
   function submitAndGo(anchor, pickup) {
     if (submitting) return;
@@ -4675,11 +4747,17 @@ var LOCAL_IMAGES = [
     var box = el('trackResult');
     if (!box) return;
     window.__lastTrack = data || null;
+    try { applyTrackGate(); } catch (e) { /* تجاهل */ }
 
     if (!data || !data.ok) {
-      var msg = (data && (data.error === 'not_found' || data.error === 'need_name_phone'))
-        ? 'مفيش طلب بالبيانات دي. راجع الاسم ورقم الموبايل.'
-        : 'مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني بعد شوية.';
+      var loggedIn = !!window.__trackLoggedIn;
+      var msg = loggedIn
+        ? (data && data.error === 'not_found'
+            ? 'مفيش شحنات على حسابك لسه — أول ما تعمل طلب هتلاقيه هنا.'
+            : 'مش قادرين نجيب شحناتك دلوقتي. جرّب تاني بعد شوية.')
+        : ((data && (data.error === 'not_found' || data.error === 'need_name_phone'))
+            ? 'مفيش طلب بالبيانات دي. راجع الاسم ورقم الموبايل.'
+            : 'مش قادرين نجيب حالة الطلب دلوقتي. جرّب تاني بعد شوية.');
       box.innerHTML = '<div class="track-error">❌ ' + msg + '</div>';
       return;
     }
@@ -4691,7 +4769,7 @@ var LOCAL_IMAGES = [
       '<div class="track-order-no">فاتورة رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
 
     // شحنات قبل كده (آخر ١٠ أيام) — كل واحدة زرار فيه التاريخ، واليفتح يشوف رقمها وتفاصيلها
-    if (data.recent && data.recent.length > 1) {
+    if (data.recent && data.recent.length >= 1) {
       html += '<div class="track-recent">';
       data.recent.forEach(function (r) {
         var cur = String(r.orderId) === String(data.orderId);
@@ -4767,8 +4845,10 @@ var LOCAL_IMAGES = [
     var nameEl = el('trackName'), phoneEl = el('trackPhone');
     var c = savedCustomer() || {};
     var lo = getLastOrder();
-    var name = (nameEl && nameEl.value ? nameEl.value : (c.name || (lo && lo.name) || '')).trim();
-    var phone = normalizeDigits(phoneEl && phoneEl.value ? phoneEl.value : (c.phone || (lo && lo.phone) || ''));
+    /* لو فيه جلسة، بياناتها هي الصح — مش أي خانة قديمة اتكتبت قبل كده */
+    var hasSession = !!(c && c.name && c.phone);
+    var name = String(hasSession ? c.name : ((nameEl && nameEl.value) || (lo && lo.name) || '')).trim();
+    var phone = normalizeDigits(hasSession ? c.phone : ((phoneEl && phoneEl.value) || (lo && lo.phone) || ''));
 
     if (!name || !phone) {
       if (!silent && box) {
@@ -5015,25 +5095,56 @@ var LOCAL_IMAGES = [
     statusPollTimer = setInterval(pollOrderStatus, 15000);
   }
 
+  /* شاشة التتبع: داخل بحسابه → على شحناته طول ومن غير أي خانات.
+     فاتح لينك تتبع من برّه (مفيش جلسة) → الخانات بتظهر عشان يكتب بياناته. */
+  function trackHasSession() {
+    var c = savedCustomer();
+    return !!(c && c.name && c.phone);
+  }
+
+  function applyTrackGate() {
+    var on = trackHasSession();
+    var fields = el('trackFields'), hint = el('trackHint'), title = el('trackTitle');
+    if (fields) fields.style.display = on ? 'none' : 'flex';
+    if (hint) hint.style.display = on ? 'none' : 'block';
+    if (title) title.innerText = on ? '📦 شحناتي' : 'تتبع طلبك';
+    window.__trackLoggedIn = on;
+    return on;
+  }
+  window.__applyTrackGate = applyTrackGate;
+
   window.openTrackModal = function () {
     var m = el('trackModal');
     if (!m) return;
     m.style.display = 'block';
+    var box = el('trackResult');
+    if (box) box.innerHTML = '';
+    var on = applyTrackGate();
     var last = getLastOrder();
+    var input = el('trackInput');
+    if (input) {
+      if (last && last.orderId) {
+        input.value = last.orderId;
+        input.readOnly = true;
+        input.classList.add('locked');
+      } else {
+        input.value = '';
+        input.readOnly = false;
+        input.classList.remove('locked');
+      }
+    }
+    /* داخل بحسابه: نجيب آخر شحنة (أو شحناته لو مفيش آخر طلب محفوظ) على طول */
+    if (on) {
+      if (box) box.innerHTML = '<div class="track-loading">بنجيب شحناتك…</div>';
+      doTrack(last && last.orderId ? last.orderId : '', true);
+      return;
+    }
     var c = savedCustomer() || {};
     var nm = (c && c.name) ? c.name : ((last && last.name) || '');
     var ph = (c && c.phone) ? c.phone : ((last && last.phone) || '');
     var nameEl = el('trackName'), phoneEl = el('trackPhone');
     if (nameEl && !nameEl.value && nm) nameEl.value = nm;
     if (phoneEl && !phoneEl.value && ph) phoneEl.value = ph;
-    var input = el('trackInput');
-    if (last && input && !input.value) {
-      input.value = last.orderId;
-      input.readOnly = true;
-      input.classList.add('locked');
-    }
-    var box = el('trackResult');
-    if (box) box.innerHTML = '';
     if (last) doTrack(last.orderId, true);
   };
 
@@ -6163,6 +6274,21 @@ var LOCAL_IMAGES = [
   function init() {
     wireNumberLinks();
     prefillCustomerFields();
+
+    /* الجلسة: بنسجل «آخر استخدام» كل دقيقة وعند قفل الصفحة،
+       فلو عدّى ٣٠ دقيقة والموقع مقفول يطلب دخول تاني */
+    try { touchSession(); } catch (e) { /* تجاهل */ }
+    setInterval(function () { try { touchSession(); } catch (e) { /* تجاهل */ } }, 60000);
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { try { touchSession(); } catch (e) { /* تجاهل */ } return; }
+      if (!sessionOk()) {
+        try { clearSession(); } catch (e) { /* تجاهل */ }
+        try { maybeAskCustomer(); } catch (e) { /* تجاهل */ }
+      } else {
+        try { touchSession(); } catch (e) { /* تجاهل */ }
+      }
+    });
+    window.addEventListener('pagehide', function () { try { touchSession(); } catch (e) { /* تجاهل */ } });
     setTimeout(function () { try { maybeAskCustomer(); } catch (e) { /* تجاهل */ } }, 1200);
     setTimeout(function () { try { syncSavedCustomer(); } catch (e) { /* تجاهل */ } }, 2200);
 
@@ -7774,7 +7900,10 @@ window.ORDERS_SHIPPING = 0;
     '.entry-input:focus{border-color:#8a2be2;background:#fff}',
     '.entry-hint{font-size:12px;font-weight:800;color:#b3261e;margin:8px 2px 0;min-height:16px}',
     '.entry-back{border:none;background:none;color:#6b7280;font-family:inherit;font-size:13px;font-weight:800;',
-    'margin-top:12px;cursor:pointer;text-decoration:underline}'
+    'margin-top:12px;cursor:pointer;text-decoration:underline}',
+    '.entry-ro{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#f7f3ff;border-radius:12px;',
+    'padding:11px 13px;margin-top:9px;font-size:12.5px;font-weight:800;color:#6b5b86;}',
+    '.entry-ro strong{color:#171331;font-weight:900;font-size:13.5px}'
   ].join('');
   document.head.appendChild(st);
 
@@ -7794,6 +7923,14 @@ window.ORDERS_SHIPPING = 0;
   function closeEntry() {
     var w = el('custPrompt');
     if (w && w.parentNode) w.parentNode.removeChild(w);
+  }
+  window.closeEntry = closeEntry;          /* أزرار «إلغاء» بتناديها من الـonclick */
+  window.closeCustomerPrompt = window.closeCustomerPrompt || closeEntry;
+
+  function escH(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
   }
 
   function shell(inner) {
@@ -7859,7 +7996,7 @@ window.ORDERS_SHIPPING = 0;
     var nm = String(name || '').trim();
     try {
       localStorage.setItem('jannaCustomer', JSON.stringify({
-        name: nm, phone: phone, verified: true, loginAt: Date.now()
+        name: nm, phone: phone, verified: true, loginAt: Date.now(), lastSeenAt: Date.now()
       }));
     } catch (e) { /* تجاهل */ }
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) { /* تجاهل */ }
@@ -7873,6 +8010,11 @@ window.ORDERS_SHIPPING = 0;
     closeEntry();
     toast(nm ? ('أهلاً يا ' + nm) : 'أهلاً بيك');
     try { if (typeof showMyLatestOrder === 'function') showMyLatestOrder(); } catch (e) { /* تجاهل */ }
+    /* لو دخل من زرار «دخول» جوه «فواتيري» — نفتحله الفواتير على طول */
+    if (window.__afterLoginOpenInvoices) {
+      window.__afterLoginOpenInvoices = false;
+      setTimeout(function () { try { if (typeof window.openMyInvoices === 'function') window.openMyInvoices(); } catch (e) { /* تجاهل */ } }, 300);
+    }
   }
 
   function hint(t) { var h = el('cpHint'); if (h) h.innerText = t; }
@@ -7961,53 +8103,39 @@ window.ORDERS_SHIPPING = 0;
     try { var c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; return localStorage.getItem(ORDER_PASS_KEY) === digits(c.phone || ''); } catch (e) { return false; }
   }
 
-  function askOrderPassword(next) {
+  /* نافذة تأكيد الطلب: الاسم والرقم من الحساب (قراءة بس) + العنوان اختياري.
+     مفيش باسورد هنا — العميل داخل أصلاً. العنوان بيتكتب لكل طلب لوحده. */
+  function askOrderAddress(next) {
     var c = {};
     try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
     try { localStorage.removeItem('jannaOrderAddr'); } catch (e) { /* كل طلب يبدأ من غير عنوان */ }
     shell(
       '<div class="cust-title">تأكيد الطلب</div>' +
-      '<p class="cust-sub">اكتب رقمك والباسورد عشان نسجل الطلب على حسابك</p>' +
-      '<input id="opName" class="entry-input" type="text" value="' + String(c.name || '').replace(/"/g, '&quot;') + '" placeholder="اسمك">' +
-      '<input id="opPhone" class="entry-input" type="tel" inputmode="numeric" maxlength="11" value="' + digits(c.phone || '') + '" readonly style="background:#f4f2fa;color:#6b7280">' +
+      '<p class="cust-sub">الطلب هيتسجل على حسابك</p>' +
+      '<div class="entry-ro"><span>الاسم</span><strong>' + escH(c.name || '—') + '</strong></div>' +
+      '<div class="entry-ro"><span>الموبايل</span><strong dir="ltr">' + escH(digits(c.phone || '')) + '</strong></div>' +
       '<input id="opAddr" class="entry-input" type="text" placeholder="عنوان التوصيل (اختياري)" autocomplete="street-address">' +
-      '<input id="opPass" class="entry-input" type="text" placeholder="الباسورد" autocomplete="off">' +
       '<div id="cpHint" class="entry-hint"></div>' +
-      '<button type="button" class="entry-btn p" onclick="entryOrderPassGo()">✅ أكّد الطلب</button>' +
+      '<button type="button" class="entry-btn p" onclick="entryOrderConfirmGo()">✅ أكّد الطلب</button>' +
       '<button type="button" class="entry-back" onclick="closeEntry()">إلغاء</button>'
     );
     window.__orderPassNext = next;
-    var p = el('opPass'); if (p) p.focus();
+    var p = el('opAddr'); if (p) p.focus();
   }
 
-  window.entryOrderPassGo = function () {
-    var phone = digits(el('opPhone') ? el('opPhone').value : '');
-    var pass = el('opPass') ? String(el('opPass').value || '').trim() : '';
-    if (!pass) { hint('اكتب الباسورد'); return; }
-    hint('بنتأكد…');
-    postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
-      if (!res || !res.ok) {
-        var e = res && res.error;
-        hint(e === 'bad_password' ? 'الباسورد غلط' : 'مش قادر أتأكد دلوقتي — جرّب تاني');
-        return;
-      }
-      try { localStorage.setItem(ORDER_PASS_KEY, phone); } catch (e2) {}
-      var addrVal = el('opAddr') ? String(el('opAddr').value || '').trim() : '';
-      try {
-        if (addrVal) localStorage.setItem('jannaOrderAddr', addrVal);
-        else localStorage.removeItem('jannaOrderAddr');
-      } catch (e4) { /* تجاهل */ }
-      var nm = el('opName') ? String(el('opName').value || '').trim() : '';
-      if (nm) { try { var c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; c.name = nm; localStorage.setItem('jannaCustomer', JSON.stringify(c)); } catch (e3) {} }
-      closeEntry();
-      var next = window.__orderPassNext; window.__orderPassNext = null;
-      if (typeof next === 'function') next();
-    });
+  window.entryOrderConfirmGo = function () {
+    var addrVal = el('opAddr') ? String(el('opAddr').value || '').trim() : '';
+    try {
+      if (addrVal) localStorage.setItem('jannaOrderAddr', addrVal);
+      else localStorage.removeItem('jannaOrderAddr');
+    } catch (e) { /* تجاهل */ }
+    closeEntry();
+    var next = window.__orderPassNext; window.__orderPassNext = null;
+    if (typeof next === 'function') next();
   };
 
   /* بوابة الطلب: بتتنادى من submitAndGo نفسها */
   var gateBusy = false;
-  var gateCheckedAt = 0;
   window.__orderGate = function (anchor, pickup) {
     if (gateBusy) return true;                       /* إحنا اللي فتحنا البوابة */
     if (isGuest() || !loggedIn()) { menuView(); return false; }
@@ -8016,19 +8144,11 @@ window.ORDERS_SHIPPING = 0;
       try { anchor.click(); } catch (e) { /* تجاهل */ }
       gateBusy = false;
     }
-    /* لو لسه متأكدين من الحساب من دقيقة، مفيش داعي نسأل تاني */
-    if (gateCheckedAt && (Date.now() - gateCheckedAt) < 60000) {
-      if (passVerified()) return true;
-      askOrderPassword(proceed);
-      return false;
-    }
-    /* قبل أي طلب: نتأكد إن الحساب لسه موجود في شيت العملاء */
+    /* قبل أي طلب: نتأكد إن الحساب لسه موجود في شيت العملاء، وبعدها نافذة العنوان */
     var check = (typeof window.__verifySession === 'function') ? window.__verifySession() : Promise.resolve(true);
     check.then(function (ok) {
       if (!ok) { menuView(); return; }
-      gateCheckedAt = Date.now();
-      if (passVerified()) { proceed(); return; }
-      askOrderPassword(proceed);
+      askOrderAddress(proceed);
     });
     return false;
   };
