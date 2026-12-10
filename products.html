@@ -1262,6 +1262,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-items-title{font-size:12px;font-weight:900;color:#5b3a86;margin-bottom:5px;}
 .track-item-line{font-size:12px;font-weight:700;color:#3b2b52;line-height:1.6;}
 .track-items-total{margin-top:6px;padding-top:6px;border-top:1px dashed #e3d7f5;font-size:12.5px;font-weight:900;color:#8a2be2;}
+body.hide-price .track-items-total{display:none !important;}
 .mob-state{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f3ecff;color:#6b2fb3;white-space:nowrap;}
 .mob-state.s0{background:#fff4d6;color:#8a5a00;}
 .mob-state.s1{background:#e8f2ff;color:#1554a3;}
@@ -1965,9 +1966,8 @@ function priceLockTick() {
     if (Date.now() - priceLastTouch >= PRICE_LOCK_MINUTES * 60000) lockPricesQuiet();
 }
 
-document.addEventListener('click', priceTouch, true);
-document.addEventListener('keydown', priceTouch, true);
-document.addEventListener('touchstart', priceTouch, { capture: true, passive: true });
+/* الأسعار مقفولة لحد ما يدخل الرقم السري، وبعد كده بتفضل مفتوحة ٣٠ دقيقة
+   من لحظة الدخول — مش بتتمدّد بالضغط، عشان القفل يبقى مضمون. */
 document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     // رجع للصفحة بعد غياب: لو عدّى الوقت نقفل على طول
@@ -4383,6 +4383,11 @@ var LOCAL_IMAGES = [
     return c || {};
   }
 
+  /* بصمة الاسم والرقم اللي نجح بيها التتبع — عشان نفرّق بين «اتلغت» و«البيانات اتغيّرت» */
+  function ordIdentityKey(name, phone) {
+    return String(phone || '').replace(/[^0-9]/g, '') + '|' + String(name || '').trim();
+  }
+
   function doTrack(orderId, silent) {
     var id = normalizeDigits(orderId);
     var box = el('trackResult');
@@ -4404,6 +4409,7 @@ var LOCAL_IMAGES = [
       renderTrack(res, id);
       if (res && res.ok) {
         try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
+        try { localStorage.setItem('jannaTrackSeen_' + id, ordIdentityKey(name, phone)); } catch (e) { /* تجاهل */ }
         var cb = el('orderCancelledBar'); if (cb) cb.style.display = 'none';
         var last = getLastOrder();
         if (last && String(last.orderId) === String(res.orderId)) {
@@ -4412,8 +4418,11 @@ var LOCAL_IMAGES = [
           renderBanner(res.orderId, res.status);
         }
       } else if (silent && res && res.error === 'not_found') {
-        // الفاتورة اختفت من عندنا — يعني المسئول لغاها
-        showCancelledBar(id);
+        // «مش لاقيينها» مش معناها إنها اتلغت: ممكن الاسم أو الرقم اتغيّر.
+        // بنقول «اتلغت» بس لو كنا شايفينها قبل كده بنفس الاسم والرقم بالظبط.
+        var seen = '';
+        try { seen = localStorage.getItem('jannaTrackSeen_' + id) || ''; } catch (e) { seen = ''; }
+        if (seen && seen === ordIdentityKey(name, phone)) showCancelledBar(id);
       }
     });
   }
