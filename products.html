@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-10-8';
+  window.JANNA_BUILD = '2026-12-10-12';
 </script>
 <style>
 /* ============================================================
@@ -853,6 +853,24 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .admin-head-actions{display:flex;align-items:center;gap:8px;}
 .admin-row-details{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#5d5470;margin:2px 0 6px;}
 .admin-row-items{font-size:12px;color:#7a6f8c;line-height:1.7;margin:0 0 8px;word-break:break-word;}
+/* أصناف الطلب في صف الإدارة: سطر لكل صنف */
+.admin-items-list{margin:0 0 8px;background:#faf7ff;border:1px solid #eee3fb;border-radius:10px;padding:7px 10px;}
+.admin-items-list ul{list-style:none;margin:0;padding:0;}
+.admin-items-list li{display:flex;gap:8px;align-items:baseline;font-size:12px;padding:4px 0;border-bottom:1px dashed #efe6fb;}
+.admin-items-list li:last-child{border-bottom:0;}
+.admin-items-list .ai-name{flex:1 1 auto;font-weight:800;color:#3a2a52;word-break:break-word;}
+.admin-items-list .ai-qty{flex:0 0 auto;font-weight:900;color:#8a2be2;font-size:11.5px;}
+.admin-items-list .ai-price{flex:0 0 auto;color:#5d5470;font-size:11.5px;min-width:58px;text-align:left;}
+.admin-items-total{margin-top:6px;font-size:12.5px;font-weight:900;color:#c2185b;text-align:left;}
+.admin-pick-chip{display:inline-block;font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#fff3e0;color:#b26a00;border:1px solid #ffd9a0;}
+/* اختيار التوصيل / الاستلام من المحل */
+.pick-way{display:flex;gap:8px;margin:10px 0;}
+.pick-way .pick-btn{flex:1 1 0;padding:10px 8px;border:1px solid #e3d7f5;border-radius:11px;background:#fff;font-family:inherit;font-weight:900;font-size:12.5px;color:#5b3a86;cursor:pointer;}
+.pick-way .pick-btn.active{background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;border-color:transparent;}
+.pickup-card{margin:8px 0;border:1px solid #ffd9a0;background:#fffaf0;border-radius:12px;padding:10px 12px;}
+.pickup-card .pk-title{font-size:13px;font-weight:900;color:#b26a00;margin-bottom:6px;}
+.pickup-card .pk-line{font-size:12px;color:#5d5470;line-height:1.8;}
+.pickup-card .pk-line b{color:#3a2a52;}
 .admin-back{border:0;background:#f3edff;color:#6a1bb0;font-size:13px;font-weight:700;padding:8px 12px;border-radius:20px;cursor:pointer;white-space:nowrap;}
 .admin-hint{font-size:13px;color:#5d5470;margin:0 0 10px;line-height:1.7;}
 .admin-pass-row{display:flex;gap:8px;}
@@ -1258,6 +1276,25 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .admin-form-grid textarea{min-height:70px;resize:vertical;}
 .admin-save-btn{width:100%;padding:12px;border:0;border-radius:12px;background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;}
 .admin-save-btn:active{transform:scale(.98);}
+/* بطاقة بيانات دخول العميل (للأدمن بس) */
+.login-card{margin-top:10px;border:1px dashed #8a2be2;border-radius:12px;background:#faf5ff;padding:10px 12px;}
+.login-card .lc-head{font-size:11.5px;font-weight:900;color:#6b2fa8;margin-bottom:6px;}
+.login-card .lc-row{display:flex;gap:8px;align-items:baseline;justify-content:space-between;font-size:13px;padding:3px 0;}
+.login-card .lc-k{font-weight:800;color:#5b3a86;font-size:12px;}
+.login-card .lc-v{font-weight:900;color:#2b1b40;letter-spacing:.5px;}
+.login-card .lc-v.lc-keep{font-weight:800;font-size:12px;color:#1b7f3b;letter-spacing:0;}
+.login-card .lc-copy{margin-top:8px;width:100%;padding:9px;border:0;border-radius:10px;background:#1b7f3b;color:#fff;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;}
+.login-card .lc-copy:active{transform:scale(.98);}
+.login-card .lc-msg{white-space:pre-wrap;font-family:inherit;font-size:12.5px;line-height:1.9;background:#fff;border:1px solid #eee3fb;border-radius:10px;padding:8px 10px;margin:0 0 8px;color:#2b1b40;text-align:right;}
+.login-card .lc-btns{display:flex;gap:8px;margin-top:2px;}
+.login-card .lc-btns .lc-copy{margin-top:0;flex:1 1 0;}
+.login-card .lc-wa{flex:1 1 0;display:block;text-align:center;padding:9px;border-radius:10px;background:#25d366;color:#fff;font-family:inherit;font-weight:900;font-size:12.5px;text-decoration:none;}
+.login-card .lc-wa:active{transform:scale(.98);}
+/* صورة الفاتورة في الطلب اليدوي */
+.admin-photo-btn{width:100%;padding:10px;border:1px dashed #8a2be2;border-radius:11px;background:#faf5ff;color:#6b2fa8;font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;margin:6px 0 0;}
+.man-photo-prev{margin-top:8px;}
+.man-photo-prev img{display:block;max-width:100%;max-height:190px;border-radius:10px;border:1px solid #e3d7f5;}
+.man-photo-prev .mp-note{font-size:11.5px;color:#1b7f3b;font-weight:800;margin-top:4px;}
 .admin-tabs{display:flex;gap:6px;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;}
 .admin-tabs::-webkit-scrollbar{display:none;}
 .admin-tab{flex:0 0 auto;white-space:nowrap;font-size:11.5px;padding:8px 11px;}
@@ -1794,6 +1831,10 @@ body.hide-price .track-items-total{display:none !important;}
     </div>
 
     <div class="modal-buttons">
+      <div class="pick-way" id="pickWayCart">
+        <button type="button" id="pickDelivCart" class="pick-btn active" onclick="pickChoose('deliv')">🚚 توصيل</button>
+        <button type="button" id="pickStoreCart" class="pick-btn" onclick="pickChoose('store')">🏪 هاخدهم من المحل</button>
+      </div>
       <input id="deliveryAddress" class="addr-input" placeholder="📍 العنوان (لو عايز توصيل) — المنصورة، شارع ...، عمارة ...">
       <button id="sendBtn">📤 ارسل فاتورتك واستلمها في اقل من 12 ساعه</button>
       <button onclick="saveInvoiceWithDate()">💾 احفظ الفاتوره بتاريخ</button>
@@ -2781,8 +2822,11 @@ function sendInvoice() {
     message += `🚚 *الشحن:* ${formatPrice(shipping)} جنيه\n`;
     message += `💵 *المجموع النهائي:* ${formatPrice(finalTotal)} جنيه\n\n`;
     const addrEl = document.getElementById('deliveryAddress');
-    const addr = addrEl ? String(addrEl.value || '').trim() : '';
-    if (addr) {
+    const isPick = (window.__pickMode === 'store');
+    const addr = isPick ? '' : (addrEl ? String(addrEl.value || '').trim() : '');
+    if (isPick) {
+        message += `🏪 *استلام من المحل*\n\n`;
+    } else if (addr) {
         message += `📍 *العنوان:* ${addr}\n\n`;
     }
     message += `شكراً لثقتكم بنا! 🎉`;
@@ -3462,7 +3506,7 @@ var LOCAL_IMAGES = [
   }
 
   // أوامر آمنة يتكرر إرسالها لو حصل تايم أوت (مش بتنشئ حاجة جديدة)
-  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, adminCustomerPass: 1, adminListCustomers: 1, track: 1, promo: 1, confirmDelivery: 1 };
+  var RETRY_SAFE = { adminList: 1, adminGetPromo: 1, adminSavePromo: 1, adminLogin: 1, adminCustomerPass: 1, adminListCustomers: 1, adminCustomerCheck: 1, track: 1, promo: 1, confirmDelivery: 1 };
 
   window.postJson = postJson;            /* عشان السكربتات المضافة تقدر تنادي السيرفر */
 
@@ -3622,6 +3666,7 @@ var LOCAL_IMAGES = [
       at: new Date().toISOString()
     });
     try { localStorage.removeItem(ORDER_ADDR_KEY); } catch (e) { /* تجاهل */ }
+    try { if (window.pickChoose) window.pickChoose('deliv'); } catch (e) { /* تجاهل */ }
     renderBanner(orderId, status);
   }
 
@@ -3911,6 +3956,12 @@ var LOCAL_IMAGES = [
         '<div class="order-no-label">رقم طلبك</div>' +
         '<div class="order-no" id="orderNoValue">' + (validOrderId(data.orderId) || '—') + '</div>' +
         '<div class="order-status-line">الحالة: <strong>' + (data.status || 'قيد التجهيز') + '</strong></div>' +
+        (function () {
+          var ad = String(window.orderAddressOf ? window.orderAddressOf(data.orderId) : '').trim();
+          if (window.isPickupAddr && window.isPickupAddr(ad)) return window.pickupCardHtml();
+          if (ad) return '<div class="track-address"><div class="track-items-title">📍 عنوان التوصيل</div><div class="track-addr-text">' + escAttr(ad) + '</div></div>';
+          return '';
+        })() +
         '<p class="order-note">احتفظ بالرقم ده عشان تعرف حالة طلبك في أي وقت.<br>بنفتح واتساب دلوقتي لإرسال الطلب للمحل.</p>' +
         '<p class="order-note order-follow">تحب تتابع الشحنة؟ ادخل اسمك ورقم موبايلك في «تتبع الطلب» (اختياري).</p>' +
         '<div class="password-buttons">' +
@@ -5071,9 +5122,11 @@ var LOCAL_IMAGES = [
         '</div>';
     }
 
-    /* عنوان التوصيل: بيظهر بس لو الطلب له عنوان فعلاً */
+    /* عنوان التوصيل: لو استلام من المحل نعرض بطاقة المحل بدل العنوان */
     var addrTxt = String(data.address || orderAddressOf(data.orderId) || '').trim();
-    if (addrTxt) {
+    if (window.isPickupAddr && window.isPickupAddr(addrTxt)) {
+      html += window.pickupCardHtml();
+    } else if (addrTxt) {
       html += '<div class="track-address">' +
         '<div class="track-items-title">📍 عنوان التوصيل</div>' +
         '<div class="track-addr-text">' + escAttr(addrTxt) + '</div>' +
@@ -5083,16 +5136,19 @@ var LOCAL_IMAGES = [
     html += trackerMarkup(data.status) +
       '<div class="mob-note">' + MOB_NOTES[step] + '</div>';
 
-    // بوليصة الشحن: بتظهر بس لو فيه لينك صورة في الشيت
+    // صورة الطلب: بوليصة شحن أو صورة الفاتورة الورقية — بتظهر بس لو فيه لينك في الشيت
     var wb = waybillSrc(data.waybill);
     if (wb) {
+      var isInv = (window.wbKind ? window.wbKind(data.waybill) === 'invoice' : false);
+      var wbTitle = isInv ? '📷 صورة الفاتورة' : '📷 بوليصة الشحن';
+      var wbOpenTxt = isInv ? '🔗 افتح الصورة' : '🔗 افتح صورة البوليصة';
       var safe = escAttr(wb);
       var openUrl = escAttr(waybillOpenUrl(data.waybill) || wb);
       html += '<div class="track-waybill">' +
-        '<div class="track-waybill-title">📷 بوليصة الشحن</div>' +
+        '<div class="track-waybill-title">' + wbTitle + '</div>' +
         '<a class="track-waybill-img" href="' + openUrl + '" target="_blank" rel="noopener">' +
-        '<img src="' + safe + '" alt="بوليصة الشحن" loading="lazy" onerror="ordWaybillImageError(this)"></a>' +
-        '<a class="track-waybill-open" href="' + openUrl + '" target="_blank" rel="noopener">🔗 افتح صورة البوليصة</a>' +
+        '<img src="' + safe + '" alt="' + wbTitle + '" loading="lazy" onerror="ordWaybillImageError(this)"></a>' +
+        '<a class="track-waybill-open" href="' + openUrl + '" target="_blank" rel="noopener">' + wbOpenTxt + '</a>' +
         '</div>';
     }
 
@@ -5586,12 +5642,14 @@ var LOCAL_IMAGES = [
             '<button type="button" class="admin-save-btn" onclick="adminAddCustomer()">حفظ العميل</button>' +
             '<p class="admin-hint" style="margin-top:8px">العميل بيدخل من «تسجيل دخول» بالرقم والباسورد دول، ويشوف شحناته وفواتيره زي أي عميل عادي.</p>' +
             '<div id="custMsg" class="admin-msg"></div>' +
+            '<div id="custCard"></div>' +
           '</div>' +
           '<div id="adminTabManual" style="display:none;">' +
             '<p class="admin-hint">طلب جالك على الواتساب أو في المحل؟ سجله هنا بالأصناف والإجمالي، وهيتعمله رقم طلب زي أي طلب، والعميل يشوفه لما يدخل يتتبع.</p>' +
             '<div class="admin-form-grid">' +
               '<label>اسم العميل<input id="manName" type="text" placeholder="اسم العميل"></label>' +
               '<label>الموبايل<input id="manPhone" type="tel" inputmode="tel" placeholder="01xxxxxxxxx"></label>' +
+              '<label>الباسورد<input id="manPass" type="password" autocomplete="new-password" placeholder="باسورد العميل (لازم للعميل الجديد)"></label>' +
               '<label>الأصناف<textarea id="manItems" placeholder="مثال: شاحن سريع 45 واط × 1 = 85&#10;كابل تايب سي × 2 = 60"></textarea></label>' +
               '<label>الإجمالي (جنيه)<input id="manTotal" type="number" inputmode="decimal" min="0" step="0.5" placeholder="145"></label>' +
               '<label>الحالة<select id="manStatus">' +
@@ -5601,8 +5659,12 @@ var LOCAL_IMAGES = [
                 '<option value="تم التسليم">تم التسليم</option>' +
               '</select></label>' +
             '</div>' +
+            '<p class="admin-hint" style="margin-top:2px">اكتب الرقم والباسورد وادّيهم للعميل — بيدخل بيهم من زرار تسجيل الدخول ويشوف طلباته وفواتيره. لو العميل قديم ومسجل عندنا، سيب الباسورد فاضي — باسوره القديم ما بيتغيّرش.</p>' +
+            '<button type="button" class="admin-photo-btn" onclick="manPickPhoto()">📷 صوّر الفاتورة الورقية (اختياري)</button>' +
+            '<div id="manPhotoPrev" class="man-photo-prev"></div>' +
             '<button type="button" class="admin-save-btn" onclick="adminCreateManualOrder()">سجّل الطلب</button>' +
             '<div id="manMsg" class="admin-msg"></div>' +
+            '<div id="manCard"></div>' +
           '</div>' +
           '<div id="adminTabPromo" style="display:none;">' +
             '<p class="admin-hint">العرض الشغّال بيظهر للعميل في بانر فوق المنتجات، وكل كارت بيوري السعر القديم مشطوب (سعر الشيت الحقيقي) والسعر بعد الخصم مع شارة حمرا.</p>' +
@@ -5775,6 +5837,89 @@ var LOCAL_IMAGES = [
     });
   };
 
+  /* ---------- بطاقة بيانات الدخول (للأدمن بس — تتبعت للعميل واتساب) ---------- */
+  function lcEsc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+
+  /* رابط الموقع في مكان واحد — لو اتغيّر يتغيّر من هنا */
+  var SITE_URL = 'https://oudaa123.github.io/ele.123/';
+
+  function waIntl(phone) {
+    var d = normalizeDigits(phone);
+    if (!d) return '';
+    if (d.indexOf('0') === 0) return '2' + d;
+    if (d.indexOf('20') === 0) return d;
+    return d;
+  }
+
+  /* نص الرسالة الجاهزة اللي المحل يبعتها للعميل */
+  function loginCardText(phone, pass, mode, orderId) {
+    var ph = normalizeDigits(phone);
+    var pw = String(pass || '');
+    var passLine = (mode === 'none') ? 'لسه مش متحدد — كلّم المحل'
+                  : (pw ? pw : 'زي ما هو (اللي عملته قبل كده)');
+    var head = orderId ? ('طلبك رقم ' + orderId + ' اتسجل ✅\n\n') : '';
+    return head + 'تابع شحنتك من هنا:\n' + SITE_URL + '\n\nالرقم: ' + ph + '\nالباسورد: ' + passLine;
+  }
+
+  function loginCardHTML(phone, pass, mode, orderId) {
+    var txt = loginCardText(phone, pass, mode, orderId);
+    var wa = waIntl(phone);
+    var waHref = wa ? ('https://wa.me/' + wa + '?text=' + encodeURIComponent(txt)) : '';
+    return '<div class="login-card">' +
+      '<div class="lc-head">بيانات دخول العميل — جاهزة للإرسال</div>' +
+      '<pre class="lc-msg" dir="auto">' + lcEsc(txt) + '</pre>' +
+      '<div class="lc-btns">' +
+        '<button type="button" class="lc-copy" data-copy="' + lcEsc(txt) + '" onclick="copyLoginData(this)">📋 انسخ البيانات</button>' +
+        (waHref ? '<a class="lc-wa" href="' + lcEsc(waHref) + '" target="_blank" rel="noopener">📲 ابعتها واتساب</a>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function showLoginCard(hostId, phone, pass, mode, orderId) {
+    var host = el(hostId);
+    if (!host) return;
+    host.innerHTML = loginCardHTML(phone, pass, mode, orderId);
+  }
+
+  function hideLoginCard(hostId) {
+    var host = el(hostId);
+    if (host) host.innerHTML = '';
+  }
+
+  window.copyLoginData = function (btn) {
+    if (!btn) return;
+    var txt = String(btn.getAttribute('data-copy') || '');
+    if (!txt) return;
+    function ok() {
+      var old = btn.getAttribute('data-label') || btn.innerHTML;
+      btn.setAttribute('data-label', old);
+      btn.innerHTML = '✅ اتنسخت';
+      setTimeout(function () { btn.innerHTML = old; }, 1600);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var done = false;
+        try { done = document.execCommand('copy'); } catch (e) { done = false; }
+        document.body.removeChild(ta);
+        if (done) ok();
+      } catch (e) { /* تجاهل */ }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(ok, fallback);
+      } else { fallback(); }
+    } catch (e) { fallback(); }
+  };
+
   window.adminAddCustomer = function () {
     var n = el('custName'), p = el('custPhone'), s = el('custPass');
     var msg = el('custMsg');
@@ -5785,10 +5930,12 @@ var LOCAL_IMAGES = [
     if (!name || phone.length < 8) { say('اكتب الاسم والموبايل', true); return; }
     if (pass.length < 4) { say('اكتب باسورد للعميل (٤ حروف أو أرقام على الأقل) — من غيره مش هيعرف يدخل', true); if (s) s.focus(); return; }
     if (!adminPass) { say('ادخل باسورد الإدارة الأول', true); return; }
+    hideLoginCard('custCard');
     say('بنحفظ...');
     postJson({ action: 'adminAddCustomer', pass: adminPass, name: name, phone: phone, password: pass }).then(function (res) {
       if (res && res.ok) {
         say((res.updated ? 'تم تحديث بيانات ' : 'تمت إضافة ') + name, false);
+        showLoginCard('custCard', phone, pass);
         if (n) n.value = ''; if (p) p.value = ''; if (s) s.value = '';
       } else {
         say('مش قادر أحفظ: ' + (res && res.error ? res.error : 'خطأ'), true);
@@ -5796,26 +5943,114 @@ var LOCAL_IMAGES = [
     });
   };
 
+  /* ---------- صورة الفاتورة الورقية للطلب اليدوي ---------- */
+  var manPhoto = null;      // { base64, preview }
+
+  function manPhotoInput() {
+    var inp = el('manPhotoFile');
+    if (inp) return inp;
+    inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.setAttribute('capture', 'environment');
+    inp.id = 'manPhotoFile';
+    inp.style.display = 'none';
+    inp.addEventListener('change', function (ev) {
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var box = el('manPhotoPrev');
+      if (box) box.innerHTML = '<div class="mp-note">⏳ بضغط الصورة...</div>';
+      compressImage(file, 1400, 0.8).then(function (out) {
+        manPhoto = { base64: out.base64 };
+        var b = el('manPhotoPrev');
+        if (b) {
+          b.innerHTML = '<img src="data:image/jpeg;base64,' + out.base64 + '" alt="صورة الفاتورة">' +
+            '<div class="mp-note">✅ الصورة جاهزة — هترفع مع الطلب</div>';
+        }
+      }).catch(function () {
+        manPhoto = null;
+        var b = el('manPhotoPrev');
+        if (b) b.innerHTML = '<div class="mp-note" style="color:#c62828">الصورة مش اتقرت. جرّب تصورها تاني.</div>';
+      });
+    });
+    document.body.appendChild(inp);
+    return inp;
+  }
+
+  window.manPickPhoto = function () {
+    var inp = manPhotoInput();
+    inp.value = '';
+    inp.click();
+  };
+
+  function clearManPhoto() {
+    manPhoto = null;
+    var box = el('manPhotoPrev');
+    if (box) box.innerHTML = '';
+    var inp = el('manPhotoFile');
+    if (inp) inp.value = '';
+  }
+
   window.adminCreateManualOrder = function () {
-    var n = el('manName'), p = el('manPhone'), it = el('manItems'), tt = el('manTotal'), st = el('manStatus');
+    var n = el('manName'), p = el('manPhone'), it = el('manItems'), tt = el('manTotal'), st = el('manStatus'), ps = el('manPass');
     var msg = el('manMsg');
     function say(t, bad) { if (msg) { msg.innerText = t; msg.className = 'admin-msg' + (bad ? ' bad' : ' ok'); } }
     var name = n ? String(n.value).trim() : '';
     var phone = normalizeDigits(p ? p.value : '');
+    var pass = ps ? String(ps.value || '').trim() : '';
     var items = it ? String(it.value).trim() : '';
     var total = tt ? Number(tt.value || 0) : 0;
     var status = st ? String(st.value) : 'قيد التجهيز';
     if (!name || phone.length < 8 || !items) { say('اكتب الاسم والموبايل والأصناف', true); return; }
     if (!adminPass) { say('ادخل باسورد الإدارة الأول', true); return; }
-    say('بنسجل الطلب...');
-    postJson({ action: 'adminCreateManualOrder', pass: adminPass, name: name, phone: phone, items: items, total: total, status: status }).then(function (res) {
-      if (res && res.ok) {
-        say('تم تسجيل الطلب رقم ' + res.orderId + ' لـ ' + name + ' — العميل هيشوفه لما يدخل يتتبع.', false);
-        if (it) it.value = ''; if (tt) tt.value = '';
-        window.adminLoad();
-      } else {
-        say('مش قادر أسجل الطلب: ' + (res && res.error ? res.error : 'خطأ'), true);
-      }
+    hideLoginCard('manCard');
+
+    function needPass() {
+      say('حدد باسورد للعميل الجديد — بيدخل بيه من زرار تسجيل الدخول ويشوف طلباته.', true);
+      if (ps) ps.focus();
+    }
+
+    function send() {
+      say('بنسجل الطلب...');
+      postJson({ action: 'adminCreateManualOrder', pass: adminPass, name: name, phone: phone, items: items, total: total, status: status, password: pass }).then(function (res) {
+        if (res && res.ok) {
+          if (res.hasPassword === false) {
+            say('اتسجّل الطلب رقم ' + res.orderId + ' — العميل ملوش باسورد لسه، حطّه من تبويب العملاء لو عايزه يدخل.', true);
+            showLoginCard('manCard', phone, '', 'none', res.orderId);
+          } else {
+            say('تم تسجيل الطلب رقم ' + res.orderId + ' لـ ' + name + ' — العميل هيشوفه لما يدخل يتتبع.', false);
+            showLoginCard('manCard', phone, pass, '', res.orderId);
+          }
+          if (it) it.value = ''; if (tt) tt.value = ''; if (ps) ps.value = '';
+          window.adminLoad();
+          /* صورة الفاتورة الورقية: ترفع بعد ما الطلب يتعمل رقمه */
+          if (manPhoto && manPhoto.base64) {
+            var oid = String(res.orderId);
+            say('تم تسجيل الطلب رقم ' + oid + ' — بنرفع صورة الفاتورة...', false);
+            postJson({ action: 'adminUploadWaybill', pass: adminPass, orderId: oid, image: manPhoto.base64, mimeType: 'image/jpeg', kind: 'invoice' }, 60000).then(function (up) {
+              if (up && up.ok) {
+                say('تم تسجيل الطلب رقم ' + oid + ' لـ ' + name + ' — وصورة الفاتورة اترفعت ✅', false);
+                clearManPhoto();
+                window.adminLoad();
+              } else {
+                say('الطلب رقم ' + oid + ' اتسجل، بس الصورة مش اترفعت: ' + adminErrorText(up), true);
+              }
+            });
+          }
+        } else if (res && res.error === 'need_password') {
+          needPass();
+        } else {
+          say('مش قادر أسجل الطلب: ' + (res && res.error ? res.error : 'خطأ'), true);
+        }
+      });
+    }
+
+    /* الباسورد أساسي للعميل الجديد: بنسأل الأول إذا الرقم ده متسجل عندنا وعنده باسورد */
+    if (pass) { send(); return; }
+    say('بنتأكد من بيانات العميل...');
+    postJson({ action: 'adminCustomerCheck', pass: adminPass, phone: phone, name: name }).then(function (chk) {
+      if (chk && chk.ok && chk.found) { send(); return; }
+      needPass();
     });
   };
 
@@ -6266,8 +6501,56 @@ var LOCAL_IMAGES = [
     });
   };
 
-  function statusChipHtml(status) {
-    var i = STATUS_LIST.indexOf(String(status || '').trim());
+  /* أصناف الطلب في صف الإدارة: سطر لكل صنف (الاسم × الكمية = السعر) + الإجمالي */
+  function aiMoney(n) {
+    var v = Number(n || 0);
+    if (!isFinite(v)) v = 0;
+    return (Math.round(v * 100) / 100).toFixed(2);
+  }
+
+  /* قراءة أصناف الطلب للعرض بس: بتفهم الصيغتين
+     «اسم × كمية × سعر = إجمالي» (طلبات الموقع) و«اسم × كمية = إجمالي» (الطلب اليدوي) */
+  function aiParseItems(txt) {
+    var out = [];
+    String(txt || '').split('\n').forEach(function (ln) {
+      var t = String(ln || '').trim();
+      if (!t) return;
+      var m = t.match(/^(.*?)\s*×\s*(\d+)\s*×\s*([0-9.]+)\s*=\s*([0-9.]+)$/);
+      if (m) { out.push({ name: m[1].trim(), qty: Number(m[2]) || 1, price: Number(m[3]) || 0 }); return; }
+      var m2 = t.match(/^(.*?)\s*×\s*(\d+)\s*=\s*([0-9.]+)$/);
+      if (m2) {
+        var q = Number(m2[2]) || 1;
+        var line = Number(m2[3]) || 0;
+        out.push({ name: m2[1].trim(), qty: q, price: Math.round((line / q) * 100) / 100 });
+        return;
+      }
+      var m3 = t.match(/^(.*?)\s*×\s*(\d+)$/);
+      if (m3) { out.push({ name: m3[1].trim(), qty: Number(m3[2]) || 1, price: null }); return; }
+      out.push({ name: t, qty: 1, price: null });
+    });
+    return out;
+  }
+
+  function adminItemsHtml(itemsText, total) {
+    var lines = [];
+    try { lines = aiParseItems(itemsText) || []; } catch (e) { lines = []; }
+    if (!lines.length) return '<div class="admin-row-items">' + escAttr(itemsText) + '</div>';
+    var rows = lines.map(function (l) {
+      var priced = (l.price != null);
+      var sum = priced ? (Number(l.qty) || 0) * Number(l.price) : 0;
+      return '<li>' +
+        '<span class="ai-name">' + escAttr(l.name) + '</span>' +
+        '<span class="ai-qty">×' + escAttr(String(l.qty)) + '</span>' +
+        '<span class="ai-price">' + (priced ? escAttr(aiMoney(sum)) + ' ج' : '—') + '</span>' +
+      '</li>';
+    }).join('');
+    var tot = Number(total || 0);
+    return '<div class="admin-items-list"><ul>' + rows + '</ul>' +
+      (tot ? '<div class="admin-items-total">الإجمالي: ' + tot.toFixed(2) + ' ج</div>' : '') +
+      '</div>';
+  }
+
+  function statusChipHtml(status) {    var i = STATUS_LIST.indexOf(String(status || '').trim());
     if (i < 0) i = 0;
     return '<span class="admin-status-chip s' + i + '" data-chip="1">' + escAttr(STATUS_LIST[i]) + '</span>';
   }
@@ -6369,17 +6652,19 @@ var LOCAL_IMAGES = [
           '<span class="admin-row-date" dir="ltr" style="unicode-bidi:isolate;">' + escAttr(o.createdAt) + '</span>' +
           '<span class="admin-row-total">' + Number(o.finalTotal || 0).toFixed(2) + ' ج</span>' +
         '</div>' +
-        '<div class="admin-row-chiprow">' + statusChipHtml(o.status) + '</div>' +
+        '<div class="admin-row-chiprow">' + statusChipHtml(o.status) +
+          (window.isPickupAddr && window.isPickupAddr(o.address) ? '<span class="admin-pick-chip">🏪 استلام</span>' : '') +
+        '</div>' +
         '<div class="admin-row-details">' +
           (o.delivery ? '<span>🚚 ' + escAttr(o.delivery) + '</span>' : '') +
           (o.shipping ? '<span>شحن ' + Number(o.shipping || 0).toFixed(2) + ' ج</span>' : '') +
         '</div>' +
-        (o.items ? '<div class="admin-row-items">' + escAttr(o.items) + '</div>' : '') +
+        (o.items ? adminItemsHtml(o.items, o.finalTotal) : '') +
         '<div class="admin-row-line">' +
           '<label>الحالة</label>' +
           '<select class="admin-status">' + opts + '</select>' +
           '<span class="admin-wb-badge' + (o.hasWaybill ? '' : ' empty') + '">' +
-            (o.hasWaybill ? '📷 فيها بوليصة' : 'مفيش بوليصة') + '</span>' +
+            (o.hasWaybill ? ((window.wbKind && window.wbKind(o.waybill) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة') : 'مفيش صورة') + '</span>' +
         '</div>' +
         '<div class="admin-row-line">' +
           '<input class="admin-waybill" type="url" inputmode="url" placeholder="لينك صورة البوليصة (اختياري)" value="' + escAttr(o.waybill || '') + '">' +
@@ -6471,7 +6756,7 @@ var LOCAL_IMAGES = [
           var input = row.querySelector('.admin-waybill');
           if (input) input.value = res.url;
           var badge = row.querySelector('.admin-wb-badge');
-          if (badge) { badge.className = 'admin-wb-badge'; badge.innerText = '📷 فيها بوليصة'; }
+          if (badge) { badge.className = 'admin-wb-badge'; badge.innerText = ((window.wbKind && window.wbKind(res.url) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة'); }
         }
         setRowMsg(orderId, '✅ الصورة اترفعت واتسجلت', 'ok');
       } else {
@@ -6508,7 +6793,7 @@ var LOCAL_IMAGES = [
         var badge = row.querySelector('.admin-wb-badge');
         if (badge) {
           badge.className = 'admin-wb-badge' + (res.order.hasWaybill ? '' : ' empty');
-          badge.innerText = res.order.hasWaybill ? '📷 فيها بوليصة' : 'مفيش بوليصة';
+          badge.innerText = res.order.hasWaybill ? ((window.wbKind && window.wbKind(res.order.waybill) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة') : 'مفيش صورة';
         }
       } else if (msg) {
         msg.className = 'admin-row-msg bad';
@@ -6832,6 +7117,62 @@ var LOCAL_IMAGES = [
      وكل حاجة (الفاتورة + رسالة الواتساب + الطلب) هتتظبط لوحدها.
    ============================================================ */
 window.ORDERS_SHIPPING = 0;
+
+/* ============================================================
+   الاستلام من المحل
+   المحل يعدّل العنوان والمواعيد من هنا (لو سايبهم فاضيين بنكتب
+   إن البيانات تتاخد من المحل على الواتساب).
+   ============================================================ */
+window.JANNA_PICKUP_ADDR = '🏪 استلام من المحل';
+window.SHOP_INFO = {
+  address: '',                          /* مثال: 'المنصورة — شارع الجيش، برج النور، الدور الأول' */
+  hours: '',                            /* مثال: 'من ١٠ الصبح لـ ١٠ بالليل — الجمعة أجازة' */
+  phone: '01022495795'                  /* رقم المحل للاستلام */
+};
+
+window.isPickupAddr = function (v) {
+  return String(v == null ? '' : v).indexOf('استلام من المحل') !== -1;
+};
+
+/* نوع صورة الطلب: «فاتورة» لو جاية من طلب يدوي (اللينك فيه #فاتورة)، وإلا «بوليصة شحن» */
+window.wbKind = function (url) {
+  return /فاتورة/.test(String(url == null ? '' : url)) ? 'invoice' : 'waybill';
+};
+
+window.pickupCardHtml = function () {
+  var s = window.SHOP_INFO || {};
+  var phone = String(s.phone || '').replace(/[^0-9]/g, '');
+  var wa = phone ? ('https://wa.me/' + (phone.indexOf('0') === 0 ? '2' + phone : phone)) : '';
+  var addr = String(s.address || '').trim();
+  var hours = String(s.hours || '').trim();
+  var lines = '';
+  lines += '<div class="pk-line">📍 <b>العنوان:</b> ' + (addr || 'كلّم المحل يوصّفلك العنوان') + '</div>';
+  if (hours) lines += '<div class="pk-line">🕒 <b>المواعيد:</b> ' + hours + '</div>';
+  if (phone) lines += '<div class="pk-line">📞 <b>الرقم:</b> ' +
+    (wa ? '<a href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + phone + '</a>' : phone) + '</div>';
+  return '<div class="pickup-card"><div class="pk-title">🏪 استلام من المحل</div>' + lines + '</div>';
+};
+
+/* اختيار التوصيل / الاستلام — نفس الحالة للفاتورة وللطلب */
+window.__pickMode = 'deliv';
+window.pickChoose = function (mode) {
+  var store = (mode === 'store');
+  window.__pickMode = store ? 'store' : 'deliv';
+  [['pickDeliv', 'pickStore'], ['pickDelivCart', 'pickStoreCart']].forEach(function (pair) {
+    var d = document.getElementById(pair[0]), s = document.getElementById(pair[1]);
+    if (d) d.className = 'pick-btn' + (store ? '' : ' active');
+    if (s) s.className = 'pick-btn' + (store ? ' active' : '');
+  });
+  var op = document.getElementById('opAddr');
+  if (op) { op.style.display = store ? 'none' : ''; if (store) op.value = ''; }
+  var ca = document.getElementById('deliveryAddress');
+  if (ca) { ca.style.display = store ? 'none' : ''; if (store) ca.value = ''; }
+  var box = document.getElementById('pickStoreBox');
+  if (box) {
+    box.style.display = store ? '' : 'none';
+    box.innerHTML = store ? window.pickupCardHtml() : '';
+  }
+};
 
 (function () {
   'use strict';
@@ -8442,22 +8783,31 @@ window.ORDERS_SHIPPING = 0;
     var c = {};
     try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
     try { localStorage.removeItem('jannaOrderAddr'); } catch (e) { /* كل طلب يبدأ من غير عنوان */ }
+    window.__pickMode = 'deliv';
     shell(
       '<div class="cust-title">تأكيد الطلب</div>' +
       '<p class="cust-sub">الطلب هيتسجل على حسابك</p>' +
       '<div class="entry-ro"><span>الاسم</span><strong>' + escH(c.name || '—') + '</strong></div>' +
       '<div class="entry-ro"><span>الموبايل</span><strong dir="ltr">' + escH(digits(c.phone || '')) + '</strong></div>' +
-      '<input id="opAddr" class="entry-input" type="text" placeholder="عنوان التوصيل (اختياري)" autocomplete="street-address">' +
+      '<div class="pick-way" id="pickWay">' +
+        '<button type="button" id="pickDeliv" class="pick-btn active" onclick="pickChoose(\'deliv\')">🚚 توصيل</button>' +
+        '<button type="button" id="pickStore" class="pick-btn" onclick="pickChoose(\'store\')">🏪 هاخدهم من المحل</button>' +
+      '</div>' +
+      '<input id="opAddr" class="entry-input" type="text" placeholder="📍 العنوان (لو عايز توصيل)" autocomplete="street-address">' +
+      '<div id="pickStoreBox" style="display:none"></div>' +
       '<div id="cpHint" class="entry-hint"></div>' +
       '<button type="button" class="entry-btn p" onclick="entryOrderConfirmGo()">✅ أكّد الطلب</button>' +
       '<button type="button" class="entry-back" onclick="closeEntry()">إلغاء</button>'
     );
     window.__orderPassNext = next;
+    try { if (window.pickChoose) window.pickChoose(window.__pickMode === 'store' ? 'store' : 'deliv'); } catch (e) { /* تجاهل */ }
     var p = el('opAddr'); if (p) p.focus();
   }
 
   window.entryOrderConfirmGo = function () {
-    var addrVal = el('opAddr') ? String(el('opAddr').value || '').trim() : '';
+    var store = (window.__pickMode === 'store');
+    var addrVal = store ? String(window.JANNA_PICKUP_ADDR || '🏪 استلام من المحل')
+                        : (el('opAddr') ? String(el('opAddr').value || '').trim() : '');
     try {
       if (addrVal) localStorage.setItem('jannaOrderAddr', addrVal);
       else localStorage.removeItem('jannaOrderAddr');
