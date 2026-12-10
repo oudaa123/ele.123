@@ -1254,7 +1254,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .brand-tag{opacity:.75;font-size:9.5px;}
 
 /* ---------- نافذة حسابي ---------- */
-#accountModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+#accountModal,#addToModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
 .acct-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:8vh auto 24px;padding:24px 18px 18px;text-align:center;}
 .acct-avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#8a2be2,#c2185b);color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 10px 24px rgba(138,43,226,.28);}
 .acct-name{font-size:17px;font-weight:900;color:var(--ink);margin-bottom:3px;}
@@ -1268,6 +1268,18 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .acct-edit input:focus{border-color:var(--purple);background:#fff;}
 .acct-row{display:flex;gap:10px;}
 .acct-row .acct-btn{margin-top:0;}
+#myInvoicesModal{display:none;position:fixed;inset:0;z-index:1600;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+.inv-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:6vh auto 24px;padding:22px 16px 16px;text-align:right;}
+.inv-list{max-height:62vh;overflow-y:auto;}
+.inv-item{border:1px solid #ece2fb;border-radius:14px;margin-bottom:9px;overflow:hidden;background:#fff;}
+.inv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px;cursor:pointer;background:#faf7ff;}
+.inv-date{font-size:12.5px;font-weight:900;color:#3b2b52;}
+.inv-no{font-size:10.5px;font-weight:800;color:#8a2be2;margin-top:2px;}
+.inv-sum{font-size:12.5px;font-weight:900;color:#8a2be2;white-space:nowrap;}
+.inv-body{display:none;padding:10px 12px;border-top:1px dashed #e3d7f5;font-size:12px;color:#4b3b63;line-height:1.9;white-space:pre-line;}
+.inv-body.open{display:block;}
+.inv-status{display:inline-block;font-size:10.5px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f2eff8;color:#6b5b86;margin-bottom:6px;}
+.inv-empty{text-align:center;font-size:12.5px;font-weight:800;color:#8a7fa0;padding:22px 8px;}
 </style>
 </head>
 <body class="hide-price">
@@ -1444,6 +1456,25 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
   </button>
 </nav>
 
+<div id="myInvoicesModal">
+  <div class="inv-card">
+    <button class="password-close" onclick="closeMyInvoices()">×</button>
+    <div class="acct-name" style="text-align:center;margin-bottom:12px">🧾 فواتيري</div>
+    <div id="myInvoicesList" class="inv-list"><div class="inv-empty">جاري التحميل…</div></div>
+  </div>
+</div>
+
+<div id="addToModal">
+  <div class="acct-card">
+    <div class="acct-avatar">🧾</div>
+    <div class="acct-name">عندك فاتورة لسه بتتجهز</div>
+    <div class="acct-note">فاتورتك <strong id="addToOrderNo">#</strong> لسه ما اتشحنتش. تحب نضيف الأصناف الجديدة على نفس الفاتورة، ولا تبقى فاتورة جديدة لوحدها؟</div>
+    <button class="acct-btn primary" id="addToBtn" onclick="chooseAddTo()">➕ ضيفه على الفاتورة</button>
+    <button class="acct-btn ghost" onclick="chooseNewOrder()">🧾 فاتورة جديدة لوحدها</button>
+    <button class="acct-btn ghost" onclick="cancelAddTo()">رجوع</button>
+  </div>
+</div>
+
 <div id="accountModal">
   <div class="acct-card">
     <button class="password-close" onclick="closeMyAccount()">×</button>
@@ -1460,6 +1491,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
         <button class="acct-btn ghost" onclick="cancelEditAccount()">إلغاء</button>
       </div>
     </div>
+    <button class="acct-btn ghost" onclick="openMyInvoices()">🧾 فواتيري</button>
     <button class="acct-btn ghost" onclick="openPricePassword()">🔑 كلمة سر الأسعار</button>
   </div>
 </div>
@@ -3714,6 +3746,120 @@ var LOCAL_IMAGES = [
     try { showMyLatestOrder(); } catch (e) { /* تجاهل */ }
   };
 
+  /* ---------- فواتيري: كل فواتير العميل بتاريخها، للقراءة بس ---------- */
+  window.closeMyInvoices = function () {
+    var m = el('myInvoicesModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.toggleInvoice = function (i) {
+    var b = el('invBody' + i);
+    if (b) b.classList.toggle('open');
+  };
+
+  window.openMyInvoices = function () {
+    var m = el('myInvoicesModal'), box = el('myInvoicesList');
+    if (m) m.style.display = 'block';
+    var c = savedCustomer();
+    if (!c || !c.name || !c.phone) {
+      if (box) box.innerHTML = '<div class="inv-empty">سجّل اسمك ورقمك الأول عشان فواتيرك تظهر هنا.</div>';
+      return;
+    }
+    if (box) box.innerHTML = '<div class="inv-empty">جاري التحميل…</div>';
+    postJson({ action: 'myInvoices', name: c.name, phone: normalizeDigits(c.phone) }).then(function (res) {
+      if (!res || !res.ok) {
+        if (box) box.innerHTML = '<div class="inv-empty">مش قادرين نجيب فواتيرك دلوقتي. جرّب تاني.</div>';
+        return;
+      }
+      var list = res.invoices || [];
+      if (!list.length) {
+        if (box) box.innerHTML = '<div class="inv-empty">مفيش فواتير لسه.</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (o, i) {
+        var d = orderDateLabel(o.at) || String(o.at || '').slice(0, 10);
+        return '<div class="inv-item">' +
+          '<div class="inv-head" onclick="toggleInvoice(' + i + ')">' +
+            '<div><div class="inv-date">' + escAttr(d) + '</div>' +
+            '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + '</div></div>' +
+            '<div class="inv-sum">' + escAttr(formatPrice(o.finalTotal)) + ' ج</div>' +
+          '</div>' +
+          '<div class="inv-body" id="invBody' + i + '">' +
+            '<div class="inv-status">' + escAttr(o.status || '') + '</div>' +
+            '<div>' + escAttr(o.items || '') + '</div>' +
+            '<div style="margin-top:6px;font-weight:900;color:#8a2be2">الإجمالي: ' + escAttr(formatPrice(o.finalTotal)) + ' ج</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    });
+  };
+
+  /* ---------- اقتراح: نضيف على الفاتورة اللي فاتت ولا طلب جديد ---------- */
+  var pendingSubmit = null;
+
+  function showAddToPrompt(orderId) {
+    var m = el('addToModal'), t = el('addToOrderNo'), b = el('addToBtn');
+    if (t) t.innerText = '#' + orderId;
+    if (b) b.innerText = '➕ ضيفه على فاتورة رقم ' + orderId;
+    if (m) m.style.display = 'block';
+  }
+
+  window.cancelAddTo = function () {
+    var m = el('addToModal');
+    if (m) m.style.display = 'none';
+    pendingSubmit = null;
+  };
+
+  window.chooseNewOrder = function () {
+    var p = pendingSubmit;
+    if (!p) return;
+    var m = el('addToModal');
+    if (m) m.style.display = 'none';
+    pendingSubmit = null;
+    postNewOrder(p.order, p.href);
+  };
+
+  window.chooseAddTo = function () {
+    var p = pendingSubmit;
+    if (!p) return;
+    var m = el('addToModal');
+    if (m) m.style.display = 'none';
+    submitting = true;
+    pendingHref = p.href;
+    showSending(true);
+    postJson({
+      action: 'addToOrder',
+      orderId: p.prevId,
+      name: p.order.customerName,
+      phone: normalizeDigits(p.order.customerPhone),
+      order: p.order
+    }).then(function (res) {
+      showSending(false);
+      submitting = false;
+      pendingSubmit = null;
+      if (res && res.ok && res.orderId) {
+        var last = getLastOrder();
+        if (last && String(last.orderId) === String(res.orderId)) {
+          last.total = res.finalTotal;
+          try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) { /* تجاهل */ }
+        }
+        try { if (window.JannaCart && window.JannaCart.clearAfterOrder) window.JannaCart.clearAfterOrder(); } catch (e) { /* تجاهل */ }
+        var mergedHref = withOrderNumber(p.href, res.orderId);
+        pendingHref = mergedHref;
+        showConfirm({ ok: true, orderId: res.orderId, status: res.status });
+        setTimeout(function () { if (pendingHref) window.location.href = pendingHref; }, AUTO_OPEN_DELAY);
+        return;
+      }
+      if (res && res.error === 'not_open') {
+        showToast('الفاتورة دي اتشحنت خلاص — هنسجلها فاتورة جديدة');
+        postNewOrder(p.order, p.href);
+        return;
+      }
+      showConfirm({ ok: false, error: (res && res.error) || 'failed' });
+      setTimeout(function () { if (pendingHref) window.location.href = pendingHref; }, AUTO_OPEN_DELAY);
+    });
+  };
+
   function maybeAskCustomer() {
     var known = savedCustomer();
     if (known && known.name && known.phone && known.verified) return;
@@ -3762,11 +3908,25 @@ var LOCAL_IMAGES = [
       return;
     }
 
+    var order = buildOrder(items, pickup);
+
+    // عنده طلب لسه بيتجهز؟ نسأله الأول: نضيف عليه ولا طلب لوحده
+    var prev = getLastOrder();
+    var prevOpen = prev && prev.orderId && !prev.done &&
+      (String(prev.status) === MOB_STEPS[0] || String(prev.status) === MOB_STEPS[1]);
+    if (prevOpen) {
+      pendingSubmit = { order: order, href: href, prevId: String(prev.orderId) };
+      showAddToPrompt(String(prev.orderId));
+      return;
+    }
+
+    postNewOrder(order, href);
+  }
+
+  function postNewOrder(order, href) {
     submitting = true;
     pendingHref = href;
     showSending(true);
-
-    var order = buildOrder(items, pickup);
 
     postJson({ action: 'create', order: order }).then(function (res) {
       showSending(false);
@@ -3890,7 +4050,7 @@ var LOCAL_IMAGES = [
 
     var step = mobStepOf(data.status);
     var html = '<div class="track-card">' +
-      '<div class="track-order-no">طلب رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
+      '<div class="track-order-no">فاتورة رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
 
     // شحنات قبل كده (آخر ١٠ أيام) — كل واحدة زرار فيه التاريخ، واليفتح يشوف رقمها وتفاصيلها
     if (data.recent && data.recent.length > 1) {
@@ -3910,7 +4070,7 @@ var LOCAL_IMAGES = [
     if (data.items) {
       var lines = String(data.items).split('\n').filter(function (x) { return String(x).trim() !== ''; });
       html += '<div class="track-items">' +
-        '<div class="track-items-title">📦 طلبك</div>' +
+        '<div class="track-items-title">📦 فاتورتك</div>' +
         lines.map(function (ln) { return '<div class="track-item-line">' + escAttr(ln) + '</div>'; }).join('') +
         (data.finalTotal ? '<div class="track-items-total">الإجمالي: ' + escAttr(formatPrice(data.finalTotal)) + ' ج</div>' : '') +
         '</div>';
