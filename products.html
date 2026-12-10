@@ -1584,8 +1584,7 @@ body.hide-price .track-items-total{display:none !important;}
     <button class="acct-btn primary" id="acctEditBtn" onclick="startEditAccount()">✏️ تغيير بياناتي</button>
     <div class="acct-edit" id="acctEdit" style="display:none">
       <input id="acctEditName" type="text" placeholder="الاسم" autocomplete="name">
-      <input id="acctEditPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel" oninput="acctPhoneTyped(this.value)">
-      <div class="acct-note" id="acctLookupHint"></div>
+      <input id="acctEditPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel">
       <div class="acct-row">
         <button class="acct-btn primary" onclick="saveAccountEdit()">حفظ</button>
         <button class="acct-btn ghost" onclick="cancelEditAccount()">إلغاء</button>
@@ -3835,9 +3834,23 @@ var LOCAL_IMAGES = [
   /* تسجيل العميل مرة واحدة: الاسم والرقم بيتحفظوا على جهازه، وبعدها طلباته تظهر لوحده */
   var CUST_ASKED_KEY = 'jannaCustAsked';
 
-  function hasCustomer() {
+  /* الجلسة: شغالة طول ما المتصفح مفتوح، وبتنتهي بعد ٢٤ ساعة */
+  var SESSION_MS = 24 * 60 * 60 * 1000;
+  function sessionOk() {
     var c = savedCustomer();
-    return !!(c && c.name && c.phone);
+    if (!c || !c.name || !c.phone) return false;
+    if (!c.loginAt) return true;              /* حساب قديم قبل التحديث — بنسيبه يفتح مرة */
+    if ((Date.now() - Number(c.loginAt)) > SESSION_MS) {
+      try { localStorage.removeItem(CUSTOMER_KEY); } catch (e) {}
+      try { sessionStorage.removeItem(CUST_ASKED_KEY); } catch (e) {}
+      return false;
+    }
+    return true;
+  }
+  window.sessionOk = sessionOk;
+
+  function hasCustomer() {
+    return sessionOk();
   }
 
   window.closeCustomerPrompt = function () {
@@ -3846,32 +3859,50 @@ var LOCAL_IMAGES = [
     try { sessionStorage.setItem(CUST_ASKED_KEY, '1'); } catch (e) {}
   };
 
-  window.saveCustomerPrompt = function () {
-    var nEl = el('custName'), pEl = el('custPhone'), sEl = el('custPass');
-    var name = nEl ? nEl.value.trim() : '';
-    var phone = pEl ? normalizeDigits(pEl.value) : '';
-    var pass = sEl ? String(sEl.value).trim() : '';
-    if (!name || phone.length < 8) {
-      showToast('اكتب اسمك ورقم موبايلك صح');
-      return;
-    }
-    if (pass && pass.length < 4) {
-      showToast('الباسورد ٤ حروف أو أرقام على الأقل (أو سيبه فاضي)');
-      if (sEl) sEl.focus();
-      return;
-    }
-    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: name, phone: phone, verified: true })); } catch (e) {}
+  function finishLogin(name, phone) {
+    try {
+      localStorage.setItem(CUSTOMER_KEY, JSON.stringify({
+        name: name, phone: phone, verified: true, loginAt: Date.now()
+      }));
+    } catch (e) {}
     try { localStorage.removeItem('jannaCustSynced'); } catch (e) {}
-    syncCustomerToSheet(name, phone, pass);
+    try { sessionStorage.setItem(CUST_ASKED_KEY, '1'); } catch (e) {}
     var tn = el('trackName'), tp = el('trackPhone');
     if (tn && !tn.value) tn.value = name;
     if (tp && !tp.value) tp.value = phone;
     closeCustomerPrompt();
     try { renderWelcome(); } catch (e) { /* تجاهل */ }
-    showToast('تمام يا ' + name + '، طلباتك هتظهر لك لوحدها');
+    showToast('أهلاً يا ' + name);
     try { showMyLatestOrder(); } catch (e) { /* تجاهل */ }
-    var last = getLastOrder();
-    if (last && last.orderId) doTrack(last.orderId, true);
+  }
+
+  window.saveCustomerPrompt = function () {
+    var nEl = el('cpName'), pEl = el('cpPhone'), wEl = el('cpPass');
+    var hint = el('cpHint');
+    var phone = pEl ? normalizeDigits(pEl.value) : '';
+    var name = nEl ? String(nEl.value || '').trim() : '';
+    var pass = wEl ? String(wEl.value || '').trim() : '';
+    function say(t) { if (hint) hint.innerText = t; }
+
+    if (phone.length < 8) { say('اكتب رقم موبايل صح'); if (pEl) pEl.focus(); return; }
+    if (pass.length < 4) { say('الباسورد ٤ حروف أو أرقام على الأقل'); if (wEl) wEl.focus(); return; }
+    say('بنتأكد…');
+
+    postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok) { finishLogin(res.name || name, phone); return; }
+
+      var err = res && res.error;
+      if (err === 'bad_password') { say('الباسورد غلط — جرّب تاني'); return; }
+      if (err === 'not_found' || err === 'no_password') {
+        if (!name) { say('اكتب اسمك عشان نسجّلك'); if (nEl) nEl.focus(); return; }
+        postJson({ action: 'register', name: name, phone: phone, password: pass }).then(function (r2) {
+          if (r2 && r2.ok) { finishLogin(name, phone); return; }
+          say('مش قادر أسجّلك دلوقتي — جرّب تاني');
+        });
+        return;
+      }
+      say('مش قادر أوصل للسيرفر — جرّب تاني');
+    });
   };
 
   /* تسجيل العميل في شيت «العملاء» على السيرفر — مرة واحدة لكل رقم */
@@ -3984,38 +4015,6 @@ var LOCAL_IMAGES = [
     if (box) box.style.display = 'none';
   };
 
-  /* العميل بيكتب رقمه — بنجيب اسمه من القاعدة لو مسجل قبل كده */
-  var acctLookupTimer = null;
-  window.acctPhoneTyped = function (v) {
-    var digits = normalizeDigits(v || '');
-    var hint = el('acctLookupHint');
-    if (acctLookupTimer) { clearTimeout(acctLookupTimer); acctLookupTimer = null; }
-    if (digits.length < 10) { if (hint) hint.innerText = ''; return; }
-    if (hint) hint.innerText = 'بندوّر على رقمك…';
-    acctLookupTimer = setTimeout(function () {
-      postJson({ action: 'customerLookup', phone: digits }).then(function (res) {
-        if (!res || !res.ok || !res.found) {
-          if (hint) hint.innerText = 'رقم جديد — اكتب اسمك ونسجّله.';
-          return;
-        }
-        var nEl = el('acctEditName');
-        if (nEl && !String(nEl.value || '').trim()) nEl.value = res.name;
-        if (hint) hint.innerText = 'لقيناك يا ' + res.name + (Number(res.orders || 0) > 0 ? (' — عندك ' + res.orders + ' طلب') : '');
-      });
-    }, 450);
-  };
-
-  /* «فواتيري» من غير رقم محفوظ: بنسأله رقمه بس */
-  window.myInvoicesByPhone = function () {
-    var inp = el('invPhoneInput');
-    var digits = normalizeDigits(inp ? inp.value : '');
-    if (digits.length < 8) { showToast('اكتب رقم موبايل صح'); return; }
-    var c = savedCustomer() || {};
-    c.phone = digits;
-    try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify(c)); } catch (e) { /* تجاهل */ }
-    window.openMyInvoices();
-  };
-
   window.saveAccountEdit = function () {
     var nEl = el('acctEditName'), pEl = el('acctEditPhone');
     var name = nEl ? String(nEl.value || '').trim() : '';
@@ -4060,14 +4059,12 @@ var LOCAL_IMAGES = [
     var c = savedCustomer() || {};
     var lo0 = getLastOrder() || {};
     var myPhone = normalizeDigits(c.phone || lo0.phone || '');
-    if (!myPhone) {
+    if (!myPhone || !sessionOk()) {
       if (box) box.innerHTML =
-        '<div class="inv-empty">اكتب رقم موبايلك عشان نجيب فواتيرك.</div>' +
-        '<div style="display:flex;gap:8px;margin-top:10px;direction:rtl">' +
-          '<input id="invPhoneInput" type="tel" inputmode="tel" placeholder="01xxxxxxxxx" ' +
-            'style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ddd;font-size:16px;text-align:right">' +
-          '<button type="button" onclick="myInvoicesByPhone()" ' +
-            'style="padding:12px 18px;border-radius:12px;border:0;background:#6b21a8;color:#fff;font-weight:900;font-size:15px">اعرض</button>' +
+        '<div class="inv-empty">لازم تدخل برقمك والباسورد عشان تشوف فواتيرك.</div>' +
+        '<div style="margin-top:12px">' +
+          '<button type="button" onclick="closeMyInvoices();maybeAskCustomer();" ' +
+            'style="width:100%;padding:13px;border-radius:12px;border:0;background:#6b21a8;color:#fff;font-weight:900;font-size:15px">دخول</button>' +
         '</div>';
       return;
     }
@@ -4172,6 +4169,7 @@ var LOCAL_IMAGES = [
   };
 
   function maybeAskCustomer() {
+    sessionOk();                       /* لو الجلسة خلصت بيمسح البيانات القديمة */
     var known = savedCustomer();
     if (known && known.name && known.phone && known.verified) return;
     try { if (sessionStorage.getItem(CUST_ASKED_KEY) === '1') return; } catch (e) {}
@@ -4182,21 +4180,25 @@ var LOCAL_IMAGES = [
     wrap.innerHTML =
       '<div class="cust-box">' +
         '<div class="cust-title">أهلاً بيك في جنة 👋</div>' +
-        '<p class="cust-sub">سجّل مرة واحدة بس (اسمك + موبايلك + باسورد من اختيارك)، وبعد كده الجهاز بيفضل فاكرك، وطلباتك تظهر لك لوحدها في أي وقت.</p>' +
-        '<input id="custName" type="text" placeholder="اسمك">' +
-        '<input id="custPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx">' +
-        '<input id="custPass" type="text" placeholder="باسورد من اختيارك (اختياري)">' +
+        '<p class="cust-sub">لو أول مرة: اكتب اسمك ورقمك واختار باسورد. لو ليك حساب: اكتب رقمك والباسورد بس.</p>' +
+        '<input id="cpName" type="text" placeholder="اسمك (أول مرة بس)" autocomplete="name">' +
+        '<input id="cpPhone" type="tel" inputmode="tel" placeholder="رقم الموبايل 01xxxxxxxxx" autocomplete="tel">' +
+        '<input id="cpPass" type="text" placeholder="الباسورد" autocomplete="off">' +
+        '<div id="cpHint" class="cust-sub" style="margin:6px 2px 0;font-weight:700"></div>' +
         '<button type="button" class="cust-save" onclick="saveCustomerPrompt()">تم</button>' +
-        '<button type="button" class="cust-later" onclick="closeCustomerPrompt()">بعدين</button>' +
+        '<button type="button" class="cust-later" onclick="forgotCustomerPass()">نسيت الباسورد؟</button>' +
       '</div>';
     document.body.appendChild(wrap);
     var known2 = savedCustomer();
-    var nEl = el('custName'), pEl = el('custPhone');
-    if (nEl && known2 && known2.name && !nEl.value) nEl.value = known2.name;
+    var pEl = el('cpPhone');
     if (pEl && known2 && known2.phone && !pEl.value) pEl.value = known2.phone;
-    var passEl = el('custPass');
-    if (passEl) passEl.focus(); else if (nEl) nEl.focus();
+    if (pEl) pEl.focus();
   }
+
+  window.forgotCustomerPass = function () {
+    var h = el('cpHint');
+    if (h) h.innerHTML = 'كلّم المحل على <b dir="ltr">01022495795</b> وهو يديك الباسورد.';
+  };
 
   function prefillCustomerFields() {
     var c = {};
