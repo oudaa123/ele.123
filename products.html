@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-38';
+  window.JANNA_BUILD = '2026-12-11-41';
 </script>
 <style>
 /* ============================================================
@@ -678,39 +678,52 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
   background:linear-gradient(145deg,#f7f1ff,#ecdeff);
   border:1px solid #e2d2ff;box-shadow:0 6px 18px rgba(122,31,208,.14);
 }
-.mob-head{display:flex;align-items:center;gap:8px;}
-.mob-title{font-size:12px;font-weight:800;color:var(--purple-700);}
+.mob-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mob-title{font-size:12px;font-weight:800;color:var(--purple-700);white-space:nowrap;}
 .mob-title strong{font-size:13.5px;font-weight:900;}
 .mob-state{font-size:11px;font-weight:900;color:#c2185b;background:#ffe6ef;border-radius:99px;padding:3px 9px;margin-inline-start:auto;}
 .mob-head .my-order-btn{margin-inline-start:0;}
 .mob-track{margin:14px 6px 0;}
 .mob-rail{position:relative;height:6px;border-radius:99px;background:#e6dcf7;}
-.mob-fill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:linear-gradient(270deg,#8a2be2,#c2185b);transition:width .55s ease;}
-.mob-fill-done{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:#0f9d58;z-index:2;transition:width 15s linear;}
+.mob-fill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:linear-gradient(270deg,#4a0d8c,#8a2be2);transition:width 1.6s cubic-bezier(.33,.02,.2,1);}
+.mob-fill-done{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:#0f9d58;z-index:2;transition:width 1.6s cubic-bezier(.33,.02,.2,1);}
 /* العربية رسمة SVG باتجاه ثابت: وشها ناحية الشمال = ناحية التقدّم على شريط RTL.
    مابنعتمدش على إيموجي 🚚 لأنه بيتقلب من جهاز لجهاز وكان بيبان إنه راجع لورا. */
 .mob-truck{position:absolute;top:-21px;right:0;width:44px;height:26px;line-height:0;
-  transition:right 1.1s linear;margin-right:-22px;will-change:right,transform;}
+  transition:right 1.6s cubic-bezier(.33,.02,.2,1);margin-right:-22px;will-change:right,transform;
+  filter:drop-shadow(0 3px 5px rgba(122,31,208,.26));}
 .mob-truck svg{display:block;width:44px;height:26px;overflow:visible;}
 /* العربية بتبان كأنها ماشية على الطريق: عجل بيلف + نفضة خفيفة + غبار ورا العربية */
-.mob-truck.moving{animation:truckIdle 1.6s ease-in-out infinite;}
+.mob-truck.moving{animation:truckIdle 2.2s ease-in-out infinite;}
+/* شحنتك في الطريق: العربية بتتحرك على الطريق رايحة وجاية — حركة مستمرة مش قفزة محطة */
+.mob-truck.moving.cruise{animation:truckCruise 6s ease-in-out infinite;}
+.mob-truck.moving::before{content:'';position:absolute;left:50%;bottom:-2px;width:34px;height:9px;transform:translateX(-50%);
+  border-radius:50%;background:radial-gradient(ellipse at center,rgba(138,43,226,.32),rgba(138,43,226,0) 70%);}
 .mob-truck.moving .tw{transform-box:fill-box;transform-origin:center;animation:wheelSpin 1.1s linear infinite;}
 .mob-truck.moving::after{content:'';position:absolute;right:100%;top:62%;width:16px;height:2px;border-radius:2px;
   background:linear-gradient(270deg,rgba(138,43,226,0),rgba(138,43,226,.5));margin-right:1px;
   animation:truckTrail 1.6s linear infinite;}
 @keyframes wheelSpin{to{transform:rotate(-360deg)}}
-@keyframes truckIdle{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-.7px) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(.5px) rotate(1.2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes truckIdle{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-1.6px,-.8px) rotate(-1.2deg)}50%{transform:translate(-2.4px,0) rotate(0)}75%{transform:translate(-1px,.6px) rotate(1.2deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes truckCruise{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(var(--c1,-17px),-1px) rotate(-1.3deg)}48%{transform:translate(var(--c2,-22px),0) rotate(0)}66%{transform:translate(var(--c1,-17px),.6px) rotate(1deg)}100%{transform:translate(0,0) rotate(0)}}
 @keyframes truckTrail{0%{opacity:.12;transform:scaleX(.35)}50%{opacity:.75;transform:scaleX(1)}100%{opacity:.12;transform:scaleX(.35)}}
 /* نقطة المرحلة الحالية بتنبض — إحساس إن فيه حاجة بتحصل */
 @keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(194,24,91,.38)}50%{box-shadow:0 0 0 7px rgba(194,24,91,0)}}
 .mob-node.cur .mob-dot{animation:nodePulse 2.4s ease-in-out infinite;}
-.mob-fill.go{background-image:repeating-linear-gradient(270deg,rgba(255,255,255,.45) 0 5px,rgba(255,255,255,0) 5px 13px),linear-gradient(270deg,#8a2be2,#c2185b);background-size:18px 100%,100% 100%;animation:roadRun .9s linear infinite;}
+.mob-fill.go{background-image:repeating-linear-gradient(270deg,rgba(255,255,255,.30) 0 4px,rgba(255,255,255,0) 4px 14px),linear-gradient(270deg,#4a0d8c,#8a2be2);background-size:18px 100%,100% 100%;animation:roadRun .9s linear infinite;}
 @keyframes roadRun{to{background-position:-18px 0;}}
 /* آيفون بيعمل زووم لوحده لو خط الحقل أقل من ١٦px — ده اللي بيلخبط حجم الصفحة */
 @media (max-width: 820px){
   input, select, textarea, .addr-input, .track-input, .admin-status{font-size:16px !important;}
 }
-@media (prefers-reduced-motion: reduce){.mob-truck.moving{animation:none;}.mob-truck.moving::after{display:none;}.mob-fill.go{animation:none;}}
+@media (max-width: 430px){
+  .my-order-banner .mob-head{gap:5px;}
+  .my-order-banner .mob-title{font-size:10.5px !important;}
+  .my-order-banner .mob-title strong{font-size:11.5px !important;}
+  .my-order-banner .my-order-btn{font-size:9.5px !important;padding:4px 7px !important;}
+  .my-order-banner .mob-state{font-size:10px !important;padding:2px 7px !important;}
+}
+@media (prefers-reduced-motion: reduce){.mob-truck.moving,.mob-truck.moving.cruise{animation:none;}.mob-truck.moving::after,.mob-truck.moving::before{display:none;}.mob-fill.go{animation:none;}}
 .mob-nodes{display:flex;margin-top:7px;}
 .mob-node{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
 .mob-dot{width:19px;height:19px;border-radius:99px;background:#efe8fb;color:#a597bd;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;}
@@ -1338,7 +1351,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 }
 .promo-show{position:static !important;box-shadow:none !important;background:transparent !important;padding:0 !important;border-radius:0 !important;}
 .my-order-banner .mob-track{display:block;margin-top:7px;}
-.my-order-banner .mob-rail{height:5px;}
+.my-order-banner .mob-rail{height:6px;background:linear-gradient(180deg,#ece3fa,#f8f3ff);box-shadow:inset 0 1px 2px rgba(122,31,208,.16);}
 .my-order-banner .mob-dot{width:17px;height:17px;font-size:9px;}
 .my-order-banner .mob-lab{font-size:9px;}
 .my-order-banner .mob-note{font-size:10px;margin-top:3px;}
@@ -1626,6 +1639,34 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 
   <button type="button" id="adminFloatBtn" class="admin-float" onclick="openAdmin()" style="display:none;">⚙️ إدارة الطلبات<span id="adminFloatCount" class="admin-count" style="display:none;">0</span></button>
 
+  <!-- شريط الإدارة الثابت: بيبان بس لما المحل يدخل بباسورد الإدارة -->
+  <style>
+    .admin-bar{position:fixed;top:0;inset-inline:0;z-index:1005;display:flex;align-items:center;gap:8px;
+      padding:0 10px;height:48px;min-height:48px;box-sizing:border-box;direction:rtl;
+      background:linear-gradient(145deg,#4a0d8c,#8a2be2);color:#fff;
+      box-shadow:0 6px 18px rgba(74,13,140,.30);overflow-x:auto;overflow-y:hidden;
+      -webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .admin-bar::-webkit-scrollbar{display:none}
+    .admin-bar .ab-title{flex:0 0 auto;font-size:12px;font-weight:900;opacity:.95;white-space:nowrap;padding-inline-end:4px}
+    .admin-bar .ab-btn{flex:0 0 auto;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.15);
+      color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;font-family:inherit;
+      cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+    .admin-bar .ab-btn:active{transform:scale(.97)}
+    .admin-bar .ab-count{background:#ffd54a;color:#4a0d8c;border-radius:999px;min-width:18px;height:18px;
+      display:none;align-items:center;justify-content:center;font-size:11px;font-weight:900;padding:0 4px}
+    body.has-admin-bar{padding-top:48px}
+    body.has-admin-bar header{top:48px}
+    @media (min-width:600px){ .admin-bar{justify-content:center} }
+  </style>
+  <div id="adminBar" class="admin-bar" style="display:none;" aria-label="شريط الإدارة">
+    <span class="ab-title">⚙️ إدارة</span>
+    <button type="button" class="ab-btn" onclick="adminQuick('orders')">📦 الطلبات<span id="abNewCount" class="ab-count">0</span></button>
+    <button type="button" class="ab-btn" onclick="adminQuick('clients')">👥 العملاء</button>
+    <button type="button" class="ab-btn" onclick="adminQuick('manual')">➕ طلب يدوي</button>
+    <button type="button" class="ab-btn" onclick="adminQuick('promo')">🎉 العروض</button>
+    <button type="button" class="ab-btn" onclick="adminQuick('customers')">📣 رسالة</button>
+  </div>
+
   <div class="search-wrap">
     <div class="search-row">
       <div class="search-field">
@@ -1679,6 +1720,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       <div class="mob-node" data-i="2"><span class="mob-dot">🚚</span><span class="mob-lab">اتشحن</span></div>
       <div class="mob-node" data-i="3"><span class="mob-dot">🏠</span><span class="mob-lab">اتسلّم</span></div>
     </div>
+    <div class="mob-eta" id="myOrderEta" style="display:none;"></div>
   </div>
   <div class="mob-note" id="myOrderNote"></div>
   <div id="myOrdersList" class="my-orders-list" style="display:none;"></div>
@@ -1923,8 +1965,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       <button id="cancelPassword" onclick="closePasswordModal()">إلغاء</button>
     </div>
     <div class="password-support">
-      <p>إتم اخفاء الاسعار حفاظا علي سرية الاسعار والعروض الخاصة بعملائنا اذا أردت كلمة السر</p>
-      <a href="https://wa.me/201022495795" target="_blank">☎️  تواصل مع الدعم الفني نزداد شرف</a>
+      <p>تم إخفاء الأسعار حفاظًا على سرية الأسعار والعروض الخاصة بعملائنا. لو محتاج كلمة السر كلمنا.</p>
+      <a href="https://wa.me/201022495795" target="_blank">☎️ تواصل مع الدعم الفني</a>
     </div>
   </div>
 </div>
@@ -2008,7 +2050,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     </div>
 
     <div class="modal-buttons">
-      <button id="sendBtn">📤 ارسل فاتورتك واستلمها في اقل من 12 ساعه</button>
+      <button id="sendBtn">📤 أرسل فاتورتك واستلمها في أقل من 12 ساعة</button>
       <button onclick="saveInvoiceWithDate()">💾 احفظ الفاتوره بتاريخ</button>
       <button onclick="closeTotalModal()">❌ إغلاق</button>
     </div>
@@ -3019,7 +3061,14 @@ function sendInvoice() {
     /* النص المبدئي هنا من غير عنوان/فرع — بيتعاد بناؤه كامل وقت الدوس على الرقم
        ووقت تسجيل الطلب، بعد ما العنوان والفرع يتحددوا */
     localStorage.setItem('currentInvoiceMessage', buildInvoiceMessage(''));
+    /* عنوان النافذة بيرجع لحاله كل مرة (ممكن يكون فيه رقم طلب من مرة فاتت) */
+    try {
+        var _nt = document.querySelector('#numbersModal .numbers-title');
+        if (_nt) _nt.innerText = 'اختر رقم لإرسال الطلب';
+    } catch (e) { /* تجاهل */ }
     showNumbersModal();
+    /* الطلب بيتسجل هنا — أول ما يدوس «ارسل فاتورتك» — مش وقت الدوسة على رقم واتساب */
+    try { if (typeof window.__registerOrderNow === 'function') window.__registerOrderNow(); } catch (e) { /* تجاهل */ }
 }
 
 function showNumbersModal() {
@@ -3687,7 +3736,7 @@ var LOCAL_IMAGES = [
 
   /* رسمة عربية الشحن: وشها ناحية الشمال، يعني ماشية ناحية التقدّم على شريط RTL.
      إيموجي 🚚 بيتقلب اتجاهه من جهاز لجهاز — ده كان بيخلي العربية تبان راجعة لورا. */
-  var TRUCK_SVG = '<svg viewBox="0 0 44 26" aria-hidden="true" focusable="false"><rect x="14" y="3" width="28" height="16" rx="1.6" fill="#7b2ff7"/><rect x="16.6" y="5.6" width="10.2" height="10.8" rx="1" fill="#9a5bff"/><rect x="29.2" y="5.6" width="10.2" height="10.8" rx="1" fill="#9a5bff"/><path d="M27.2 3v16" stroke="#6a1bb0" stroke-width="1.4"/><path d="M2 9.6 8.6 4h5.2v15H2z" fill="#c2185b"/><path d="M8.4 5.9h4.2v4.4H6.2z" fill="#dff0ff"/><circle cx="2.7" cy="14.8" r="1.2" fill="#ffe082"/><path d="M2 19h40" stroke="#3a2a52" stroke-width="1.6" stroke-linecap="round"/><g class="tw"><circle cx="8" cy="21" r="3.2" fill="#2b2340"/><path d="M8 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g><g class="tw"><circle cx="29" cy="21" r="3.2" fill="#2b2340"/><path d="M29 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g><g class="tw"><circle cx="37" cy="21" r="3.2" fill="#2b2340"/><path d="M37 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g></svg>';
+  var TRUCK_SVG = '<svg viewBox="0 0 44 26" aria-hidden="true" focusable="false"><rect x="14" y="3" width="28" height="16" rx="1.6" fill="#7b2ff7"/><rect x="16.6" y="5.6" width="10.2" height="10.8" rx="1" fill="#9a5bff"/><rect x="29.2" y="5.6" width="10.2" height="10.8" rx="1" fill="#9a5bff"/><path d="M27.2 3v16" stroke="#6a1bb0" stroke-width="1.4"/><path d="M2 9.6 8.6 4h5.2v15H2z" fill="#6f1fc0"/><path d="M8.4 5.9h4.2v4.4H6.2z" fill="#dff0ff"/><circle cx="2.7" cy="14.8" r="1.2" fill="#ffe082"/><path d="M2 19h40" stroke="#3a2a52" stroke-width="1.6" stroke-linecap="round"/><g class="tw"><circle cx="8" cy="21" r="3.2" fill="#2b2340"/><path d="M8 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g><g class="tw"><circle cx="29" cy="21" r="3.2" fill="#2b2340"/><path d="M29 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g><g class="tw"><circle cx="37" cy="21" r="3.2" fill="#2b2340"/><path d="M37 18.3v5.4" stroke="#cfc8e2" stroke-width="1.1" stroke-linecap="round"/></g></svg>';
   window.TRUCK_SVG = TRUCK_SVG;
   try { var _bt = el('myOrderTruck'); if (_bt) _bt.innerHTML = TRUCK_SVG; } catch (e) { /* تجاهل */ }
 
@@ -3977,6 +4026,49 @@ var LOCAL_IMAGES = [
   var STATE_LABEL = ['🧾 قيد التجهيز', '📦 تم التجهيز', '🚚 تم الشحن', '✅ تم التسليم'];
 
   var bannerStepShown = null;
+  var bannerRodeFor = null;        /* رقم الطلب اللي العربية عملتله حركة الدخول خلاص */
+
+  /* أوقات الطلب اللي بتحرّك العربية (اتسجل / اتشحن / وقت الوصول) — بنحفظها مع آخر طلب
+     عشان العربية تتحرك حتى قبل ما السيرفر يرد */
+  function rememberOrderTimes(res) {
+    try {
+      if (!res || !res.ok) return;
+      var last = getLastOrder();
+      if (!last || String(res.orderId) !== String(last.orderId)) return;
+      var ch = false;
+      ['createdAt', 'shippedAt', 'etaAt', 'confirmedAt', 'askAt'].forEach(function (k) {
+        if (res[k] === undefined || res[k] === null) return;
+        if (String(last[k] || '') !== String(res[k])) { last[k] = String(res[k]); ch = true; }
+      });
+      if (ch) localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last));
+    } catch (e) { /* تجاهل */ }
+  }
+
+  /* العربية بتزحف على الشريط مع الوقت — بنعيد حساب مكانها كل شوية من غير ما نعيد رسم كل حاجة */
+  function nudgeBannerTruck() {
+    try {
+      var bar = el('myOrderBanner');
+      if (!bar || bar.style.display === 'none') return;
+      var last = getLastOrder();
+      if (!last || last.done || isCancelStatus(last.status)) return;
+      var step = mobStepOf(last.status);
+      if (step >= 3) return;
+      var tp = trackPct({
+        status: MOB_STEPS[step], orderId: last.orderId,
+        createdAt: last.createdAt || '', shippedAt: last.shippedAt || '',
+        etaAt: last.etaAt || '', confirmedAt: last.confirmedAt || ''
+      });
+      var fill = el('myOrderFill'), truck = el('myOrderTruck');
+      if (fill) fill.style.width = tp.pct + '%';
+      if (truck) truck.style.right = tp.pct + '%';
+    } catch (e) { /* تجاهل */ }
+  }
+  window.__nudgeBannerTruck = nudgeBannerTruck;
+  try {
+    setInterval(nudgeBannerTruck, 20000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) nudgeBannerTruck(); });
+    window.addEventListener('focus', nudgeBannerTruck);
+  } catch (e) { /* تجاهل */ }
 
   /* كل الشحنات اللي عند العميل (آخر ١٠ أيام) — بتظهر تحت شريط الفاتورة */
   var RECENT_LABEL = {
@@ -4060,27 +4152,85 @@ var LOCAL_IMAGES = [
 
     var target = mobStepOf(status);
 
-    function paint(step) {
+    function paint(step, opt) {
+      opt = opt || {};
       var no = el('myOrderNo'), st = el('myOrderStatus');
       if (no) no.innerText = orderId;
       if (st) {
         st.innerText = STATE_LABEL[step];
         st.className = 'mob-state s' + step;
       }
-      /* أول مرحلة: العربية بعد «اتسجل» بشوية، مش على أوله */
-      var pct = step === 0 ? 23 : (step / (MOB_STEPS.length - 1)) * 100;
+      /* مكان العربية من وقت الطلب نفسه (مش من رقم المرحلة): بتزحف على الطريق
+         وتقف قبل المحطة اللي بعدها — ومستحيل تعدّيها غير لما المحل يغيّر الحالة */
+      var stageName = MOB_STEPS[step] || String(status || '');
+      var lo3 = getLastOrder() || {};
+      var tp = trackPct({
+        status: stageName, orderId: orderId,
+        createdAt: lo3.createdAt || '', shippedAt: lo3.shippedAt || '',
+        etaAt: lo3.etaAt || '', confirmedAt: lo3.confirmedAt || ''
+      });
+      var pct = tp.pct;
+      var moving = (!tp.stopped && pct < 100 && step < 3);
+      var cruising = (moving && stageName === 'تم الشحن');
+      var passedPct = (step / (MOB_STEPS.length - 1)) * 100;
+
       var fill = el('myOrderFill'), truck = el('myOrderTruck'), note = el('myOrderNote');
-      if (fill) {
-        fill.style.width = pct + '%';
-        fill.className = 'mob-fill' + (step > 0 && step < 3 ? ' go' : '');
-      }
       var fillDone = el('myOrderFillDone');
-      if (fillDone) fillDone.style.width = pct + '%';
-      if (truck) {
-        truck.style.right = pct + '%';
-        truck.className = 'mob-truck' + (step < 3 ? ' moving' : '');
+      if (fill) fill.className = 'mob-fill' + (moving ? ' go' : '');
+      if (fillDone) fillDone.style.width = passedPct + '%';
+      if (truck) truck.className = 'mob-truck' + (moving ? ' moving' : '') + (cruising ? ' cruise' : '');
+
+      var reduce = false;
+      try { reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { reduce = false; }
+      function place(p, animate) {
+        if (fill) { if (!animate) fill.style.transition = 'none'; fill.style.width = p + '%'; }
+        if (truck) {
+          if (!animate) truck.style.transition = 'none';
+          truck.style.right = p + '%';
+          /* مسافة المشوار بتكبر مع عرض الشريط عشان الحركة تبان على الموبايل والديسكتوب */
+          try {
+            var rw = (fill && fill.parentNode) ? (fill.parentNode.offsetWidth || 0) : 0;
+            if (rw > 120) {
+              var c2 = Math.round(Math.max(18, Math.min(46, rw * 0.06)));
+              truck.style.setProperty('--c2', '-' + c2 + 'px');
+              truck.style.setProperty('--c1', '-' + Math.round(c2 * 0.77) + 'px');
+            }
+          } catch (e) { /* تجاهل */ }
+        }
+        if (!animate) {
+          try { void (fill ? fill.offsetWidth : 0); } catch (e) { /* تجاهل */ }
+          if (fill) fill.style.transition = '';
+          if (truck) truck.style.transition = '';
+        }
+      }
+      /* أول ما الشريط يبان: العربية تطلع من أول الطريق وتوصل مكانها بالظبط */
+      if (opt.ride && bannerRodeFor !== orderId && !reduce) {
+        bannerRodeFor = orderId;
+        place(0, false);
+        setTimeout(function () { try { place(pct, true); } catch (e) { /* تجاهل */ } }, 80);
+      } else {
+        place(pct, true);
       }
       if (note) note.innerText = MOB_NOTES[step];
+
+      /* وقت الوصول: أوضح حاجة في الشريط — لو المحل كتبه */
+      var etaEl = el('myOrderEta');
+      if (etaEl) {
+        var etaOk = String(lo3.etaAt || '').trim();
+        if (etaOk) {
+          etaEl.innerHTML = '⏱ هتوصلك: ' + window.dtDay(etaOk);
+          etaEl.style.display = 'block';
+        } else if (stageName === 'تم الشحن') {
+          etaEl.innerHTML = '🚚 شحنتك في الطريق';
+          etaEl.style.display = 'block';
+        } else if (stageName === 'تم التسليم') {
+          etaEl.innerHTML = '✅ تم التسليم';
+          etaEl.style.display = 'block';
+        } else {
+          etaEl.innerHTML = '⏳ بنجهّز طلبك';
+          etaEl.style.display = 'block';
+        }
+      }
 
       // العميل بيعرف إنه استلم بنفسه — الزرار بيظهر بس لما الشحنة تكون في الطريق
       var cbtn = el('myOrderConfirm');
@@ -4112,8 +4262,9 @@ var LOCAL_IMAGES = [
     try { pinStrips(); } catch (e) { /* تجاهل */ }
 
     if (bannerStepShown === null || target <= bannerStepShown) {
+      var firstShow = (bannerStepShown === null);
       bannerStepShown = target;
-      paint(target);
+      paint(target, { ride: firstShow });
       return;
     }
     // حركة تشويق: نعدّي على المحطات اللي فاتت واحدة واحدة
@@ -4560,6 +4711,7 @@ var LOCAL_IMAGES = [
             last.status = res.status;
             try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(last)); } catch (e) { /* تجاهل */ }
           }
+          try { rememberOrderTimes(res); } catch (e) { /* تجاهل */ }
           renderBanner(res.orderId, res.status);
           return;
         }
@@ -5113,7 +5265,7 @@ var LOCAL_IMAGES = [
     var m = el('addToModal');
     if (m) m.style.display = 'none';
     pendingSubmit = null;
-    postNewOrder(p.order, p.href);
+    postNewOrder(p.order, p.href, { keepNumbers: !p.href });
   };
 
   window.chooseAddTo = function () {
@@ -5123,6 +5275,8 @@ var LOCAL_IMAGES = [
     if (m) m.style.display = 'none';
     submitting = true;
     pendingHref = p.href;
+    var msgSnap2 = '';
+    try { msgSnap2 = buildInvoiceMessage(''); } catch (e) { /* تجاهل */ }
     showSending(true);
     postJson({
       action: 'addToOrder',
@@ -5143,6 +5297,17 @@ var LOCAL_IMAGES = [
         try { if (window.JannaCart && window.JannaCart.clearAfterOrder) window.JannaCart.clearAfterOrder(); } catch (e) { /* تجاهل */ }
         var mergedHref = withOrderNumber(p.href, res.orderId);
         pendingHref = mergedHref;
+        if (!p.href) {
+          regOrder = {
+            id: String(res.orderId),
+            status: res.status || '',
+            msgBase: msgSnap2 || (function () { try { return localStorage.getItem('currentInvoiceMessage') || ''; } catch (e) { return ''; } })(),
+            sentTo: ''
+          };
+          window.__regOrder = regOrder;
+          showRegisteredNumber(regOrder.id);
+          return;
+        }
         showConfirm({ ok: true, orderId: res.orderId, status: res.status });
         if (pendingHref) { try { window.location.href = pendingHref; } catch (e) { /* تجاهل */ } }
         return;
@@ -5150,6 +5315,11 @@ var LOCAL_IMAGES = [
       if (res && res.error === 'not_open') {
         showToast('الفاتورة دي اتشحنت خلاص — هنسجلها فاتورة جديدة');
         postNewOrder(p.order, p.href);
+        return;
+      }
+      if (!p.href) {
+        regOrder = null; window.__regOrder = null;
+        showToast('مش قادرين نسجل الطلب دلوقتي — اختار رقم وابعت على واتساب وهنسجله');
         return;
       }
       showConfirm({ ok: false, error: (res && res.error) || 'failed' });
@@ -5256,7 +5426,36 @@ var LOCAL_IMAGES = [
     postNewOrder(order, href);
   }
 
-  function postNewOrder(order, href) {
+  /* الطلب اللي اتسجل من «ارسل فاتورتك» قبل ما العميل يختار رقم واتساب:
+     { id, status, msgBase, sentTo } — بيرجع صفر لما مفيش طلب مسجل */
+  var regOrder = null;
+  window.__regOrder = null;
+
+  /* سطر «الفرع» بيتحط بعد سطر العنوان — نفس ترتيب buildInvoiceMessage */
+  function withBranchLine(msg, branch) {
+    var m = String(msg || '');
+    if (!branch) return m;
+    if (/\nالفرع:/.test(m)) return m;
+    return m.replace(/(\nالعنوان:[^\n]*\n)/, '$1الفرع: ' + branch + '\n');
+  }
+
+  /* رقم الطلب بيظهر في نافذة الأرقام نفسها — لو قفلها الرقم فاضل معاه */
+  function showRegisteredNumber(orderId) {
+    var real = validOrderId(orderId) || String(orderId || '');
+    try {
+      var t = document.querySelector('#numbersModal .numbers-title');
+      if (t) t.innerHTML = '✅ طلبك اتسجل — رقم <span dir="ltr">' + escAttr(real) + '</span>';
+    } catch (e) { /* تجاهل */ }
+    setNumbersStatus('طلبك محفوظ برقمه. اختار رقم تبعت عليه الفاتورة على واتساب، ولو قفلت النافذة تقدر تتابع طلبك من «فواتيري» أو «تتبع الطلب».');
+    var m = el('numbersModal');
+    if (m) m.style.display = 'block';
+  }
+
+  function postNewOrder(order, href, opts) {
+    var keepNumbers = !!(opts && opts.keepNumbers);
+    /* نص الفاتورة بيتاخد هنا والسلة لسه مليانة — بعد التسجيل السلة بتتفضى */
+    var msgSnap = '';
+    try { msgSnap = buildInvoiceMessage(''); } catch (e) { /* تجاهل */ }
     submitting = true;
     pendingHref = href;
     showSending(true);
@@ -5271,12 +5470,30 @@ var LOCAL_IMAGES = [
         try { if (window.JannaCart && window.JannaCart.clearAfterOrder) window.JannaCart.clearAfterOrder(); } catch (e) { /* تجاهل */ }
         finalHref = withOrderNumber(href, res.orderId);
         pendingHref = finalHref;
+        if (keepNumbers) {
+          /* اتسجل خلاص: نوري الرقم ونخلي نافذة الأرقام مفتوحة للواتساب (مفيش تحويل) */
+          regOrder = {
+            id: String(res.orderId),
+            status: res.status || '',
+            msgBase: msgSnap || (function () { try { return localStorage.getItem('currentInvoiceMessage') || ''; } catch (e) { return ''; } })(),
+            sentTo: ''
+          };
+          window.__regOrder = regOrder;
+          showRegisteredNumber(regOrder.id);
+          return;
+        }
         showConfirm({ ok: true, orderId: res.orderId, status: res.status });
         /* النوافذ الكبيرة تتقفل على طول — وبعد ما يرجع من واتساب يلاقي نفسه في المنتجات */
         window.__orderJustPlaced = true;
         try { closeNumbersModal(); } catch (e) { /* تجاهل */ }
         try { if (typeof closeTotalModal === 'function') closeTotalModal(); } catch (e) { /* تجاهل */ }
       } else {
+        if (keepNumbers) {
+          /* التسجيل فشل: نسيبه يبعت على واتساب زي الأول، والدوسة على الرقم بتحاول تسجل تاني */
+          regOrder = null; window.__regOrder = null;
+          showToast('مش قادرين نسجل الطلب دلوقتي — اختار رقم وابعت على واتساب وهنسجله');
+          return;
+        }
         showConfirm({ ok: false, error: (res && res.error) || 'failed' });
       }
 
@@ -5284,6 +5501,75 @@ var LOCAL_IMAGES = [
          لو المتصفح منع التحويل، شاشة التأكيد فاضلة ورا وفيها زرار «افتح واتساب». */
       if (pendingHref) { try { window.location.href = pendingHref; } catch (e) { /* تجاهل */ } }
     });
+  }
+
+  /* تسجيل الطلب من «ارسل فاتورتك»: بوابة الدخول + العنوان الأول، وبعدها التسجيل */
+  function regFakeAnchor() {
+    return {
+      click: function () { try { window.__registerOrderNow(); } catch (e) { /* تجاهل */ } },
+      getAttribute: function () { return ''; },
+      setAttribute: function () { /* تجاهل */ }
+    };
+  }
+
+  window.__registerOrderNow = function () {
+    if (submitting) return;
+    if (typeof window.__orderGate === 'function' && !window.__orderGate(regFakeAnchor(), '')) return;
+
+    var items = collectItems();
+    if (!items.length) {
+      if (regOrder && regOrder.id) { showRegisteredNumber(regOrder.id); return; }
+      showToast('السلة فاضية — ضيف منتجات الأول');
+      return;
+    }
+
+    var order = buildOrder(items, '');
+    var prev = getLastOrder();
+    var prevId = prev ? validOrderId(prev.orderId) : '';
+    var prevOpen = !!prevId && !prev.done &&
+      (String(prev.status) === MOB_STEPS[0] || String(prev.status) === MOB_STEPS[1]);
+    if (prevOpen) {
+      pendingSubmit = { order: order, href: '', prevId: prevId };
+      showAddToPrompt(prevId);
+      return;
+    }
+
+    postNewOrder(order, '', { keepNumbers: true });
+  };
+
+  /* العميل دوس على رقم واتساب بعد ما الطلب اتسجل: مفيش تسجيل تاني — بس يبعت الفاتورة */
+  function sendRegisteredOrder(anchor, pickup) {
+    var reg = regOrder;
+    if (!reg || !reg.id) return;
+    var phone = phoneFromWaHref(anchor.getAttribute('href') || '');
+    if (!phone) {
+      /* الزرار نفسه مكتوب فيه الرقم — احتياطي لو اللينك لسه مش مبني */
+      var txt = String(anchor.textContent || '').replace(/[^0-9]/g, '');
+      var m2 = txt.match(/01[0-9]{9}/);
+      if (m2) phone = m2[0];
+    }
+    var msg = reg.msgBase || '';
+    msg = msg ? withBranchLine(msg, pickup) : buildInvoiceMessage(pickup);
+    var href = (typeof window.waHref === 'function') ? window.waHref(phone, msg) : '';
+    if (!href) href = anchor.getAttribute('href') || '';
+    href = withOrderNumber(href, reg.id);
+    /* الفرع والرقم اللي اتبعت عليه — على الطلب المحفوظ على الجهاز */
+    try {
+      var lo = getLastOrder();
+      if (lo && String(lo.orderId) === String(reg.id)) {
+        lo.sentTo = phone;
+        lo.pickup = pickup;
+        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(lo)); } catch (e2) { /* تجاهل */ }
+      }
+    } catch (e) { /* تجاهل */ }
+    regOrder = null;
+    window.__regOrder = null;
+    pendingHref = href;
+    showConfirm({ ok: true, orderId: reg.id, status: reg.status });
+    window.__orderJustPlaced = true;
+    try { closeNumbersModal(); } catch (e) { /* تجاهل */ }
+    try { if (typeof closeTotalModal === 'function') closeTotalModal(); } catch (e) { /* تجاهل */ }
+    try { window.location.href = href; } catch (e) { /* تجاهل */ }
   }
 
   /* سطر حالة تحت عنوان النافذة — أول ما تدوس على رقم بيقول إن الدوسة وصلت */
@@ -5308,6 +5594,11 @@ var LOCAL_IMAGES = [
         if (a.__lastTap && (now - a.__lastTap) < 600) return;
         a.__lastTap = now;
         a.classList.add('pressed');
+        if (regOrder && regOrder.id) {
+          /* الطلب اتسجل من «ارسل فاتورتك» — مفيش تسجيل تاني هنا */
+          sendRegisteredOrder(a, PICKUP_BY_ID[id]);
+          return;
+        }
         setNumbersStatus('⏳ لحظة… بنجهّز طلبك');
         setTimeout(function () {
           a.classList.remove('pressed');
@@ -5527,6 +5818,7 @@ var LOCAL_IMAGES = [
       nodes += '<div class="' + cls + '"><span class="mob-dot">' + dots[i] + '</span><span class="mob-lab">' + labels[i] + '</span></div>';
     }
     var moving = (!p.stopped && pct < 100);
+    var cruising = (moving && st === 'تم الشحن');
     var etaLine = '';
     var etaOk = String((data && data.etaAt) || '').trim();
     if (etaOk) {
@@ -5542,7 +5834,7 @@ var LOCAL_IMAGES = [
       '<div class="mob-rail">' +
         '<div class="mob-fill' + (moving ? ' go' : '') + '" style="width:' + pct + '%"></div>' +
         '<div class="mob-fill-done" style="width:' + passedPct + '%"></div>' +
-        '<div class="mob-truck' + (moving ? ' moving' : '') + '" style="right:' + pct + '%">' + TRUCK_SVG + '</div>' +
+        '<div class="mob-truck' + (moving ? ' moving' : '') + (cruising ? ' cruise' : '') + '" style="right:' + pct + '%">' + TRUCK_SVG + '</div>' +
       '</div>' +
       '<div class="mob-nodes">' + nodes + '</div>' +
       etaLine +
@@ -5642,9 +5934,24 @@ var LOCAL_IMAGES = [
 
     try { renderOrdersList(); } catch (e) { /* تجاهل */ }
     var step = mobStepOf(data.status);
+    var stTrim = String(data.status || '').trim();
+    var isCancelled = (stTrim.indexOf('ملغي') !== -1 || stTrim.indexOf('اتلغي') !== -1);
+    /* المحل قال «تم التسليم» بس العميل لسه ما أكّدش → العربية واقفة قبل «اتسلّم» */
+    if (stTrim === 'تم التسليم' && !String(data.confirmedAt || '').trim()) {
+      step = Math.min(step, 2);
+    }
+    data.__step = step;
+    var askHtml = isCancelled ? '' : trackAskHtml(data);
+    data.__askShown = !!askHtml;
+    window.__trackStep = step;
+    window.__newPct = trackPct(data).pct;
     var html = '<div class="track-card">' +
       (data.customerName ? '<div class="track-hello">أهلاً يا ' + escAttr(data.customerName) + ' 👋</div>' : '') +
-      '<div class="track-order-no">فاتورة رقم <strong>' + escAttr(data.orderId) + '</strong></div>';
+      '<div class="track-order-no">فاتورة رقم <strong>' + escAttr(data.orderId) + '</strong></div>' +
+      /* شريط الحركة أول حاجة: العميل يفتح شحنته ويلاقي العربية ماشية قدامه */
+      (isCancelled
+        ? (cancelNoticeSeen(data.orderId) ? '' : trackCancelNoticeHtml(data.orderId, data.cancelledBy || '', data.cancelledAt || ''))
+        : (trackerMarkup(data) + '<div class="mob-note">' + MOB_NOTES[step] + '</div>'));
 
     // شحنات قبل كده (آخر ١٠ أيام) — كل واحدة زرار فيه التاريخ، واليفتح يشوف رقمها وتفاصيلها
     if (data.recent && data.recent.length >= 1) {
@@ -5695,29 +6002,9 @@ var LOCAL_IMAGES = [
         '</div>';
     }
 
-    var stTrim = String(data.status || '').trim();
-    var isCancelled = (stTrim.indexOf('ملغي') !== -1 || stTrim.indexOf('اتلغي') !== -1);
-    /* المحل قال «تم التسليم» بس العميل لسه ما أكّدش → العربية واقفة قبل «اتسلّم» */
-    if (stTrim === 'تم التسليم' && !String(data.confirmedAt || '').trim()) {
-      step = Math.min(step, 2);
-    }
-    data.__step = step;
-    var askHtml = isCancelled ? '' : trackAskHtml(data);
-    data.__askShown = !!askHtml;
-    window.__trackStep = step;
-    window.__newPct = trackPct(data).pct;
-    if (isCancelled) {
-      /* المحل لغى الشحن: شريط التتبع بيختفي والشريط الأحمر بياخد مكانه بالظبط */
-      if (!cancelNoticeSeen(data.orderId)) {
-        html += trackCancelNoticeHtml(data.orderId, data.cancelledBy || '', data.cancelledAt || '');
-      }
-    } else {
-      html += trackerMarkup(data) +
-        '<div class="mob-note">' + MOB_NOTES[step] + '</div>' +
-        askHtml;
-    }
+    /* «وصلت الشحنة؟» في الآخر — بعد ما شاف حالته وعنوانه */
+    if (!isCancelled) html += askHtml;
 
-    // صورة الطلب: بوليصة شحن أو صورة الفاتورة الورقية — بتظهر بس لو فيه لينك في الشيت
     var wb = waybillSrc(data.waybill);
     if (wb) {
       var isInv = (window.wbKind ? window.wbKind(data.waybill) === 'invoice' : false);
@@ -5820,6 +6107,7 @@ var LOCAL_IMAGES = [
       try { window.__trackSig = trackSignature(res); } catch (e) { /* تجاهل */ }
       renderTrack(res, id);
       if (res && res.ok) {
+        try { rememberOrderTimes(res); } catch (e) { /* تجاهل */ }
         try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
         try { localStorage.setItem('jannaTrackSeen_' + id, ordIdentityKey(name, phone)); } catch (e) { /* تجاهل */ }
         /* الاسم والرقم اللي السيرفر قبلهم = بيانات العميل الصح، نحفظهم عشان المرة الجاية تبقى تلقائية */
@@ -6160,6 +6448,7 @@ var LOCAL_IMAGES = [
         cur.status = res.status;
         if (isCancelStatus(res.status)) cur.done = false;   /* ملغي = شريط أحمر، مش «وصلت» */
         try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cur)); } catch (e) { /* تجاهل */ }
+        try { rememberOrderTimes(res); } catch (e) { /* تجاهل */ }
         renderBanner(res.orderId, res.status);
       } else if (isCancelStatus(res.status)) {
         try { showCancelledBar(res.orderId); } catch (e) { /* تجاهل */ }
@@ -6492,10 +6781,31 @@ var LOCAL_IMAGES = [
 
   /* زرار الإدارة في الهيدر + الزرار العايم: بيظهروا مع بعض وبيختفوا مع بعض */
   function setAdminChrome(on) {
-    var b = el('adminOpenBtn'), f = el('adminFloatBtn');
+    var b = el('adminOpenBtn'), f = el('adminFloatBtn'), bar = el('adminBar');
     if (b) b.style.display = on ? '' : 'none';
-    if (f) f.style.display = on ? 'block' : 'none';
+    /* الشريط الثابت بقى هو المدخل الأساسي — الزرار العايم بيتشال عشان مفيش زحمة */
+    if (f) f.style.display = 'none';
+    if (bar) bar.style.display = on ? 'flex' : 'none';
+    try { document.body.classList.toggle('has-admin-bar', !!on); } catch (e) { /* تجاهل */ }
+    if (on) { try { window.__adminBarSyncBadge(); } catch (e) { /* تجاهل */ } }
   }
+
+  /* أي زرار في الشريط: يفتح لوحة الإدارة على التاب المطلوب */
+  window.adminQuick = function (tab) {
+    try { window.openAdmin(); } catch (e) { /* تجاهل */ }
+    setTimeout(function () {
+      try { if (typeof window.adminTab === 'function') window.adminTab(tab); } catch (e) { /* تجاهل */ }
+    }, 120);
+  };
+
+  /* نفس عدّاد الطلبات الجديدة، على الشريط */
+  window.__adminBarSyncBadge = function () {
+    var src = el('adminNewCount'), dst = el('abNewCount');
+    if (!dst) return;
+    var n = src ? String(src.innerText || '').trim() : '';
+    if (n && src.style.display !== 'none') { dst.innerText = n; dst.style.display = 'inline-flex'; }
+    else { dst.innerText = ''; dst.style.display = 'none'; }
+  };
   window.__setAdminChrome = setAdminChrome;
 
   /* الدخول بباسورد الإدارة (بعد ما السيرفر يتأكد منه) — هو اللي بيظهر «إدارة الطلبات» */
@@ -7110,6 +7420,8 @@ var LOCAL_IMAGES = [
     var orders = Number(c.orders || 0);
     var total = Number(c.total || 0);
     var last = c.lastOrder ? ('آخر طلب ' + custEsc(c.lastOrder)) : 'مفيش طلبات';
+    var created = String(c.created || '').trim();
+    var lastLogin = String(c.lastLogin || '').trim();
     return '<div class="admin-row cust-row">' +
       '<div class="admin-row-head">' +
         '<strong>' + custEsc(c.name || '—') + '</strong>' +
@@ -7119,6 +7431,10 @@ var LOCAL_IMAGES = [
       '<div class="admin-row-details">' +
         '<span>الطلبات: ' + orders + '</span>' +
         '<span>إجمالي المشتريات: ' + total + ' ج</span>' +
+      '</div>' +
+      '<div class="admin-row-details cust-dates">' +
+        '<span>🗓️ سجل: ' + (created ? ('<bdi dir="ltr">' + custEsc(created) + '</bdi>') : 'مش مسجّل') + '</span>' +
+        '<span>👁️ آخر دخول: ' + (lastLogin ? ('<bdi dir="ltr">' + custEsc(lastLogin) + '</bdi>') : 'لسه ما دخلش') + '</span>' +
       '</div>' +
       '<div class="cust-actions">' +
         '<button type="button" class="cust-btn" onclick="adminCustShowPass(' + i + ')">🔑 الباسورد</button>' +
@@ -7154,6 +7470,17 @@ var LOCAL_IMAGES = [
       if (!res || !res.ok) { custListSay(custErrorText(res), true); return; }
       custListSay('');
       custRows = res.customers || [];
+      /* الأحدث تسجيلًا الأول — الشيت بيرجّع آخر صف الأول أصلًا، وده تأكيد بالتاريخ */
+      try {
+        custRows = custRows.slice().sort(function (a, b) {
+          var ta = String((a && a.created) || '').trim();
+          var tb = String((b && b.created) || '').trim();
+          if (!ta && !tb) return 0;
+          if (!ta) return 1;
+          if (!tb) return -1;
+          return tb.localeCompare(ta, 'ar');
+        });
+      } catch (e) { /* تجاهل */ }
       custArmed = -1;
       renderCustomers();
     });
@@ -7602,6 +7929,7 @@ var LOCAL_IMAGES = [
       if (n > 0) { x.innerText = String(n); x.style.display = 'inline-block'; }
       else { x.innerText = ''; x.style.display = 'none'; }
     });
+    try { if (window.__adminBarSyncBadge) window.__adminBarSyncBadge(); } catch (e) { /* تجاهل */ }
   }
 
   // الرقم بيفضل معروض بعد ما الصفحة تتقفل وتتفتح، لحد ما الإدارة تفتح الطلبات تاني
@@ -10361,7 +10689,19 @@ window.pickChoose = function (mode) {
         return;
       }
       var e = res && res.error;
-      if (e === 'phone_taken' || e === 'exists') { hint('الرقم ده مسجل قبل كده — جرّب «تسجيل دخول»'); return; }
+      if (e === 'phone_taken' || e === 'exists') {
+        /* الرقم عنده حساب بالفعل: منعملش حساب تاني ولا نغيّر باسورد حد */
+        var h = el('cpHint');
+        var waUrl = '';
+        try { waUrl = window.__forgotWaUrl ? window.__forgotWaUrl() : ''; } catch (e2) { waUrl = ''; }
+        if (h) {
+          h.innerHTML = 'الرقم ده عنده حساب عندنا بالفعل.<br>لو نسيت كلمة السر، كلم الدعم وهو يساعدك.' +
+            (waUrl ? ('<br><a href="' + waUrl + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:#25d366;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none">💬 كلم الدعم على واتساب</a>') : '');
+        } else {
+          hint('الرقم ده عنده حساب بالفعل — كلم الدعم لو نسيت كلمة السر');
+        }
+        return;
+      }
       if (e === 'bad_phone') { hint('رقم الموبايل ١١ رقم ويبدأ بـ 01'); return; }
       if (e === 'short_password') { hint('الباسورد ٤ حروف أو أرقام على الأقل'); return; }
       hint('مش قادر أسجّلك دلوقتي — جرّب تاني');
@@ -10386,7 +10726,18 @@ window.pickChoose = function (mode) {
       var e = res && res.error;
       if (e === 'admin_locked' || e === 'admin_pass_unset') { hint(window.__adminErrorText(res)); return; }
       if (e === 'bad_password') { hint('الباسورد غلط'); return; }
-      if (e === 'not_found' || e === 'no_password') { hint('مفيش حساب بالرقم ده — اعمل «تسجيل جديد»'); return; }
+      if (e === 'not_found' || e === 'no_password') {
+        var h2 = el('cpHint');
+        var wa2 = '';
+        try { wa2 = window.__forgotWaUrl ? window.__forgotWaUrl() : ''; } catch (e3) { wa2 = ''; }
+        if (h2) {
+          h2.innerHTML = 'مفيش حساب بالرقم ده — تقدر تعمل «تسجيل جديد».<br>ولو كنت مسجل قبل كده وكلمة السر ضاعت، كلم الدعم.' +
+            (wa2 ? ('<br><a href="' + wa2 + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:#25d366;color:#fff;border-radius:999px;padding:8px 14px;font-weight:800;text-decoration:none">💬 كلم الدعم على واتساب</a>') : '');
+        } else {
+          hint('مفيش حساب بالرقم ده — اعمل «تسجيل جديد»');
+        }
+        return;
+      }
       hint('مش قادر أوصل للسيرفر — جرّب تاني');
     });
   };
