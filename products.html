@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-32';
+  window.JANNA_BUILD = '2026-12-11-33';
 </script>
 <style>
 /* ============================================================
@@ -1489,6 +1489,23 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .admin-view-btn{margin-inline-start:auto;padding:5px 12px;border-radius:999px;border:1.5px solid #d9cdf3;background:#fff;color:#5b3fa8;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
 .admin-view-btn.on{background:#f2ecfd;}
 .admin-row-more{max-height:56vh;overflow:auto;margin:2px 0 0;padding:10px 12px;border:1px solid #ece6f7;border-radius:12px;background:#fcfaff;}
+/* أدوات الشحنة ظاهرة تحت كل صف — مضغوطة عشان الصف يفضل مقروء */
+.admin-tools{margin:8px 0 0;padding:8px 10px 9px;border:1px solid #ece6f7;border-radius:12px;background:#fcfaff;display:flex;flex-direction:column;gap:6px;}
+.admin-tools .admin-row-details{margin:0;font-size:11.5px;gap:4px 12px;color:#6a5c82;}
+.admin-tools .admin-row-line{margin:0;gap:7px;flex-wrap:wrap;}
+.admin-tools .admin-row-line>label{font-size:11.5px;font-weight:900;color:#6a5c82;flex:0 0 auto;}
+.admin-tools .admin-status{padding:6px 9px;border-radius:9px;font-size:13px;flex:0 1 170px;}
+.admin-tools .admin-waybill{flex:1 1 200px;min-width:150px;padding:7px 10px;border-radius:9px;font-size:12.5px;}
+.admin-tools .admin-eta-line{flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px;}
+.admin-tools .admin-eta-pick{flex:0 1 auto;min-width:265px;width:auto;flex-wrap:nowrap;height:40px;}
+.admin-tools .admin-eta-pick select{height:40px;padding:0 5px;border-radius:9px;box-sizing:border-box;}
+.admin-tools .admin-eta-dwrap{padding:0 9px;flex:1 1 120px;min-width:105px;height:40px;align-self:center;box-sizing:border-box;}
+.admin-tools .admin-eta-datefmt{font-size:12px;}
+.admin-tools .admin-eta-chips{margin:0;gap:5px;flex:0 0 auto;}
+.admin-tools .admin-eta-chips button{padding:5px 8px;font-size:11px;border-radius:8px;}
+.admin-tools .admin-row-actions{gap:6px;margin:0;}
+.admin-tools .admin-row-actions button{padding:6px 9px;font-size:11px;border-radius:9px;}
+.admin-row-more .admin-invoice-report{margin:0;}
 .admin-invoice-report{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fbf9ff;border:1px solid #ece6f7;}
 .admin-invoice-report .air-title{font-size:11.5px;font-weight:900;color:#6a5c82;margin:0 0 6px;}
 .admin-row-total-line{font-size:13px;font-weight:900;color:#2f2350;margin:0 0 8px;}
@@ -7319,11 +7336,9 @@ var LOCAL_IMAGES = [
           '<button type="button" class="admin-view-btn' + (isOpen ? ' on' : '') + '" onclick="toggleAdminRow(\'' + escAttr(o.orderId) + '\', this)">' +
             (isOpen ? '✕ إخفاء' : '👁️ عرض') + '</button>' +
         '</div>' +
-        /* الصف الافتراضي مختصر: ملخص بس. تقرير الفاتورة وأدوات التحكم وراء «عرض»
-           في كارت مقيّد (max-height + سكرول داخلي) — مش بيملّوا الصفحة */
-        '<div class="admin-row-more" style="display:' + (isOpen ? 'block' : 'none') + '">' +
-        (o.items ? '<div class="admin-invoice-report"><div class="air-title">🧾 تقرير الفاتورة</div>' +
-          adminItemsHtml(o.items, o.finalTotal) + '</div>' : '') +
+        /* الأدوات ظاهرة تحت كل شحنة على طول — مش محتاجة «عرض»:
+           الحالة، الوصول المتوقع، لينك البوليصة، والأزرار. «عرض» بقى لتقرير الفاتورة بس. */
+        '<div class="admin-tools">' +
         '<div class="admin-row-details">' +
           (o.delivery ? '<span>🏪 الفرع: ' + escAttr(o.delivery) + '</span>' : '') +
           (o.shipping ? '<span>شحن ' + Number(o.shipping || 0).toFixed(2) + ' ج</span>' : '') +
@@ -7334,19 +7349,17 @@ var LOCAL_IMAGES = [
           '<select class="admin-status">' + opts + '</select>' +
           '<span class="admin-wb-badge' + (o.hasWaybill ? '' : ' empty') + '">' +
             (o.hasWaybill ? ((window.wbKind && window.wbKind(o.waybill) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة') : 'مفيش صورة') + '</span>' +
+          '<input class="admin-waybill" type="url" inputmode="url" placeholder="لينك صورة البوليصة (اختياري)" value="' + escAttr(o.waybill || '') + '">' +
         '</div>' +
         '<div class="admin-row-line admin-eta-line">' +
           '<label>الوصول المتوقع</label>' +
           adminEtaPickerHtml(o) +
-        '</div>' +
-        '<div class="admin-eta-chips">' +
-          '<button type="button" onclick="adminEtaChip(this,0)">النهاردة</button>' +
-          '<button type="button" onclick="adminEtaChip(this,1)">بكرة</button>' +
-          '<button type="button" onclick="adminEtaChip(this,2)">بعد يومين</button>' +
-          (o.etaAt ? '<button type="button" onclick="adminEtaChip(this,-1)">مسح الوقت</button>' : '') +
-        '</div>' +
-        '<div class="admin-row-line">' +
-          '<input class="admin-waybill" type="url" inputmode="url" placeholder="لينك صورة البوليصة (اختياري)" value="' + escAttr(o.waybill || '') + '">' +
+          '<div class="admin-eta-chips">' +
+            '<button type="button" onclick="adminEtaChip(this,0)">النهاردة</button>' +
+            '<button type="button" onclick="adminEtaChip(this,1)">بكرة</button>' +
+            '<button type="button" onclick="adminEtaChip(this,2)">بعد يومين</button>' +
+            (o.etaAt ? '<button type="button" onclick="adminEtaChip(this,-1)">مسح الوقت</button>' : '') +
+          '</div>' +
         '</div>' +
         '<div class="admin-row-actions">' +
           '<button type="button" class="admin-ask-btn" onclick="adminAskCustomer(\'' + escAttr(o.orderId) + '\', this)">❓ اسأل العميل استلم ولا لسه</button>' +
@@ -7357,6 +7370,11 @@ var LOCAL_IMAGES = [
           '<button type="button" class="admin-del admin-del-quiet" onclick="adminDeleteOrder(\'' + escAttr(o.orderId) + '\')">🗑️ مسح</button>' +
           '<span class="admin-row-msg"></span>' +
         '</div>' +
+        '</div>' +
+        /* «عرض» = تقرير الفاتورة بس، في كارت مقيّد */
+        '<div class="admin-row-more" style="display:' + (isOpen ? 'block' : 'none') + '">' +
+        (o.items ? '<div class="admin-invoice-report"><div class="air-title">🧾 تقرير الفاتورة</div>' +
+          adminItemsHtml(o.items, o.finalTotal) + '</div>' : '') +
         '</div>' +
       '</div>';
     });
