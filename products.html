@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-43';
+  window.JANNA_BUILD = '2026-12-11-44';
 </script>
 <style>
 /* ============================================================
@@ -2933,7 +2933,7 @@ function forceUpdate() {
 function showTotal() {
     if (!pricesVisible) {
         showPasswordModal();
-        showToast('يجب إدخال كلمة السر أولاً لعرض الفاتورة');
+        showToast('الأسعار والفاتورة محتاجة كلمة السر من المحل');
         return;
     }
     
@@ -6568,6 +6568,25 @@ var LOCAL_IMAGES = [
       }
     } catch (e) { window.prompt('انسخ اللينك:', url); }
   };
+
+  /* من الشريط السفلي في الرئيسية: ?search=1 يفتح البحث و?cart=1 يفتح السلة */
+  (function openFromQuery() {
+    var q = String(location.search || '');
+    var wantSearch = /[?&]search=1/.test(q);
+    var wantCart = /[?&]cart=1/.test(q);
+    if (!wantSearch && !wantCart) return;
+    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) { /* تجاهل */ }
+    setTimeout(function () {
+      try {
+        if (wantSearch && typeof window.toggleSearchBar === 'function') {
+          window.toggleSearchBar();
+          var inp = document.getElementById('searchInput');
+          if (inp) { try { inp.focus(); } catch (e) { /* تجاهل */ } }
+        }
+        if (wantCart && typeof window.showTotal === 'function') window.showTotal();
+      } catch (e) { /* تجاهل */ }
+    }, wantCart ? 1400 : 700);
+  })();
 
   (function openInvoiceFromLink() {
     var q = location.search || '';
