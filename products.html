@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-03';
+  window.JANNA_BUILD = '2026-12-11-09';
 </script>
 <style>
 /* ============================================================
@@ -870,7 +870,7 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .track-orders .to-meta{color:#7a7190;font-size:11px;}
 .track-orders .to-status{color:#1b8a4b;font-weight:800;font-size:11.5px;}
 .track-orders .to-side{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto;}
-.track-orders .to-total{font-weight:900;color:#c2185b;font-size:12.5px;}
+.track-orders .to-total{font-weight:900;color:#c2185b;font-size:11.5px;white-space:nowrap;}
 .track-orders .to-btn{border:0;background:#8a2be2;color:#fff;font-family:inherit;font-weight:900;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;}
 /* الشريط المتحرك */
 .mob-fill{transition:width 1.2s linear;}
@@ -919,6 +919,8 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .admin-summary .as-done.off{background:#e8f1ea;color:#2e7d32;}
 .admin-cust-badge{display:inline-block;margin:0 0 8px;font-size:11.5px;font-weight:900;color:#1b7f3b;background:#e8f7ec;border:1px solid #bfe6c9;border-radius:999px;padding:4px 10px;}
 .admin-row.delivered{box-shadow:inset 3px 0 0 #2e7d32;}
+.admin-ask-btn{border:0;background:#eef3ff;color:#26418f;font-family:inherit;font-weight:900;font-size:12px;padding:9px 12px;border-radius:10px;cursor:pointer;}
+.admin-ask-btn.done{background:#e8f7ec;color:#1b7f3b;}
 .admin-row{border:1px solid #eee3fb;border-radius:14px;padding:10px;margin-bottom:10px;background:#fcfaff;}
 .admin-row-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#4a3d63;margin-bottom:8px;}
 .admin-row-head strong{color:#8a2be2;font-size:15px;}
@@ -1354,7 +1356,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-item-line{font-size:12px;font-weight:700;color:#3b2b52;line-height:1.6;}
 .track-hello{margin:-2px 0 8px;font-size:13px;font-weight:900;color:#0b7a56;background:#e6f7f0;border-radius:10px;padding:7px 10px;text-align:center;}
 .track-items-total{margin-top:6px;padding-top:6px;border-top:1px dashed #e3d7f5;font-size:12.5px;font-weight:900;color:#8a2be2;}
-body.hide-price .track-items-total{display:none !important;}
+/* مبلغ الشحنة بيظهر لصاحب الطلب — التتبع نفسه محتاج اسم ورقم وباسورد */
 .mob-state{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:#f3ecff;color:#6b2fb3;white-space:nowrap;}
 .mob-state.s0{background:#fff4d6;color:#8a5a00;}
 .mob-state.s1{background:#e8f2ff;color:#1554a3;}
@@ -1536,7 +1538,7 @@ body.hide-price .track-items-total{display:none !important;}
   <div class="mob-head">
     <span class="mob-title">📦 فاتورتك رقم <strong id="myOrderNo"></strong></span>
     <span class="mob-state" id="myOrderStatus">قيد التجهيز</span>
-    <button class="my-order-btn" onclick="openTrackModal()">التفاصيل</button>
+    <button class="my-order-btn" onclick="openTrackModal()">تفاصيل الشحنة والبوليسة</button>
   </div>
   <div class="mob-meta" id="myOrderMeta"></div>
   <div class="mob-track">
@@ -5174,8 +5176,7 @@ var LOCAL_IMAGES = [
     var moving = (!p.stopped && pct < 100);
     var etaLine = '';
     if (st === 'تم الشحن' && data.etaAt) {
-      var etaD = new Date(String(data.etaAt).replace(' ', 'T') + ':00');
-      var etaTxt = (window.cairoDateLabel && !isNaN(etaD.getTime())) ? window.cairoDateLabel(etaD) : String(data.etaAt);
+      var etaTxt = window.arStamp ? window.arStamp(data.etaAt) : String(data.etaAt);
       etaLine = '<div class="mob-eta">🚚 متوقع يوصلك: ' + escAttr(etaTxt) +
         '<small>الشريط بيتحرك على الوقت ده لحد ما يوصلك</small></div>';
     } else if (st === 'تم الشحن') {
@@ -5197,14 +5198,23 @@ var LOCAL_IMAGES = [
   function trackAskHtml(data) {
     if (String(data.status || '').trim() !== 'تم الشحن') return '';
     var p = trackPct(data);
-    if (p.pct < 95) return '';
     var id = String(data.orderId || '');
+    var nowMs = cairoNowMs();
+    var shipMs = stampToMs(data.shippedAt);
+    var askMs = stampToMs(data.askAt);
+    var DAY = 24 * 60 * 60 * 1000;
+    /* يظهر لو: المحل طلبه بنفسه · أو الشريط قرب (٩٥٪) · أو عدّى ٢٤ ساعة من الشحن (حتى لو مفيش وقت وصول) */
+    var autoDue = (p.pct >= 95) || (shipMs && (nowMs - shipMs) >= DAY);
+    var manualDue = !!(askMs && (!shipMs || askMs >= shipMs));
+    if (!autoDue && !manualDue) return '';
     var key = 'jannaEtaAsk_' + id;
     var snoozed = 0;
     try { snoozed = Number(localStorage.getItem(key) || 0) || 0; } catch (e) { snoozed = 0; }
     /* مفيش رقم مكتب شحن في الكود — بيانات المكتب جوه صورة البوليصة نفسها */
     var contact = '<div class="track-ask-note">انظر في صورة البوليصة في تفاصيل الشحنة وتواصل مع مكتب الشحن</div>';
-    if (snoozed && (Date.now() - snoozed) < 12 * 3600 * 1000) {
+    /* بعد «لسه» بنسكت ١٢ ساعة — إلا لو المحل طلب السؤال تاني بعد السكوت ده */
+    var manualNewer = !!(askMs && snoozed && askMs > snoozed);
+    if (snoozed && !manualNewer && (Date.now() - snoozed) < 12 * 3600 * 1000) {
       return '<div class="track-ask">' +
         '<div class="track-ask-q">الشحنة في الطريق ليك</div>' +
         (window.__lastTrack && window.__lastTrack.waybill ? '<div class="track-ask-note">صورة الشحنة فوق 👆</div>' : '') +
@@ -5238,7 +5248,9 @@ var LOCAL_IMAGES = [
     var today = Date.UTC(tp.y, tp.mo - 1, tp.d);
     var that = Date.UTC(y, mo, d);
     var diff = Math.round((today - that) / 86400000);
-    var full = d + ' ' + (AR_MONTHS[mo] || '') + ' ' + y;   /* ١٠ ديسمبر ٢٠٢٦ */
+    var full = (window.arDigits ? window.arDigits(d) : d) + ' ' +
+      ((window.arMonths && window.arMonths[mo]) || AR_MONTHS[mo] || '') + ' ' +
+      (window.arDigits ? window.arDigits(y) : y);   /* ١٠ ديسمبر ٢٠٢٦ */
     if (diff === 0) return 'النهاردة · ' + full;
     if (diff === 1) return 'امبارح · ' + full;
     return full;
@@ -5289,7 +5301,7 @@ var LOCAL_IMAGES = [
       html += '<div class="track-items">' +
         '<div class="track-items-title">📦 فاتورتك</div>' +
         lines.map(function (ln) { return '<div class="track-item-line">' + escAttr(ln) + '</div>'; }).join('') +
-        (data.finalTotal ? '<div class="track-items-total">الإجمالي: ' + escAttr(formatPrice(data.finalTotal)) + ' ج</div>' : '') +
+        (data.finalTotal ? '<div class="track-items-total">مبلغ الشحنة: ' + escAttr(window.arMoney ? window.arMoney(data.finalTotal) : (formatPrice(data.finalTotal) + ' ج')) + '</div>' : '') +
         '</div>';
     }
 
@@ -5306,6 +5318,7 @@ var LOCAL_IMAGES = [
 
     var askHtml = trackAskHtml(data);
     data.__askShown = !!askHtml;
+    window.__newPct = trackPct(data).pct;
     html += trackerMarkup(data) +
       '<div class="mob-note">' + MOB_NOTES[step] + '</div>' +
       askHtml;
@@ -5335,7 +5348,22 @@ var LOCAL_IMAGES = [
     }
 
     html += '</div>';
+    var fromPct = window.__prevPct;
+    if (fromPct != null && Math.abs(fromPct - window.__newPct) > 0.5) {
+      /* بنرسم الشريط على مكانه القديم وبعدين نحرّكه للمكان الجديد — حركة واضحة مش نقلة */
+      html = html.replace('class="mob-fill go" style="width:' + window.__newPct + '%"',
+                          'class="mob-fill go" style="width:' + fromPct + '%"');
+    }
     box.innerHTML = html;
+    if (fromPct != null && Math.abs(fromPct - window.__newPct) > 0.5) {
+      var fillEl = box.querySelector('.mob-fill');
+      var truckEl = box.querySelector('.mob-truck');
+      requestAnimationFrame(function () {
+        if (fillEl) fillEl.style.width = window.__newPct + '%';
+        if (truckEl) truckEl.style.right = window.__newPct + '%';
+      });
+    }
+    window.__prevPct = window.__newPct;
   }
 
   function savedCustomer() {
@@ -5637,7 +5665,7 @@ var LOCAL_IMAGES = [
       if (!o) return '';
       var id = String(o.orderId == null ? '' : o.orderId).replace(/[^0-9]/g, '');
       if (!id) return '';
-      var when = String(o.at || '').slice(0, 16);
+      var when = (window.arStamp && o.at) ? window.arStamp(o.at) : String(o.at || '').slice(0, 16);
       var tot = Number(o.finalTotal != null ? o.finalTotal : (o.total || 0));
       return '<div class="to-row">' +
         '<div class="to-main">' +
@@ -5646,7 +5674,7 @@ var LOCAL_IMAGES = [
           '<span class="to-status">' + escAttr(String(o.status || 'قيد التجهيز')) + '</span>' +
         '</div>' +
         '<div class="to-side">' +
-          '<span class="to-total">' + escAttr(tot.toFixed(2)) + ' ج</span>' +
+          '<span class="to-total">مبلغ الشحنة: ' + escAttr(window.arMoney ? window.arMoney(tot) : (tot.toFixed(2) + ' ج')) + '</span>' +
           '<button type="button" class="to-btn" onclick="doTrack(\'' + escAttr(id) + '\', false)">عرض</button>' +
         '</div>' +
       '</div>';
@@ -5720,6 +5748,19 @@ var LOCAL_IMAGES = [
     if (fill) fill.style.width = p.pct + '%';
     if (truck) { truck.style.right = p.pct + '%'; truck.className = 'mob-truck' + ((!p.stopped && p.pct < 100) ? ' moving' : ''); }
   }
+
+  function trackVisibleRefresh() {
+    var m = el('trackModal');
+    if (!m || m.style.display === 'none') return;
+    var d = window.__lastTrack;
+    if (d && d.orderId) { try { doTrack(d.orderId, true); } catch (e) { /* تجاهل */ } }
+  }
+  window.__trackVisibleRefresh = trackVisibleRefresh;
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) trackVisibleRefresh();
+    });
+  } catch (e) { /* تجاهل */ }
 
   function startTrackTicker() {
     stopTrackTicker();
@@ -6908,10 +6949,10 @@ var LOCAL_IMAGES = [
           '<span class="admin-row-name">' + escAttr(o.customerName || 'بدون اسم') +
             (o.customerPhone ? ' <a class="admin-row-phone admin-wa" dir="ltr" href="' + escAttr(waLink(o.customerPhone)) + '" target="_blank" rel="noopener">· ' + escAttr(o.customerPhone) + ' 💬</a>' : '') +
           '</span>' +
-          '<span class="admin-row-date" dir="ltr" style="unicode-bidi:isolate;">' + escAttr(o.createdAt) + '</span>' +
+          '<span class="admin-row-date">' + escAttr(window.arStamp ? window.arStamp(o.createdAt) : o.createdAt) + '</span>' +
           '<span class="admin-row-total">' + Number(o.finalTotal || 0).toFixed(2) + ' ج</span>' +
         '</div>' +
-        (o.confirmedAt ? '<div class="admin-cust-badge">✅ العميل أكّد الاستلام — ' + escAttr(o.confirmedAt) + '</div>' : '') +
+        (o.confirmedAt ? '<div class="admin-cust-badge">✅ العميل أكّد الاستلام — ' + escAttr(window.arStamp ? window.arStamp(o.confirmedAt) : o.confirmedAt) + '</div>' : '') +
         '<div class="admin-row-chiprow">' + statusChipHtml(o.status) +
           (window.isPickupAddr && window.isPickupAddr(o.address) ? '<span class="admin-pick-chip">🏪 استلام</span>' : '') +
         '</div>' +
@@ -6928,8 +6969,8 @@ var LOCAL_IMAGES = [
         '</div>' +
         '<div class="admin-row-line admin-eta-line">' +
           '<label>الوصول المتوقع</label>' +
-          '<input class="admin-eta" type="text" placeholder="وقت الوصول (فاضي = مفيش وعد)" value="' + escAttr(o.etaAt || '') + '">' +
-          '<input class="admin-eta-time" type="time" value="' + escAttr(String(o.etaAt || '').slice(11, 16)) + '">' +
+          '<input class="admin-eta" type="text" inputmode="text" placeholder="اكتب زي: بكرة ٦ م — أو سيبها فاضية" ' +
+            'value="' + escAttr(o.etaAt ? (window.arStamp ? window.arStamp(o.etaAt) : o.etaAt) : '') + '">' +
         '</div>' +
         '<div class="admin-eta-chips">' +
           '<button type="button" onclick="adminEtaChip(this,0)">النهاردة</button>' +
@@ -6941,6 +6982,7 @@ var LOCAL_IMAGES = [
           '<input class="admin-waybill" type="url" inputmode="url" placeholder="لينك صورة البوليصة (اختياري)" value="' + escAttr(o.waybill || '') + '">' +
         '</div>' +
         '<div class="admin-row-actions">' +
+          '<button type="button" class="admin-ask-btn" onclick="adminAskCustomer(\'' + escAttr(o.orderId) + '\', this)">❓ اسأل العميل استلم ولا لسه</button>' +
           '<button type="button" class="admin-wa-btn" onclick="adminWa(\'' + escAttr(o.orderId) + '\')">💬 بلّغ العميل واتساب</button>' +
           '<button type="button" class="admin-cam" onclick="adminPhotoWaybill(\'' + escAttr(o.orderId) + '\')">📷 صوّر البوليصة</button>' +
           '<button type="button" class="admin-save" onclick="adminSave(\'' + escAttr(o.orderId) + '\')">حفظ</button>' +
@@ -7038,19 +7080,96 @@ var LOCAL_IMAGES = [
     });
   }
 
+  function toLatinDigits(v) {
+    var map = { '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9', '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4', '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9' };
+    return String(v == null ? '' : v).replace(/[٠-٩۰-۹]/g, function (d) { return map[d] || d; });
+  }
+
+  /* بيحوّل اللي المحل بيكتبه لوقت واضح: «بكرة ٦ م» · «النهاردة ٨ مساءً» · «بعد يومين ١٠ ص» · «2026-12-12 18:00» · «١٢ ديسمبر ٢٠٢٦، ٦:٠٠ م»
+     بيرجّع '' لو الحقل فاضي (يعني مفيش وعد بوقت)، وnull لو مش فاهم النص */
+  window.parseEtaInput = function (raw) {
+    var t = toLatinDigits(raw).trim();
+    if (!t) return '';
+    t = t.replace(/[،,]/g, ' ').replace(/\s+/g, ' ').trim();
+
+    var y = null, mo = null, d = null, hh = null, mi = 0;
+    var rest = t;
+
+    var mIso = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (mIso) {
+      y = Number(mIso[1]); mo = Number(mIso[2]); d = Number(mIso[3]);
+      if (mIso[4] != null) { hh = Number(mIso[4]); mi = Number(mIso[5] || 0); }
+      rest = t.replace(mIso[0], ' ');
+    } else {
+      var months = window.arMonths || [];
+      var mDmy = t.match(/(\d{1,2})\s+([\u0600-\u06FF]+)\s+(\d{4})/);
+      if (mDmy) {
+        d = Number(mDmy[1]); y = Number(mDmy[3]);
+        var nm = mDmy[2];
+        for (var i = 0; i < months.length; i++) { if (nm.indexOf(months[i]) !== -1) { mo = i + 1; break; } }
+        rest = t.replace(mDmy[0], ' ');
+      } else {
+        var mSlash = t.match(/(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{2,4}))?/);
+        if (mSlash) {
+          d = Number(mSlash[1]); mo = Number(mSlash[2]);
+          y = mSlash[3] ? (Number(mSlash[3]) < 100 ? 2000 + Number(mSlash[3]) : Number(mSlash[3])) : null;
+          rest = t.replace(mSlash[0], ' ');
+        }
+      }
+    }
+
+    /* اليوم بالنسبة للنهاردة */
+    var offset = null;
+    if (/بعد\s*بكرة/.test(t)) offset = 2;
+    else if (/بعد\s*يومين/.test(t)) offset = 2;
+    else if (/بكرة|غدا|غداً|غدًا/.test(t)) offset = 1;
+    else if (/النهاردة|اليوم|دلوقتي/.test(t)) offset = 0;
+    else {
+      var mN = t.match(/بعد\s*(\d+)\s*(يوم|أيام|ايام)/);
+      if (mN) offset = Number(mN[1]);
+    }
+
+    /* الوقت — بعد ما شيلنا التاريخ من النص */
+    var mT = rest.match(/(\d{1,2})(?::(\d{2}))?\s*(ص|صباح|صباحا|صباحاً|م|مساء|مساءً|am|pm)?/i);
+    if (mT) {
+      var h = Number(mT[1]), m2 = Number(mT[2] || 0), ap = String(mT[3] || '').toLowerCase();
+      if (h <= 23 && m2 < 60) {
+        hh = h; mi = m2;
+        if (/^(م|مساء|مساءً|pm)$/.test(ap) && hh < 12) hh += 12;
+        if (/^(ص|صباح|صباحا|صباحاً|am)$/.test(ap) && hh === 12) hh = 0;
+      }
+    }
+
+    var hasDate = !!(d && mo);
+    var hasTime = (hh != null);
+    /* مفيش تاريخ ولا وقت ولا كلمة مفهومة → النص مش مفهوم */
+    if (!hasDate && !hasTime && offset == null) return null;
+
+    var nowParts = window.cairoParts(new Date());
+    var base;
+    if (hasDate) {
+      base = { y: y || nowParts.y, mo: mo, d: d };     /* من غير سنة = السنة الحالية */
+    } else {
+      base = { y: nowParts.y, mo: nowParts.mo, d: nowParts.d };
+      if (offset) {
+        var dt = new Date(Date.UTC(base.y, base.mo - 1, base.d + offset));
+        base = { y: dt.getUTCFullYear(), mo: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+      }
+    }
+    if (hh == null) { hh = 23; mi = 59; }          /* تاريخ بس = آخر اليوم */
+    if (!(base.y >= 2020 && base.y <= 2100 && base.mo >= 1 && base.mo <= 12 && base.d >= 1 && base.d <= 31)) return null;
+    function z(n) { return ('0' + n).slice(-2); }
+    return base.y + '-' + z(base.mo) + '-' + z(base.d) + ' ' + z(hh) + ':' + z(mi);
+  };
+
   /* شرائح وقت الوصول السريعة: النهاردة / بكرة / بعد يومين */
   window.adminEtaChip = function (btn, days) {
     var row = btn && btn.closest ? btn.closest('.admin-row') : null;
     if (!row) return;
     var inp = row.querySelector('.admin-eta');
-    var t = row.querySelector('.admin-eta-time');
     if (!inp) return;
     if (days < 0) { inp.value = ''; return; }
-    var base = new Date(Date.now() + days * 86400000);
-    var p = (window.cairoParts ? window.cairoParts(base) : { y: base.getFullYear(), mo: base.getMonth() + 1, d: base.getDate() });
-    function z(n) { return ('0' + n).slice(-2); }
-    var hhmm = (t && t.value) ? t.value : '18:00';
-    inp.value = p.y + '-' + z(p.mo) + '-' + z(p.d) + ' ' + hhmm;
+    inp.value = (days === 0 ? 'النهاردة' : (days === 1 ? 'بكرة' : 'بعد يومين')) + ' ٦ م';
   };
 
   /* فلتر سريع: يوري طلبات «تم التسليم» بس، وبضغطة تانية يرجع الكل */
@@ -7067,6 +7186,21 @@ var LOCAL_IMAGES = [
     if (btn) btn.className = 'as-done' + (window.__adminOnlyDelivered ? '' : ' off');
   };
 
+  /* المحل بيطلب من العميل يقول استلم ولا لسه — السؤال يظهر له على طول */
+  window.adminAskCustomer = function (orderId, btn) {
+    if (btn) { btn.disabled = true; btn.innerText = '...'; }
+    postJson({ action: 'adminAskCustomer', pass: adminPass, orderId: orderId }).then(function (res) {
+      if (btn) { btn.disabled = false; }
+      if (res && res.ok) {
+        if (btn) { btn.className = 'admin-ask-btn done'; btn.innerText = '✅ سألناه ' + (window.arStamp ? window.arStamp(res.askAt) : res.askAt); }
+        showToast('✅ السؤال ظهر للعميل في «شحناتي»');
+      } else {
+        if (btn) { btn.className = 'admin-ask-btn'; btn.innerText = '❓ اسأل العميل استلم ولا لسه'; }
+        showToast('مش قادرين نبعت السؤال دلوقتي — جرّب تاني');
+      }
+    });
+  };
+
   window.adminSave = function (orderId) {
     var row = document.querySelector('.admin-row[data-id="' + orderId + '"]');
     if (!row) return;
@@ -7076,10 +7210,18 @@ var LOCAL_IMAGES = [
     var btn = row.querySelector('.admin-save');
     if (btn) { btn.disabled = true; btn.innerText = '...'; }
     var etaInp = row.querySelector('.admin-eta');
+    var etaRaw = etaInp ? String(etaInp.value || '').trim() : '';
+    var etaIso = window.parseEtaInput(etaRaw);
+    if (etaIso === null) {
+      if (btn) { btn.disabled = false; btn.innerText = 'حفظ'; }
+      if (msg) { msg.className = 'admin-row-msg bad'; msg.innerText = 'مش فاهم الوقت ده — اكتبه زي: بكرة ٦ م'; }
+      showToast('مش فاهم الوقت ده — اكتبه زي: بكرة ٦ م');
+      return;
+    }
     postJson({
       action: 'adminUpdate', pass: adminPass, orderId: orderId,
       status: sel ? sel.value : '', waybill: wb ? wb.value : '',
-      eta: etaInp ? String(etaInp.value || '').trim() : ''
+      eta: etaIso, etaSet: true
     }).then(function (res) {
       if (btn) { btn.disabled = false; btn.innerText = 'حفظ'; }
       if (res && res.ok && res.order) {
@@ -7098,7 +7240,10 @@ var LOCAL_IMAGES = [
           badge.innerText = res.order.hasWaybill ? ((window.wbKind && window.wbKind(res.order.waybill) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة') : 'مفيش صورة';
         }
         var etaNow = row.querySelector('.admin-eta');
-        if (etaNow && res.order.etaAt != null) etaNow.value = res.order.etaAt || '';
+        if (etaNow && res.order.etaAt != null) {
+          etaNow.value = res.order.etaAt ? (window.arStamp ? window.arStamp(res.order.etaAt) : res.order.etaAt) : '';
+        }
+        if (res && res.etaBad && msg) { msg.className = 'admin-row-msg bad'; msg.innerText = 'الحالة اتحفظت، بس وقت الوصول مش مفهوم'; }
       } else if (msg) {
         msg.className = 'admin-row-msg bad';
         msg.innerText = adminErrorText(res);
@@ -7432,7 +7577,7 @@ window.CAIRO_TZ = 'Africa/Cairo';
 
 /* ===== إعدادات الشريط المتحرك — مكان واحد، بيتغيّر من هنا وبس ===== */
 window.ORDER_DONE_NOTIFY = 'badge';   /* إشعار المحل لما العميل يأكد الاستلام: badge | whatsapp */
-window.TRACK_TICK_MS = 60000;         /* تحديث الشريط كل دقيقة (محليًا + نداء سيرفر واحد) */
+window.TRACK_TICK_MS = 15000;         /* تحديث الشريط كل ١٥ ثانية — والنافذة مفتوحة بس */
 
 window.cairoParts = function (d) {
   /* بنقبل Date أو نص — وأي نص غلط بيرجع «دلوقتي» بدل ما يرمي */
@@ -7452,20 +7597,50 @@ window.cairoParts = function (d) {
 };
 
 /* 11/12/2026 - 01:42 */
-window.cairoDateLabel = function (d) {
-  var p = window.cairoParts(d);
-  function z(n) { return ('0' + n).slice(-2); }
-  return z(p.d) + '/' + z(p.mo) + '/' + p.y + ' - ' + z(p.h) + ':' + z(p.mi);
+/* أرقام عربية-هندية — كل تاريخ بيتعرض للعميل بالأرقام دي */
+window.arDigits = function (v) {
+  var map = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  return String(v == null ? '' : v).replace(/[0-9]/g, function (d) { return map[Number(d)]; });
+};
+window.arMonths = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+/* مبلغ الشحنة بالعربي: ٨٥ ج.م — ولو فيه كسور: ٨٥٫٥٠ ج.م */
+window.arMoney = function (n) {
+  var v = Number(n || 0);
+  if (!isFinite(v)) v = 0;
+  v = Math.round(v * 100) / 100;
+  var txt = (v % 1 === 0) ? String(v) : v.toFixed(2);
+  txt = txt.replace('.', '٫');
+  return window.arDigits(txt) + ' ج.م';
 };
 
-/* 11 ديسمبر 2026، 01:42 ص */
+function _fmtArabic(d, opts) {
+  try {
+    var o = { timeZone: window.CAIRO_TZ };
+    for (var k in opts) o[k] = opts[k];
+    return new Intl.DateTimeFormat('ar-EG', o).format(d);
+  } catch (e) {
+    var p = window.cairoParts(d);
+    return window.arDigits(p.d + '/' + p.mo + '/' + p.y);
+  }
+}
+
+/* ١١‏/١٢‏/٢٠٢٦، ١:٤٢ ص */
+window.cairoDateLabel = function (d) {
+  return _fmtArabic(d || new Date(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
+/* ١١ ديسمبر ٢٠٢٦، ١:٤٢ ص */
 window.cairoLongDate = function (d) {
-  var p = window.cairoParts(d);
-  var months = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
-  var h12 = p.h % 12; if (h12 === 0) h12 = 12;
-  var ampm = p.h < 12 ? 'ص' : 'م';
-  function z(n) { return ('0' + n).slice(-2); }
-  return p.d + ' ' + (months[p.mo - 1] || '') + ' ' + p.y + '، ' + z(h12) + ':' + z(p.mi) + ' ' + ampm;
+  return _fmtArabic(d || new Date(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+};
+
+/* ختم «yyyy-mm-dd HH:mm» (توقيت القاهرة) → نص عربي مقروء */
+window.arStamp = function (v) {
+  var m = String(v == null ? '' : v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (!m) return String(v == null ? '' : v);
+  var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
+  return _fmtArabic(d, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 };
 
 /* تاريخ اليوم بتوقيت القاهرة yyyy-mm-dd */
@@ -8624,8 +8799,10 @@ window.pickChoose = function (mode) {
 
   function arDate(iso) {
     if (!iso) return '';
-    /* التواريخ المخزّنة نص «yyyy-mm-dd HH:mm» بتوقيت القاهرة أصلًا — منعيدش نحوّلها */
-    if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(String(iso))) return String(iso).slice(0, 16);
+    /* التواريخ المخزّنة نص «yyyy-mm-dd HH:mm» بتوقيت القاهرة أصلًا — بتتعرض عربي من غير تحويل */
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(String(iso))) {
+      return (window.arStamp ? window.arStamp(iso) : String(iso).slice(0, 16));
+    }
     var d = new Date(iso);
     if (isNaN(d.getTime())) return String(iso);
     if (typeof window.cairoDateLabel === 'function') return window.cairoDateLabel(d);
