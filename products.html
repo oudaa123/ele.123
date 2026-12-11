@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-09';
+  window.JANNA_BUILD = '2026-12-11-28';
 </script>
 <style>
 /* ============================================================
@@ -679,6 +679,7 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .mob-track{margin:14px 6px 0;}
 .mob-rail{position:relative;height:6px;border-radius:99px;background:#e6dcf7;}
 .mob-fill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:linear-gradient(270deg,#8a2be2,#c2185b);transition:width .55s ease;}
+.mob-fill-done{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:#0f9d58;z-index:2;transition:width 15s linear;}
 .mob-truck{position:absolute;top:-11px;right:0;font-size:19px;line-height:1;transition:right 1.3s cubic-bezier(.34,.02,.3,1);margin-right:-9px;will-change:right,transform;}
 /* العربية بتبان كأنها ماشية على الطريق */
 .mob-truck.moving{animation:truckIdle 1.25s ease-in-out infinite;}
@@ -700,6 +701,22 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .mob-lab{font-size:9.5px;font-weight:800;color:#9a8bb4;}
 .mob-node.cur .mob-lab{color:#c2185b;}
 .mob-node.done .mob-lab{color:#7a5fb0;}
+.mob-node.passed .mob-dot{background:#0f9d58;color:#fff;box-shadow:none;}
+.mob-node.passed .mob-lab{color:#0f9d58;}
+.mob-track.stopped .mob-fill{background:#e6dcf7;}
+.track-cancel-note{margin:0 0 10px;padding:11px 12px;border-radius:12px;background:#fdecea;border:1px solid #f5c2bd;color:#b3261e;font-weight:900;font-size:13px;text-align:center;}
+.track-cancel-note small{display:block;margin-top:4px;font-weight:700;font-size:11.5px;color:#8a4b45;}
+.dt{unicode-bidi:isolate;direction:ltr;}
+.dt-day{font-size:.84em;font-weight:700;color:#8b7aa8;margin-inline-start:4px;}
+.track-cancel-block{margin:14px 0 6px;}
+.track-cancel-notice{display:flex;align-items:flex-start;gap:10px;margin:0;padding:18px 14px;border-radius:14px;background:#fdecea;border:1.5px solid #ef9a94;color:#b3261e;font-weight:900;font-size:13.5px;line-height:1.5;text-align:center;}
+.track-cancel-notice small{display:block;margin-top:6px;font-weight:700;font-size:11.5px;color:#8a4b45;}
+.track-cancel-links{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;}
+.track-cancel-links a{flex:1 1 44%;background:#25d366;color:#fff;border-radius:11px;padding:7px 8px;font-size:11px;font-weight:900;text-decoration:none;line-height:1.4;text-align:center;}
+.track-cancel-links a b{display:block;font-size:10.5px;font-weight:900;opacity:.95;}
+.track-cancel-links a span{display:block;font-size:11.5px;font-weight:900;}
+.track-cancel-notice span{flex:1 1 auto;}
+.track-cancel-notice button{flex:0 0 auto;border:0;background:rgba(179,38,30,.12);color:#b3261e;width:26px;height:26px;border-radius:50%;font-size:14px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;}
 .mob-note{margin-top:9px;font-size:12px;font-weight:800;color:#5b4a7a;text-align:center;}
 .cust-overlay{position:fixed;inset:0;z-index:20000;display:flex;align-items:center;justify-content:center;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);padding:18px;}
 .cust-box{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;box-shadow:0 18px 50px rgba(0,0,0,.25);}
@@ -873,8 +890,8 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .track-orders .to-total{font-weight:900;color:#c2185b;font-size:11.5px;white-space:nowrap;}
 .track-orders .to-btn{border:0;background:#8a2be2;color:#fff;font-family:inherit;font-weight:900;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;}
 /* الشريط المتحرك */
-.mob-fill{transition:width 1.2s linear;}
-.mob-truck{transition:right 1.2s linear;}
+.mob-fill{transition:width 15s linear;}
+.mob-truck{transition:right 15s linear;}
 .mob-eta{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:900;color:#6a1bb0;}
 .mob-eta small{display:block;font-weight:700;color:#7a7190;font-size:11px;margin-top:2px;}
 .track-ask{margin:12px 0 0;padding:12px;border:1px solid #e6d8fb;border-radius:14px;background:#faf7ff;text-align:center;}
@@ -885,7 +902,14 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .track-ask-no{background:#f1e6ff;color:#6a1bb0;}
 .track-ask-note{margin-top:8px;font-size:12px;color:#5d5470;font-weight:800;}
 /* وقت الوصول في صف الأدمن */
-.admin-eta-line input.admin-eta{flex:1 1 auto;min-width:0;}
+.admin-eta-line{flex-direction:column;align-items:stretch;gap:6px;}
+.admin-eta-pick{display:flex;align-items:center;gap:6px;width:100%;flex-wrap:wrap;}
+.admin-eta-pick input.admin-eta-date{flex:1 1 150px;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
+.admin-eta-pick select{flex:0 0 auto;padding:10px 8px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
+.admin-eta-pick .eta-colon{font-weight:900;color:#6a5c82;}
+.admin-eta-pick .admin-eta-datefmt{font-weight:900;font-size:12.5px;color:#6a1bb0;background:#f3e9ff;border-radius:8px;padding:7px 9px;white-space:nowrap;}
+.admin-eta-line label{min-width:0;font-size:12px;color:#6a5c82;}
+.admin-eta-line input.admin-eta{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
 .admin-eta-line input.admin-eta-time{flex:0 0 92px;}
 .admin-eta-chips{display:flex;gap:6px;margin:0 0 8px;}
 .admin-eta-chips button{flex:0 0 auto;border:0;background:#f3e9ff;color:#6a1bb0;font-family:inherit;font-weight:800;font-size:11.5px;padding:6px 10px;border-radius:999px;cursor:pointer;}
@@ -946,6 +970,8 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .admin-status-chip.s1{background:#0288d1;}
 .admin-status-chip.s2{background:#ef6c00;}
 .admin-status-chip.s3{background:#2e7d32;}
+.admin-status-chip.s4{background:#b3261e;}
+.admin-cancel-badge{display:block;margin:-2px 0 8px;font-size:11.5px;font-weight:900;color:#b3261e;background:#fdecea;border:1px solid #f5c2bd;border-radius:9px;padding:5px 9px;}
 .admin-row-msg{font-size:12px;font-weight:700;}
 .admin-row-msg.ok{color:#1b7f3b;}
 .admin-row-msg.bad{color:#c62828;}
@@ -1374,7 +1400,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .brand-tag{opacity:.75;font-size:9.5px;}
 
 /* ---------- نافذة حسابي ---------- */
-#accountModal,#addToModal,#cancelBlockedModal,#cancelConfirmModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
+#accountModal,#addToModal,#cancelBlockedModal,#cancelConfirmModal,#cancelSendModal{display:none;position:fixed;inset:0;z-index:13000;background:rgba(20,14,40,.55);backdrop-filter:blur(3px);overflow-y:auto;padding:20px 12px;}
 .acct-card{position:relative;background:#fff;border-radius:22px;box-shadow:var(--shadow-lg);width:100%;max-width:400px;margin:8vh auto 24px;padding:24px 18px 18px;text-align:center;}
 .acct-avatar{width:62px;height:62px;border-radius:50%;background:linear-gradient(145deg,#8a2be2,#c2185b);color:#fff;font-size:27px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 10px 24px rgba(138,43,226,.28);}
 .acct-name{font-size:17px;font-weight:900;color:var(--ink);margin-bottom:3px;}
@@ -1443,6 +1469,16 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .qty-btn{width:30px;height:30px;border-radius:9px;border:1px solid #e3d7f5;background:#faf7ff;color:#5b3a86;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer;line-height:1;}
 .mob-meta{font-size:11px;font-weight:800;color:#7a6f8c;padding:0 4px 6px;text-align:right;}
 .mob-cancel{width:100%;margin-top:10px;height:42px;border-radius:12px;border:1.5px solid #f0b7b7;background:#fff5f5;color:#b3261e;font-family:inherit;font-size:13px;font-weight:900;cursor:pointer;}
+.mob-cancel-soft{border-color:#cfe3d3;background:#f3faf5;color:#1b7f3b;}
+.track-req-chip{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #f0d48a;color:#8a5b00;font-size:12.5px;font-weight:900;text-align:center;line-height:1.5;}
+.admin-sentto{display:block;margin:2px 0 8px;font-size:11.5px;font-weight:800;color:#5b5470;}
+.admin-sentto-empty{color:#8a8698;font-weight:700;}
+.admin-req-badge{display:block;margin:-2px 0 8px;font-size:11.5px;font-weight:900;color:#8a5b00;background:#fff8e6;border:1px solid #f0d48a;border-radius:9px;padding:5px 9px;}
+.cancel-to-line{display:none;margin:10px 0 12px;padding:10px 12px;border-radius:12px;background:#eaf7ee;border:1.5px solid #bfe6c9;color:#12693a;font-size:12.5px;font-weight:900;text-align:center;line-height:1.6;}
+.cancel-send-msg{margin:10px 0 12px;padding:12px;border-radius:12px;background:#f6f4fb;border:1px dashed #cfc7e6;color:#3b2f63;font-size:13px;font-weight:800;line-height:1.6;text-align:center;}
+.cancel-send-links{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.cancel-send-links a{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;padding:11px 12px;border-radius:12px;background:#eaf7ee;border:1.5px solid #bfe6c9;color:#12693a;font-size:13px;font-weight:900;}
+.cancel-send-links a span{font-weight:800;color:#3d6b52;font-size:12.5px;}
 .order-cancelled-bar{display:none;position:fixed;left:8px;right:8px;top:0;z-index:9000;align-items:center;justify-content:space-between;gap:10px;background:#b3261e;color:#fff;border-radius:12px;padding:11px 13px;font-size:12.5px;font-weight:900;box-shadow:0 10px 26px rgba(0,0,0,.28);}
 .order-cancelled-bar button{border:0;background:rgba(255,255,255,.22);color:#fff;width:26px;height:26px;border-radius:50%;font-size:15px;font-weight:900;line-height:1;cursor:pointer;font-family:inherit;}
 .push-prompt{display:none;position:fixed;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:8000;background:#fff;border:1.5px solid #e3d7f5;border-radius:16px;box-shadow:0 14px 34px rgba(60,30,110,.22);padding:12px 13px;}
@@ -1544,6 +1580,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
   <div class="mob-track">
     <div class="mob-rail">
       <div class="mob-fill" id="myOrderFill"></div>
+      <div class="mob-fill-done" id="myOrderFillDone"></div>
       <div class="mob-truck" id="myOrderTruck">🚚</div>
     </div>
     <div class="mob-nodes" id="myOrderNodes">
@@ -1666,11 +1703,24 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 
 <div id="cancelConfirmModal">
   <div class="acct-card">
-    <div class="acct-avatar">❓</div>
-    <div class="acct-name">هل تريد إلغاء الفاتورة؟</div>
-    <div class="acct-note" id="cancelConfirmNote">لو لغيتها مش هينفع ترجعها تاني، وهنبلّغ المحل إنك مش عايزها.</div>
-    <button class="acct-btn primary" onclick="closeCancelConfirm()">لأ، رجعني</button>
-    <button class="acct-btn ghost" id="cancelConfirmYes" onclick="confirmCancelYes()" style="color:#b3261e;border-color:#f0b7b7;background:#fff5f5">أيوه، الغيها</button>
+    <div class="acct-avatar">⚠️</div>
+    <div class="acct-name" id="cancelConfirmTitle">هل تريد إلغاء الفاتورة؟</div>
+    <div class="acct-note" id="cancelConfirmNote">الإلغاء مش فوري — ممكن تكون الشحنة اتشحنت أو المندوب في الطريق. هنحوّلك للمحل يوقفها. متأكد؟</div>
+    <div class="cancel-to-line" id="cancelConfirmTo"></div>
+    <button class="acct-btn primary" onclick="confirmCancelYes()">أيوه، كلّمني المحل</button>
+    <button class="acct-btn ghost" onclick="closeCancelConfirm()">رجوع</button>
+  </div>
+</div>
+
+<div id="cancelSendModal">
+  <div class="acct-card">
+    <button class="password-close" onclick="closeCancelSend()">×</button>
+    <div class="acct-avatar">💬</div>
+    <div class="acct-name">ابعت طلب الإلغاء على واتساب</div>
+    <div class="acct-note">اختار الرقم اللي تحب تكلّم منه، والرسالة جاهزة — ابعتها وخلاص:</div>
+    <div class="cancel-send-msg" id="cancelSendMsg"></div>
+    <div class="cancel-send-links" id="cancelSendLinks"></div>
+    <button class="acct-btn ghost" onclick="closeCancelSend()">رجوع</button>
   </div>
 </div>
 
@@ -1816,10 +1866,10 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
       <p class="order-customer-hint">الاسم والرقم من حسابك اللي داخل بيه — مش محتاج تكتبهم.</p>
     </div>
     <div class="numbers-list">
-      <a href="#" class="number-item" id="officeNumber">📞 01067070423 (المكتب)</a>
-      <a href="#" class="number-item" id="storeNumber">📞 01022495795 (المحل)</a>
-      <a href="#" class="number-item" id="storeNumber2">📞 01096005334 (المحل)</a>
-      <a href="#" class="number-item" id="carNumber">📞 01012253500 (السيارة)</a>
+      <a href="#" class="number-item" id="officeNumber">📞 أ. محمد بخيت — المكتب · <bdi dir="ltr">01067070423</bdi></a>
+      <a href="#" class="number-item" id="storeNumber">📞 محمود — المحل · <bdi dir="ltr">01022495795</bdi></a>
+      <a href="#" class="number-item" id="storeNumber2">📞 محمد — المحل · <bdi dir="ltr">01096005334</bdi></a>
+      <a href="#" class="number-item" id="carNumber">📞 السيارة · <bdi dir="ltr">01012253500</bdi></a>
     </div>
   </div>
 </div>
@@ -2838,7 +2888,7 @@ function sendInvoice() {
     const finalTotal = total + shipping;
     
     let message = `📋 *فاتورة طلب من جنة*\n\n`;
-    message += `📅 ${(typeof window.cairoDateLabel === 'function') ? window.cairoDateLabel(new Date()) : new Date().toLocaleDateString('ar-EG')}\n\n`;
+    message += `📅 ${(typeof window.cairoDateLabel === 'function') ? window.ltr(window.cairoDateLabel(new Date())) : new Date().toLocaleDateString('ar-EG')}\n\n`;
     
     Object.entries(cart).forEach(([productId, qty]) => {
         const productIndex = getProductIndexById(productId);
@@ -3635,6 +3685,15 @@ var LOCAL_IMAGES = [
     };
   }
 
+  /* رقم مصري من لينك واتساب: 2010xxxxxxxx → 010xxxxxxxx */
+  function phoneFromWaHref(href) {
+    var m = String(href || '').match(/(?:wa\.me\/|phone=)(\d{8,15})/);
+    if (!m) return '';
+    var n = m[1];
+    if (n.indexOf('20') === 0 && n.length === 12) return '0' + n.slice(2);
+    return n;
+  }
+
   function withOrderNumber(href, orderId) {
     try {
       var u = new URL(href);
@@ -3862,6 +3921,8 @@ var LOCAL_IMAGES = [
         fill.style.width = pct + '%';
         fill.className = 'mob-fill' + (step > 0 && step < 3 ? ' go' : '');
       }
+      var fillDone = el('myOrderFillDone');
+      if (fillDone) fillDone.style.width = pct + '%';
       if (truck) {
         truck.style.right = pct + '%';
         truck.className = 'mob-truck' + (step < 3 ? ' moving' : '');
@@ -3876,7 +3937,7 @@ var LOCAL_IMAGES = [
       if (nodes) {
         var all = nodes.querySelectorAll('.mob-node');
         for (var i = 0; i < all.length; i++) {
-          all[i].className = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : ''));
+          all[i].className = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : '')) + (i <= step ? ' passed' : '');
         }
       }
 
@@ -3885,7 +3946,7 @@ var LOCAL_IMAGES = [
       if (meta) {
         var lo = getLastOrder();
         var bits = [];
-        if (lo && lo.at) { var dl = orderDateLabel(lo.at); if (dl) bits.push('بتاريخ ' + dl); }
+        if (lo && lo.at) { var dl = orderDateLabel(lo.at); if (dl) bits.push('بتاريخ ' + window.ltr(dl)); }
         if (lo && Number(lo.total) > 0) bits.push('بمبلغ ' + formatPrice(lo.total) + ' ج');
         meta.innerText = bits.join(' · ');
       }
@@ -4569,7 +4630,7 @@ var LOCAL_IMAGES = [
     var total = (o.total != null ? o.total : (o.finalTotal || 0));
     return '<div class="inv-item">' +
       '<div class="inv-head" onclick="toggleInvoice(' + i + ')">' +
-        '<div><div class="inv-date">' + escAttr(d) + '</div>' +
+        '<div><div class="inv-date">' + window.dtDay(o.at) + '</div>' +
         '<div class="inv-no">فاتورة #' + escAttr(o.orderId) + ' · ' +
           (done ? '<span style="color:#1b8a4b">✅ تم الاستلام</span>'
                 : '<span style="color:#b26a00">⏳ لسه بتتجهز</span>') +
@@ -4974,6 +5035,8 @@ var LOCAL_IMAGES = [
     }
 
     var order = buildOrder(items, pickup);
+    /* الرقم اللي العميل اختار يبعت عليه — بيتسجّل على الطلب، والإلغاء بيروح عليه هو نفسه */
+    order.sentTo = phoneFromWaHref(href);
 
     // عنده طلب لسه بيتجهز؟ نسأله الأول: نضيف عليه ولا طلب لوحده
     var prev = getLastOrder();
@@ -5130,10 +5193,9 @@ var LOCAL_IMAGES = [
     return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi);
   }
 
-  /* نسبة الشريط:
-     اتسجل → 0..35 على ٢٠ دقيقة · اتجهّز → 35..55 على ٤٥ دقيقة
-     اتشحن + وقت وصول → 55..95 بنسبة الوقت المنقضي · من غير وقت → 55..70 على ٦ ساعات
-     اتسلّم → 100 · ملغي → 0 وواقف */
+  /* النقط الأخضر = الحالة الحقيقية اللي في الشيت بس (اتسجل 0 · اتجهّز 33.3 · اتشحن 66.7 · اتسلم 100).
+     النسبة دي حركة بصرية للعربية جوه المسافة الحالية — بتزحف وتقف قبل النقطة اللي بعدها،
+     ومستحيل توصلها أو تعديها من غير ما المحل يغيّر الحالة بنفسه. */
   function trackPct(data) {
     data = data || {};
     var st = String(data.status || '').trim();
@@ -5144,20 +5206,19 @@ var LOCAL_IMAGES = [
     var mins = Math.max(0, (now - created) / 60000);
     var pct = 0;
     if (st === 'تم الشحن') {
+      /* من نقطة «اتشحن» (66.7) لحد ما تقرب من «اتسلم» — وقف قبلها دايمًا */
       var ship = stampToMs(data.shippedAt) || created;
       var eta = stampToMs(data.etaAt);
-      if (eta && eta > ship) {
-        var r = (now - ship) / (eta - ship);
-        pct = 55 + 40 * Math.max(0, Math.min(1, r));
-      } else {
-        pct = 55 + 15 * Math.min(1, (now - ship) / 60000 / 360);
-      }
+      var r;
+      if (eta && eta > ship) r = Math.max(0, Math.min(1, (now - ship) / (eta - ship)));
+      else r = Math.min(1, (now - ship) / 60000 / 360);      /* ٦ ساعات لو مفيش وقت وصول */
+      pct = 66.7 + 29 * r;                                    /* أقصى حاجة 95.7 */
     } else if (st === 'تم التجهيز') {
-      pct = 35 + 20 * Math.min(1, mins / 45);
+      pct = 33.4 + 29 * Math.min(1, mins / 45);               /* أقصى حاجة 62.4 */
     } else {
-      pct = 35 * Math.min(1, mins / 20);
+      pct = 30 * Math.min(1, mins / 20);                      /* أقصى حاجة 30 — قبل «اتجهّز» */
     }
-    pct = Math.max(0, Math.min(99, pct));
+    pct = Math.max(0, Math.min(95.7, pct));
     return { pct: pct, stopped: false, eta: String(data.etaAt || '') };
   }
 
@@ -5169,24 +5230,28 @@ var LOCAL_IMAGES = [
     var labels = ['اتسجل', 'اتجهّز', 'اتشحن', 'اتسلّم'];
     var dots = ['✓', '📦', '🚚', '🏠'];
     var nodes = '';
+    /* النقطة بتبقى خضرا لما الحالة الحقيقية توصلها — مش بالوقت */
+    var passedPct = step * 100 / 3;
     for (var i = 0; i < labels.length; i++) {
-      var cls = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : ''));
+      var passed = (i <= step);
+      var cls = 'mob-node' + (i < step ? ' done' : (i === step ? ' cur' : '')) + (passed ? ' passed' : '');
       nodes += '<div class="' + cls + '"><span class="mob-dot">' + dots[i] + '</span><span class="mob-lab">' + labels[i] + '</span></div>';
     }
     var moving = (!p.stopped && pct < 100);
     var etaLine = '';
     if (st === 'تم الشحن' && data.etaAt) {
-      var etaTxt = window.arStamp ? window.arStamp(data.etaAt) : String(data.etaAt);
-      etaLine = '<div class="mob-eta">🚚 متوقع يوصلك: ' + escAttr(etaTxt) +
+      var etaTxt = window.dtDay(data.etaAt);
+      etaLine = '<div class="mob-eta">🚚 متوقع يوصلك: ' + etaTxt +
         '<small>الشريط بيتحرك على الوقت ده لحد ما يوصلك</small></div>';
     } else if (st === 'تم الشحن') {
       etaLine = '<div class="mob-eta">🚚 شحنتك في الطريق<small>هنبلغك أول ما يبقى فيه وقت وصول</small></div>';
     } else if (st === 'قيد التجهيز' || st === 'تم التجهيز') {
       etaLine = '<div class="mob-eta">⏳ طلبك شغال عليه<small>مفيش وقت وصول محدد لسه</small></div>';
     }
-    return '<div class="mob-track">' +
+    return '<div class="mob-track' + (p.stopped ? ' stopped' : '') + '">' +
       '<div class="mob-rail">' +
         '<div class="mob-fill' + (moving ? ' go' : '') + '" style="width:' + pct + '%"></div>' +
+        '<div class="mob-fill-done" style="width:' + passedPct + '%"></div>' +
         '<div class="mob-truck' + (moving ? ' moving' : '') + '" style="right:' + pct + '%">🚚</div>' +
       '</div>' +
       '<div class="mob-nodes">' + nodes + '</div>' +
@@ -5203,8 +5268,8 @@ var LOCAL_IMAGES = [
     var shipMs = stampToMs(data.shippedAt);
     var askMs = stampToMs(data.askAt);
     var DAY = 24 * 60 * 60 * 1000;
-    /* يظهر لو: المحل طلبه بنفسه · أو الشريط قرب (٩٥٪) · أو عدّى ٢٤ ساعة من الشحن (حتى لو مفيش وقت وصول) */
-    var autoDue = (p.pct >= 95) || (shipMs && (nowMs - shipMs) >= DAY);
+    /* يظهر تلقائي أول ما الحالة تبقى «تم الشحن» — من غير ما المحل يدوس حاجة */
+    var autoDue = true;
     var manualDue = !!(askMs && (!shipMs || askMs >= shipMs));
     if (!autoDue && !manualDue) return '';
     var key = 'jannaEtaAsk_' + id;
@@ -5248,11 +5313,7 @@ var LOCAL_IMAGES = [
     var today = Date.UTC(tp.y, tp.mo - 1, tp.d);
     var that = Date.UTC(y, mo, d);
     var diff = Math.round((today - that) / 86400000);
-    var full = (window.arDigits ? window.arDigits(d) : d) + ' ' +
-      ((window.arMonths && window.arMonths[mo]) || AR_MONTHS[mo] || '') + ' ' +
-      (window.arDigits ? window.arDigits(y) : y);   /* ١٠ ديسمبر ٢٠٢٦ */
-    if (diff === 0) return 'النهاردة · ' + full;
-    if (diff === 1) return 'امبارح · ' + full;
+    var full = ('0' + d).slice(-2) + '-' + ('0' + (mo + 1)).slice(-2) + '-' + y;   /* 10-12-2026 */
     return full;
   }
 
@@ -5288,7 +5349,7 @@ var LOCAL_IMAGES = [
         var cur = String(r.orderId) === String(data.orderId);
         var lbl = orderDateLabel(r.at) || ('#' + r.orderId);
         html += '<button type="button" class="track-chip' + (cur ? ' cur' : '') + '" onclick="doTrack(\'' + escAttr(r.orderId) + '\', false)">' +
-          '<span class="chip-date">' + escAttr(lbl) + '</span>' +
+          '<span class="chip-date">' + window.dt(lbl) + '</span>' +
           '<span class="chip-no">#' + escAttr(r.orderId) + '</span>' +
           '</button>';
       });
@@ -5301,7 +5362,7 @@ var LOCAL_IMAGES = [
       html += '<div class="track-items">' +
         '<div class="track-items-title">📦 فاتورتك</div>' +
         lines.map(function (ln) { return '<div class="track-item-line">' + escAttr(ln) + '</div>'; }).join('') +
-        (data.finalTotal ? '<div class="track-items-total">مبلغ الشحنة: ' + escAttr(window.arMoney ? window.arMoney(data.finalTotal) : (formatPrice(data.finalTotal) + ' ج')) + '</div>' : '') +
+        (data.finalTotal ? '<div class="track-items-total">مبلغ الشحنة: ' + escAttr(window.moneyLatin ? window.moneyLatin(data.finalTotal) : (formatPrice(data.finalTotal) + ' ج.م')) + '</div>' : '') +
         '</div>';
     }
 
@@ -5316,12 +5377,22 @@ var LOCAL_IMAGES = [
         '</div>';
     }
 
-    var askHtml = trackAskHtml(data);
+    var stTrim = String(data.status || '').trim();
+    var isCancelled = (stTrim.indexOf('ملغي') !== -1 || stTrim.indexOf('اتلغي') !== -1);
+    var askHtml = isCancelled ? '' : trackAskHtml(data);
     data.__askShown = !!askHtml;
+    window.__trackStep = step;
     window.__newPct = trackPct(data).pct;
-    html += trackerMarkup(data) +
-      '<div class="mob-note">' + MOB_NOTES[step] + '</div>' +
-      askHtml;
+    if (isCancelled) {
+      /* المحل لغى الشحن: شريط التتبع بيختفي والشريط الأحمر بياخد مكانه بالظبط */
+      if (!cancelNoticeSeen(data.orderId)) {
+        html += trackCancelNoticeHtml(data.orderId, data.cancelledBy || '', data.cancelledAt || '');
+      }
+    } else {
+      html += trackerMarkup(data) +
+        '<div class="mob-note">' + MOB_NOTES[step] + '</div>' +
+        askHtml;
+    }
 
     // صورة الطلب: بوليصة شحن أو صورة الفاتورة الورقية — بتظهر بس لو فيه لينك في الشيت
     var wb = waybillSrc(data.waybill);
@@ -5340,31 +5411,53 @@ var LOCAL_IMAGES = [
     }
 
     /* لو بلوك السؤال ظاهر، الزرار بتاعه هو اللي بيعمل الشغل — مش بنكرر الزرار */
-    if (step === 2 && !(data.__askShown)) {
+    if (!isCancelled && step === 2 && !(data.__askShown)) {
       html += '<button type="button" class="mob-confirm" onclick="confirmMyOrder(\'' + escAttr(data.orderId) + '\')">✅ استلمت طلبي</button>';
     }
-    if (step < 2) {
-      html += '<button type="button" class="mob-cancel" onclick="requestCancelOrder()">❌ إلغاء الفاتورة</button>';
+    var reqAt = String(data.cancelReqAt || '').trim();
+    if (!isCancelled && reqAt) {
+      html += '<div class="track-req-chip">⏳ طلب إلغاء — مستني تأكيد المحل</div>';
+    }
+    if (!isCancelled && step < 2) {
+      if (reqAt) {
+        html += '<button type="button" class="mob-cancel mob-cancel-soft" onclick="cancelGoToShop()">💬 كلّم المحل على واتساب</button>';
+      } else {
+        html += '<button type="button" class="mob-cancel" onclick="requestCancelOrder()">❌ إلغاء الفاتورة</button>';
+      }
     }
 
     html += '</div>';
-    var fromPct = window.__prevPct;
-    if (fromPct != null && Math.abs(fromPct - window.__newPct) > 0.5) {
-      /* بنرسم الشريط على مكانه القديم وبعدين نحرّكه للمكان الجديد — حركة واضحة مش نقلة */
-      html = html.replace('class="mob-fill go" style="width:' + window.__newPct + '%"',
-                          'class="mob-fill go" style="width:' + fromPct + '%"');
-    }
     box.innerHTML = html;
-    if (fromPct != null && Math.abs(fromPct - window.__newPct) > 0.5) {
-      var fillEl = box.querySelector('.mob-fill');
-      var truckEl = box.querySelector('.mob-truck');
-      requestAnimationFrame(function () {
-        if (fillEl) fillEl.style.width = window.__newPct + '%';
-        if (truckEl) truckEl.style.right = window.__newPct + '%';
-      });
-    }
-    window.__prevPct = window.__newPct;
+    /* بنرسم العربية على مكانها القديم، وبعد لحظة بتتحرك ببطء للمكان الجديد */
+    var targetPct = window.__newPct;
+    var fromPct = window.__pctShown;
+    paintTrackBar(box, (fromPct == null ? targetPct : fromPct), false);
+    setTimeout(function () { paintTrackBar(box, targetPct, true); }, 60);
+    window.__pctShown = targetPct;
+    window.__prevPct = targetPct;
   }
+
+  /* العربية والخط الأخضر: النقطة والخط بيبقوا أخضر أول ما العربية تعدّيهم */
+  function paintTrackBar(box, pct, animate) {
+    if (!box) return;
+    pct = Math.max(0, Math.min(100, Number(pct) || 0));
+    var fill = box.querySelector('.mob-fill');
+    var done = box.querySelector('.mob-fill-done');
+    var truck = box.querySelector('.mob-truck');
+    if (fill) fill.style.transition = animate ? '' : 'none';
+    if (truck) truck.style.transition = animate ? '' : 'none';
+    if (fill) fill.style.width = pct + '%';
+    if (truck) truck.style.right = pct + '%';
+    /* الخط الأخضر والنقط بيتحسبوا من الحالة الحقيقية بس */
+    var stepNow = (window.__trackStep == null) ? 0 : Number(window.__trackStep);
+    if (done) done.style.width = (stepNow * 100 / 3) + '%';
+    var nodes = box.querySelectorAll('.mob-node');
+    for (var j = 0; j < nodes.length; j++) {
+      if (j <= stepNow) nodes[j].classList.add('passed');
+      else nodes[j].classList.remove('passed');
+    }
+  }
+  window.__paintTrackBar = paintTrackBar;
 
   function savedCustomer() {
     var c = {};
@@ -5447,50 +5540,186 @@ var LOCAL_IMAGES = [
     if (m) m.style.display = 'none';
   };
 
-  /* الخطوة الأولى: تحذير — مفيش إلغاء من أول دوسة */
+  /* الخطوة الأولى: تحذير — مفيش إلغاء من أول دوسة، ومفيش إلغاء من عند العميل خالص */
+  var CANCEL_WARN_TEXT = 'الإلغاء مش فوري — ممكن تكون الشحنة اتشحنت أو المندوب في الطريق. هنحوّلك للمحل يوقفها. متأكد؟';
+
   window.requestCancelOrder = function () {
     var d = window.__lastTrack;
     if (!d || !d.ok) return;
+    var title = el('cancelConfirmTitle');
+    if (title) title.innerText = 'إلغاء فاتورة رقم ' + d.orderId + '؟';
     var note = el('cancelConfirmNote');
-    if (note) {
-      note.innerText = 'فاتورتك رقم ' + d.orderId + ' هتتلغي، ومش هينفع ترجعها تاني. متأكد؟';
+    if (note) note.innerText = CANCEL_WARN_TEXT;
+    var toEl = el('cancelConfirmTo');
+    if (toEl) {
+      var num = String(d.sentTo || '').replace(/[^0-9]/g, '');
+      var cc = shopContactByPhone(num);
+      if (cc) {
+        toEl.innerHTML = 'هيتبعت طلب الإلغاء على:<br><b>' + escAttr(cc.name) + '</b> · <span dir="ltr">' + escAttr(num) + '</span>';
+      } else if (num) {
+        toEl.innerHTML = 'هيتبعت طلب الإلغاء على:<br><span dir="ltr">' + escAttr(num) + '</span>';
+      } else {
+        toEl.textContent = 'هيتبعت على أرقام المحل';
+      }
+      toEl.style.display = 'block';
     }
     var m = el('cancelConfirmModal');
     if (m) m.style.display = 'block';
   };
 
-  window.confirmCancelYes = function () {
-    window.closeCancelConfirm();
-    doCancelOrder();
+  /* الرسالة الجاهزة: رقم الفاتورة والاسم */
+  function cancelRequestMsg(d) {
+    var nm = String((d && d.customerName) || (savedCustomer() || {}).name || '').trim();
+    return 'عايز ألغي فاتورة رقم ' + String((d && d.orderId) || '') + (nm ? (' — ' + nm) : '');
+  }
+
+  /* الأرقام اللي بيتحوّل عليها — نفس قايمة SHOP_CONTACTS بنفس الترتيب.
+     الشيت مفيهوش بيانات مين عمل الفاتورة ولا الفرع، فمفيش رقم بيتقدّم على التاني. */
+  function cancelContactList() {
+    return (window.SHOP_CONTACTS || []).filter(function (c) {
+      return String((c && c.phone) || '').replace(/[^0-9]/g, '').length >= 8;
+    });
+  }
+
+  /* اسم الرقم من قايمة المحل — عشان العميل يشوف رايح فين قبل ما يدوس */
+  function shopContactByPhone(phone) {
+    var n = String(phone || '').replace(/[^0-9]/g, '');
+    if (!n) return null;
+    var list = window.SHOP_CONTACTS || [];
+    for (var i = 0; i < list.length; i++) {
+      var m = String(list[i].phone || '').replace(/[^0-9]/g, '');
+      if (m && (m === n || m.slice(-9) === n.slice(-9))) return list[i];
+    }
+    return null;
+  }
+  function cancelTargetLabel(phone) {
+    var n = String(phone || '').replace(/[^0-9]/g, '');
+    if (!n) return '';
+    var c = shopContactByPhone(n);
+    return (c ? (c.name + ' · ') : '') + n;
+  }
+
+  /* التحويل على نفس الرقم اللي العميل بعت عليه فاتورته. لو مش مسجّل → القايمة كخطة بديلة */
+  window.cancelGoToShop = function () {
+    var d = window.__lastTrack;
+    if (!d || !d.ok) return false;
+    var msg = cancelRequestMsg(d);
+    var to = String(d.sentTo || '').replace(/[^0-9]/g, '');
+    if (to.length >= 8) { openWhatsApp(to, msg); return true; }
+    window.openCancelSend();
+    return false;
   };
 
-  function doCancelOrder() {
+  window.closeCancelSend = function () {
+    var m = el('cancelSendModal');
+    if (m) m.style.display = 'none';
+  };
+
+  window.openCancelSend = function () {
     var d = window.__lastTrack;
     if (!d || !d.ok) return;
-    var step = mobStepOf(d.status);
-    var num = String(d.pickup == null ? '' : d.pickup).replace(/[^0-9]/g, '');
-    if (num.length < 8) num = '01022495795';
-    var intl = num.charAt(0) === '0' ? ('2' + num) : num;
-
-    if (step >= 2) {
-      var ph = el('cancelBlockedPhone'), callBtn = el('cancelBlockedCall'), m = el('cancelBlockedModal');
-      if (ph) ph.innerText = num;
-      if (callBtn) callBtn.setAttribute('href', 'tel:' + num);
-      if (m) m.style.display = 'block';
-      return;
+    var msg = cancelRequestMsg(d);
+    var msgBox = el('cancelSendMsg');
+    if (msgBox) msgBox.innerText = msg;
+    var box = el('cancelSendLinks');
+    if (box) {
+      box.innerHTML = cancelContactList().map(function (c) {
+        var n = String(c.phone || '').replace(/[^0-9]/g, '');
+        var intl = n.charAt(0) === '0' ? ('2' + n) : n;
+        return '<a href="https://wa.me/' + intl + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" onclick="cancelHandedOff()">' +
+          '<b>' + escAttr(c.name) + '</b><span dir="ltr">' + escAttr(n) + '</span></a>';
+      }).join('');
     }
-    var msg = 'السلام عليكم، عايز ألغي فاتورة رقم ' + d.orderId + (d.customerName ? (' باسم ' + d.customerName) : '');
-    openWhatsApp(intl, msg);
+    var m = el('cancelSendModal');
+    if (m) m.style.display = 'block';
+  };
+
+  /* العميل دوس على رقم → الطلب بيتعلّم «مستني تأكيد المحل» (شكلي بس، الحالة في الشيت زي ما هي) */
+  window.cancelHandedOff = function () {
+    var d = window.__lastTrack;
+    if (!d || !d.ok) return;
+    if (!d.cancelReqAt) d.cancelReqAt = '1';
+    try { renderTrack(d, d.orderId); } catch (e) { /* تجاهل */ }
+    setTimeout(function () { window.closeCancelSend(); }, 400);
+  };
+
+  window.confirmCancelYes = function () {
+    window.closeCancelConfirm();
+    var d = window.__lastTrack;
+    if (!d || !d.ok) return;
+    var c = savedCustomer() || {};
+    var name = String(d.customerName || c.name || '').trim();
+    var phone = String(c.phone || ((getLastOrder() || {}).phone) || '').replace(/[^0-9]/g, '');
+    /* بنسجّل الطلب في الشيت عشان المحل يشوفه — الحالة الحقيقية ما بتتغيّرش */
+    if (name && phone) {
+      postJson({ action: 'custRequestCancel', orderId: d.orderId, name: name, phone: phone }).then(function (res) {
+        if (!res || !res.ok) return;
+        if (res.alreadyCancelled) { try { showCancelledBar(d.orderId); } catch (e) { /* تجاهل */ } return; }
+        if (res.requestedAt) d.cancelReqAt = res.requestedAt;
+        try { renderTrack(d, d.orderId); } catch (e) { /* تجاهل */ }
+      });
+    }
+    /* على طول على نفس الرقم اللي بعت عليه الفاتورة — القايمة بس لو الرقم مش مسجّل */
+    if (window.cancelGoToShop()) {
+      if (!d.cancelReqAt) d.cancelReqAt = '1';
+      try { renderTrack(d, d.orderId); } catch (e) { /* تجاهل */ }
+    }
   };
 
   /* ---------- شريط أحمر: الفاتورة اتلغت من المسئول ---------- */
   var CANCEL_KEY = 'jannaCancelledOrder';
 
+  /* إشعار معلومة بس: «المحل لغى الشحن» — العميل يقدر يخفيه ويفضل مخفي */
+  function cancelNoticeSeen(orderId) {
+    try { return localStorage.getItem('jannaCancelNotice_' + String(orderId || '')) === '1'; } catch (e) { return false; }
+  }
+  /* كل رقم واسمه، وكل واحد قابل للضغط على واتساب */
+  function trackContactLinks() {
+    var list = window.SHOP_CONTACTS || [];
+    return list.map(function (c) {
+      var n = String(c.phone || '').replace(/[^0-9]/g, '');
+      if (!n) return '';
+      var intl = n.charAt(0) === '0' ? ('2' + n) : n;
+      return '<a href="https://wa.me/' + intl + '" target="_blank" rel="noopener">' +
+        '<b>' + escAttr(c.name) + '</b><span dir="ltr">' + escAttr(n) + '</span></a>';
+    }).join('');
+  }
+
+  function trackCancelNoticeHtml(orderId) {
+    var id = String(orderId || '');
+    return '<div class="track-cancel-block" id="trackCancelBlock">' +
+      '<div class="track-cancel-notice" id="trackCancelNotice">' +
+        '<span>❌ تم إلغاء فاتورتك من قبل مسئول' +
+          '<div class="track-cancel-links">' + trackContactLinks() + '</div>' +
+        '</span>' +
+        '<button type="button" aria-label="إخفاء الإشعار" onclick="dismissTrackCancelNotice(\'' + escAttr(id) + '\')">✕</button>' +
+      '</div>' +
+      '</div>';
+  }
+  window.dismissTrackCancelNotice = function (orderId) {
+    try { localStorage.setItem('jannaCancelNotice_' + String(orderId || ''), '1'); } catch (e) { /* تجاهل */ }
+    var n = el('trackCancelBlock') || el('trackCancelNotice');
+    if (n && n.parentNode) n.parentNode.removeChild(n);
+  };
+
   function showCancelledBar(orderId) {
     var bar = el('orderCancelledBar'), txt = el('orderCancelledText');
-    if (!bar) return;
-    if (txt) txt.innerText = 'تم إلغاء الشحنة' + (orderId ? (' رقم ' + orderId) : '') + ' من قبل المسئول';
-    bar.style.display = 'flex';
+    if (txt) txt.innerText = 'تم إلغاء فاتورتك من قبل مسئول';
+    /* لو شاشة التتبع مفتوحة: الشريط الأحمر بياخد مكان شريط التتبع */
+    var m = el('trackModal'), box = el('trackResult');
+    if (m && m.style.display !== 'none' && box) {
+      if (!cancelNoticeSeen(orderId) && !el('trackCancelBlock')) {
+        box.innerHTML = '<div class="track-card">' + trackCancelNoticeHtml(orderId, '', '') + '</div>';
+      }
+      if (bar) bar.style.display = 'none';
+      hideBanner();
+      var d0 = window.__lastTrack;
+      var num0 = String((d0 && d0.pickup) || '').replace(/[^0-9]/g, '');
+      if (num0.length < 8) num0 = '01022495795';
+      try { localStorage.setItem(CANCEL_KEY, JSON.stringify({ at: Date.now(), orderId: String(orderId || ''), phone: num0 })); } catch (e) { /* تجاهل */ }
+      return;
+    }
+    if (bar) bar.style.display = 'flex';
     var d = window.__lastTrack;
     var num = String((d && d.pickup) || '').replace(/[^0-9]/g, '');
     if (num.length < 8) num = '01022495795';
@@ -5527,7 +5756,16 @@ var LOCAL_IMAGES = [
       return;
     }
     var bar = el('orderCancelledBar'), txt = el('orderCancelledText');
-    if (txt) txt.innerText = 'تم إلغاء الشحنة' + (rec.orderId ? (' رقم ' + rec.orderId) : '') + ' من قبل المسئول';
+    if (txt) txt.innerText = 'تم إلغاء فاتورتك من قبل مسئول';
+    var m = el('trackModal'), box = el('trackResult');
+    if (m && m.style.display !== 'none' && box) {
+      /* شاشة التتبع مفتوحة → الإشعار فوق الشريط */
+      if (!cancelNoticeSeen(rec.orderId) && !el('trackCancelBlock')) {
+        box.innerHTML = '<div class="track-card">' + trackCancelNoticeHtml(rec.orderId, '', '') + '</div>';
+      }
+      if (bar) bar.style.display = 'none';
+      return;
+    }
     if (bar) bar.style.display = 'flex';
   }
 
@@ -5665,27 +5903,29 @@ var LOCAL_IMAGES = [
       if (!o) return '';
       var id = String(o.orderId == null ? '' : o.orderId).replace(/[^0-9]/g, '');
       if (!id) return '';
-      var when = (window.arStamp && o.at) ? window.arStamp(o.at) : String(o.at || '').slice(0, 16);
+      var whenRaw = (window.arStamp && o.at) ? window.arStamp(o.at) : String(o.at || '').slice(0, 16);
+      var when = window.dt(whenRaw);
       var tot = Number(o.finalTotal != null ? o.finalTotal : (o.total || 0));
       return '<div class="to-row">' +
         '<div class="to-main">' +
           '<b dir="ltr">#' + escAttr(id) + '</b>' +
-          (when ? '<span class="to-meta">' + escAttr(when) + '</span>' : '') +
+          (whenRaw ? '<span class="to-meta">' + when + '</span>' : '') +
           '<span class="to-status">' + escAttr(String(o.status || 'قيد التجهيز')) + '</span>' +
         '</div>' +
         '<div class="to-side">' +
-          '<span class="to-total">مبلغ الشحنة: ' + escAttr(window.arMoney ? window.arMoney(tot) : (tot.toFixed(2) + ' ج')) + '</span>' +
+          '<span class="to-total">مبلغ الشحنة: ' + escAttr(window.moneyLatin ? window.moneyLatin(tot) : (tot.toFixed(2) + ' ج.م')) + '</span>' +
           '<button type="button" class="to-btn" onclick="doTrack(\'' + escAttr(id) + '\', false)">عرض</button>' +
         '</div>' +
       '</div>';
     }).filter(function (x) { return x; }).join('');
     if (!rows) { box.innerHTML = '<div class="to-title">📦 طلباتك</div><div class="track-loading">مفيش طلبات مسجّلة على رقمك لسه.</div>'; return; }
-    box.innerHTML = '<div class="to-title">📦 طلباتك (' + list.length + ')</div>' + rows;
+    box.innerHTML = '<div class="to-title">📦 طلباتك (' + (window.arDigits ? window.arDigits(list.length) : list.length) + ')</div>' + rows;
   }
 
   window.openTrackModal = function () {
     var m = el('trackModal');
     if (!m) return;
+    var cb0 = el('orderCancelledBar'); if (cb0) cb0.style.display = 'none';
     m.style.display = 'block';
     var box = el('trackResult');
     if (box) box.innerHTML = '';
@@ -5743,10 +5983,10 @@ var LOCAL_IMAGES = [
     var p = trackPct(d);
     var box = el('trackResult');
     if (!box) return;
-    var fill = box.querySelector('.mob-fill');
+    paintTrackBar(box, p.pct, true);
     var truck = box.querySelector('.mob-truck');
-    if (fill) fill.style.width = p.pct + '%';
-    if (truck) { truck.style.right = p.pct + '%'; truck.className = 'mob-truck' + ((!p.stopped && p.pct < 100) ? ' moving' : ''); }
+    if (truck) { truck.className = 'mob-truck' + ((!p.stopped && p.pct < 100) ? ' moving' : ''); }
+    window.__pctShown = p.pct;
   }
 
   function trackVisibleRefresh() {
@@ -5778,6 +6018,7 @@ var LOCAL_IMAGES = [
     var m = el('trackModal');
     if (m) m.style.display = 'none';
     stopTrackTicker();
+    try { checkCancelledBar(); } catch (e) { /* تجاهل */ }
   };
 
   /* الشرائح القديمة بتنادي doTrack من الـ onclick — لازم تكون على window */
@@ -5833,7 +6074,7 @@ var LOCAL_IMAGES = [
 
   /* ---------- شاشة الإدارة ---------- */
   var ADMIN_FLAG_KEY = 'jannaAdminOpen';
-  var STATUS_LIST = ['قيد التجهيز', 'تم التجهيز', 'تم الشحن', 'تم التسليم'];
+  var STATUS_LIST = ['قيد التجهيز', 'تم التجهيز', 'تم الشحن', 'تم التسليم', 'ملغي'];
   // الباسورد في الذاكرة بس — مش بيتخزن في المتصفح ولا بيطبع في أي مكان
   var adminPass = '';
 
@@ -6932,12 +7173,13 @@ var LOCAL_IMAGES = [
 
     var delivered = 0;
     orders.forEach(function (o) { if (o && String(o.status || '').trim() === 'تم التسليم') delivered++; });
+    var AD = function (v) { return window.arDigits ? window.arDigits(v) : String(v); };
 
     var html = '<div class="admin-summary">' +
-      '<span class="as-ok">✅ نفذت ' + finished + '</span>' +
-      '<span class="as-wait">⏳ باقي ' + waiting + '</span>' +
-      '<button type="button" class="as-done' + (window.__adminOnlyDelivered ? '' : ' off') + '" onclick="adminFilterDelivered(this)">📦 تم التسليم ' + delivered + '</button>' +
-      '<span class="as-all">من ' + totalCount + '</span>' +
+      '<span class="as-ok">✅ نفذت ' + AD(totalCount - waiting) + '</span>' +
+      '<span class="as-wait">⏳ باقي ' + AD(waiting) + '</span>' +
+      '<button type="button" class="as-done' + (window.__adminOnlyDelivered ? '' : ' off') + '" onclick="adminFilterDelivered(this)">📦 تم التسليم ' + AD(delivered) + '</button>' +
+      '<span class="as-all">من ' + AD(totalCount) + '</span>' +
     '</div>';
     orders.forEach(function (o) {
       var opts = STATUS_LIST.map(function (s) {
@@ -6949,10 +7191,23 @@ var LOCAL_IMAGES = [
           '<span class="admin-row-name">' + escAttr(o.customerName || 'بدون اسم') +
             (o.customerPhone ? ' <a class="admin-row-phone admin-wa" dir="ltr" href="' + escAttr(waLink(o.customerPhone)) + '" target="_blank" rel="noopener">· ' + escAttr(o.customerPhone) + ' 💬</a>' : '') +
           '</span>' +
-          '<span class="admin-row-date">' + escAttr(window.arStamp ? window.arStamp(o.createdAt) : o.createdAt) + '</span>' +
+          '<span class="admin-row-date">' + window.dtDay(o.createdAt) + '</span>' +
           '<span class="admin-row-total">' + Number(o.finalTotal || 0).toFixed(2) + ' ج</span>' +
         '</div>' +
-        (o.confirmedAt ? '<div class="admin-cust-badge">✅ العميل أكّد الاستلام — ' + escAttr(window.arStamp ? window.arStamp(o.confirmedAt) : o.confirmedAt) + '</div>' : '') +
+        (function () {
+          var sn = String(o.sentTo || '').replace(/[^0-9]/g, '');
+          if (!sn) return '<div class="admin-sentto admin-sentto-empty">📤 اتبعتت على: — مش مسجّل</div>';
+          var nm = '';
+          var cl = window.SHOP_CONTACTS || [];
+          for (var ci = 0; ci < cl.length; ci++) {
+            var cm = String(cl[ci].phone || '').replace(/[^0-9]/g, '');
+            if (cm && (cm === sn || cm.slice(-9) === sn.slice(-9))) { nm = cl[ci].name + ' · '; break; }
+          }
+          return '<div class="admin-sentto">📤 اتبعتت على: ' + escAttr(nm) + '<span dir="ltr">' + escAttr(sn) + '</span></div>';
+        })() +
+        (o.confirmedAt ? '<div class="admin-cust-badge">✅ العميل أكّد الاستلام — ' + window.dt(window.arStamp ? window.arStamp(o.confirmedAt) : o.confirmedAt) + '</div>' : '') +
+        (o.cancelledBy ? '<div class="admin-cancel-badge">❌ ملغي — ' + escAttr(o.cancelledBy) + (o.cancelledAt ? (' · ' + window.dt(window.arStamp ? window.arStamp(o.cancelledAt) : o.cancelledAt)) : '') + '</div>' : '') +
+        (o.cancelReqAt && !o.cancelledBy ? '<div class="admin-req-badge">⏳ العميل طلب إلغاء — ' + window.dt(window.arStamp ? window.arStamp(o.cancelReqAt) : o.cancelReqAt) + '</div>' : '') +
         '<div class="admin-row-chiprow">' + statusChipHtml(o.status) +
           (window.isPickupAddr && window.isPickupAddr(o.address) ? '<span class="admin-pick-chip">🏪 استلام</span>' : '') +
         '</div>' +
@@ -6969,8 +7224,7 @@ var LOCAL_IMAGES = [
         '</div>' +
         '<div class="admin-row-line admin-eta-line">' +
           '<label>الوصول المتوقع</label>' +
-          '<input class="admin-eta" type="text" inputmode="text" placeholder="اكتب زي: بكرة ٦ م — أو سيبها فاضية" ' +
-            'value="' + escAttr(o.etaAt ? (window.arStamp ? window.arStamp(o.etaAt) : o.etaAt) : '') + '">' +
+          adminEtaPickerHtml(o) +
         '</div>' +
         '<div class="admin-eta-chips">' +
           '<button type="button" onclick="adminEtaChip(this,0)">النهاردة</button>' +
@@ -7162,14 +7416,121 @@ var LOCAL_IMAGES = [
     return base.y + '-' + z(base.mo) + '-' + z(base.d) + ' ' + z(hh) + ':' + z(mi);
   };
 
-  /* شرائح وقت الوصول السريعة: النهاردة / بكرة / بعد يومين */
+  /* ---------- وقت الوصول: تقويم للتاريخ + ساعة ودقيقة + ص/م ---------- */
+  function adminEtaPickerHtml(o) {
+    var m = String((o && o.etaAt) || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    var dv = m ? (m[1] + '-' + m[2] + '-' + m[3]) : '';
+    var h24 = (m && m[4] != null) ? Number(m[4]) : null;
+    var mi = (m && m[5] != null) ? String(m[5]) : '';
+    var h12 = (h24 == null) ? '' : String((h24 % 12) || 12);
+    var ap = (h24 == null) ? 'pm' : (h24 < 12 ? 'am' : 'pm');
+    var hOpts = '';
+    for (var i = 1; i <= 12; i++) {
+      hOpts += '<option value="' + i + '"' + (String(i) === h12 ? ' selected' : '') + '>' + i + '</option>';
+    }
+    var mOpts = '';
+    for (var j = 0; j < 60; j += 5) {
+      var ss = ('0' + j).slice(-2);
+      mOpts += '<option value="' + ss + '"' + (ss === mi ? ' selected' : '') + '>' + ss + '</option>';
+    }
+    if (mi && !/^(00|05|10|15|20|25|30|35|40|45|50|55)$/.test(mi)) {
+      mOpts = '<option value="' + escAttr(mi) + '" selected>' + escAttr(mi) + '</option>' + mOpts;
+    }
+    return '<div class="admin-eta-pick">' +
+      '<input class="admin-eta-date" type="date" lang="ar-EG" value="' + escAttr(dv) + '" onchange="adminEtaDatePicked(this)">' +
+      '<span class="admin-eta-datefmt">' + escAttr(adminEtaCaptionOf(dv)) + '</span>' +
+      '<select class="admin-eta-h" aria-label="الساعة"><option value="">--</option>' + hOpts + '</select>' +
+      '<span class="eta-colon">:</span>' +
+      '<select class="admin-eta-mi" aria-label="الدقيقة"><option value="">--</option>' + mOpts + '</select>' +
+      '<select class="admin-eta-ampm" aria-label="صباحًا أو مساءً">' +
+        '<option value="am"' + (ap === 'am' ? ' selected' : '') + '>ص</option>' +
+        '<option value="pm"' + (ap === 'pm' ? ' selected' : '') + '>م</option>' +
+      '</select>' +
+      '</div>';
+  }
+
+  /* التاريخ بالشكل النهائي 11-12-2026 — عشان مفيش لبس في ترتيب اليوم والشهر */
+  function adminEtaCaptionOf(dv) {
+    var m = String(dv || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '—';
+  }
+  function adminEtaCaption(pick) {
+    if (!pick) return;
+    var cap = pick.querySelector('.admin-eta-datefmt');
+    var inp = pick.querySelector('.admin-eta-date');
+    if (cap) cap.textContent = adminEtaCaptionOf(inp ? inp.value : '');
+  }
+
+  /* أول ما يختار تاريخ، بنحط ٦ م كبداية — ويقدر يغيّرها */
+  window.adminEtaDatePicked = function (inp) {
+    var pick = inp && inp.parentNode;
+    if (!pick) return;
+    adminEtaCaption(pick);
+    var hSel = pick.querySelector('.admin-eta-h');
+    var mSel = pick.querySelector('.admin-eta-mi');
+    var aSel = pick.querySelector('.admin-eta-ampm');
+    if (!inp.value) { if (hSel) hSel.value = ''; if (mSel) mSel.value = ''; return; }
+    if (hSel && !hSel.value) { hSel.value = '6'; if (mSel) mSel.value = '00'; if (aSel) aSel.value = 'pm'; }
+  };
+
+  function adminEtaFill(row, etaAt) {
+    if (!row) return;
+    var pick = row.querySelector('.admin-eta-pick');
+    if (!pick) return;
+    var m = String(etaAt || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    var dateInp = pick.querySelector('.admin-eta-date');
+    var hSel = pick.querySelector('.admin-eta-h');
+    var mSel = pick.querySelector('.admin-eta-mi');
+    var aSel = pick.querySelector('.admin-eta-ampm');
+    if (!m) {
+      if (dateInp) dateInp.value = '';
+      if (hSel) hSel.value = '';
+      if (mSel) mSel.value = '';
+      if (aSel) aSel.value = 'pm';
+      return;
+    }
+    if (dateInp) dateInp.value = m[1] + '-' + m[2] + '-' + m[3];
+    var h24 = (m[4] != null) ? Number(m[4]) : 18;
+    var mi = (m[5] != null) ? String(m[5]) : '00';
+    var h12 = h24 % 12; if (h12 === 0) h12 = 12;
+    if (hSel) hSel.value = String(h12);
+    if (mSel) {
+      if (!mSel.querySelector('option[value="' + mi + '"]')) {
+        var opt = document.createElement('option');
+        opt.value = mi; opt.textContent = mi;
+        mSel.appendChild(opt);
+      }
+      mSel.value = mi;
+    }
+    if (aSel) aSel.value = (h24 < 12 ? 'am' : 'pm');
+    adminEtaCaption(pick);
+  }
+
+  /* الشرائح السريعة بتعبّي التقويم (٦ م زي الأول) */
   window.adminEtaChip = function (btn, days) {
     var row = btn && btn.closest ? btn.closest('.admin-row') : null;
     if (!row) return;
-    var inp = row.querySelector('.admin-eta');
-    if (!inp) return;
-    if (days < 0) { inp.value = ''; return; }
-    inp.value = (days === 0 ? 'النهاردة' : (days === 1 ? 'بكرة' : 'بعد يومين')) + ' ٦ م';
+    var pick = row.querySelector('.admin-eta-pick');
+    if (!pick) return;
+    var dateInp = pick.querySelector('.admin-eta-date');
+    var hSel = pick.querySelector('.admin-eta-h');
+    var mSel = pick.querySelector('.admin-eta-mi');
+    var aSel = pick.querySelector('.admin-eta-ampm');
+    if (days < 0) {
+      if (dateInp) dateInp.value = '';
+      if (hSel) hSel.value = '';
+      if (mSel) mSel.value = '';
+      adminEtaCaption(pick);
+      return;
+    }
+    var p = (typeof window.cairoParts === 'function') ? window.cairoParts(new Date()) : { y: 2026, mo: 1, d: 1 };
+    var dt = new Date(Date.UTC(p.y, p.mo - 1, p.d + days));
+    var z = function (n) { return ('0' + n).slice(-2); };
+    if (dateInp) dateInp.value = dt.getUTCFullYear() + '-' + z(dt.getUTCMonth() + 1) + '-' + z(dt.getUTCDate());
+    if (hSel) hSel.value = '6';
+    if (mSel) mSel.value = '00';
+    if (aSel) aSel.value = 'pm';
+    adminEtaCaption(pick);
   };
 
   /* فلتر سريع: يوري طلبات «تم التسليم» بس، وبضغطة تانية يرجع الكل */
@@ -7192,7 +7553,7 @@ var LOCAL_IMAGES = [
     postJson({ action: 'adminAskCustomer', pass: adminPass, orderId: orderId }).then(function (res) {
       if (btn) { btn.disabled = false; }
       if (res && res.ok) {
-        if (btn) { btn.className = 'admin-ask-btn done'; btn.innerText = '✅ سألناه ' + (window.arStamp ? window.arStamp(res.askAt) : res.askAt); }
+        if (btn) { btn.className = 'admin-ask-btn done'; btn.innerText = '✅ سألناه ' + window.ltr(window.arStamp ? window.arStamp(res.askAt) : res.askAt); }
         showToast('✅ السؤال ظهر للعميل في «شحناتي»');
       } else {
         if (btn) { btn.className = 'admin-ask-btn'; btn.innerText = '❓ اسأل العميل استلم ولا لسه'; }
@@ -7209,14 +7570,29 @@ var LOCAL_IMAGES = [
     var msg = row.querySelector('.admin-row-msg');
     var btn = row.querySelector('.admin-save');
     if (btn) { btn.disabled = true; btn.innerText = '...'; }
-    var etaInp = row.querySelector('.admin-eta');
-    var etaRaw = etaInp ? String(etaInp.value || '').trim() : '';
-    var etaIso = window.parseEtaInput(etaRaw);
-    if (etaIso === null) {
-      if (btn) { btn.disabled = false; btn.innerText = 'حفظ'; }
-      if (msg) { msg.className = 'admin-row-msg bad'; msg.innerText = 'مش فاهم الوقت ده — اكتبه زي: بكرة ٦ م'; }
-      showToast('مش فاهم الوقت ده — اكتبه زي: بكرة ٦ م');
-      return;
+    var pick = row.querySelector('.admin-eta-pick');
+    var etaIso = '';
+    if (pick) {
+      var dInp = pick.querySelector('.admin-eta-date');
+      var hSel2 = pick.querySelector('.admin-eta-h');
+      var mSel2 = pick.querySelector('.admin-eta-mi');
+      var aSel2 = pick.querySelector('.admin-eta-ampm');
+      var dv = dInp ? String(dInp.value || '').trim() : '';
+      if (dv) {
+        var hv = hSel2 ? String(hSel2.value || '').trim() : '';
+        if (!hv) {
+          if (btn) { btn.disabled = false; btn.innerText = 'حفظ'; }
+          if (msg) { msg.className = 'admin-row-msg bad'; msg.innerText = 'اختار الساعة كمان (والدقيقة وص/م)'; }
+          showToast('اختار الساعة كمان');
+          return;
+        }
+        var mv = mSel2 ? String(mSel2.value || '').trim() : '';
+        if (!mv) mv = '00';
+        var apv = aSel2 ? String(aSel2.value || 'pm').trim() : 'pm';
+        var h24v = Number(hv) % 12;
+        if (apv === 'pm') h24v += 12;
+        etaIso = dv + ' ' + ('0' + h24v).slice(-2) + ':' + ('0' + mv).slice(-2);
+      }
     }
     postJson({
       action: 'adminUpdate', pass: adminPass, orderId: orderId,
@@ -7239,10 +7615,7 @@ var LOCAL_IMAGES = [
           badge.className = 'admin-wb-badge' + (res.order.hasWaybill ? '' : ' empty');
           badge.innerText = res.order.hasWaybill ? ((window.wbKind && window.wbKind(res.order.waybill) === 'invoice') ? '📷 فيها صورة' : '📷 فيها بوليصة') : 'مفيش صورة';
         }
-        var etaNow = row.querySelector('.admin-eta');
-        if (etaNow && res.order.etaAt != null) {
-          etaNow.value = res.order.etaAt ? (window.arStamp ? window.arStamp(res.order.etaAt) : res.order.etaAt) : '';
-        }
+        adminEtaFill(row, res.order.etaAt || '');
         if (res && res.etaBad && msg) { msg.className = 'admin-row-msg bad'; msg.innerText = 'الحالة اتحفظت، بس وقت الوصول مش مفهوم'; }
       } else if (msg) {
         msg.className = 'admin-row-msg bad';
@@ -7260,14 +7633,13 @@ var LOCAL_IMAGES = [
       showToast('العميل استلم الشحنة دي، مينفعش تتلغي');
       return;
     }
-    if (!window.confirm('تلغي شحنة #' + orderId + '؟ العميل هيشوف شريط أحمر إن الشحنة اتلغت من قبل المسئول.')) return;
+    if (!window.confirm('تلغي شحنة #' + orderId + '؟ الحالة هتبقى «ملغي — المحل» والعميل هيشوف شريط أحمر مكان التتبع.')) return;
     var row = document.querySelector('.admin-row[data-id="' + orderId + '"]');
     var btn = row ? row.querySelector('.admin-del') : null;
     if (btn) { btn.disabled = true; btn.innerText = '...'; }
-    postJson({ action: 'adminDeleteOrder', pass: adminPass, orderId: orderId }).then(function (res) {
+    postJson({ action: 'adminCancelOrder', pass: adminPass, orderId: orderId }).then(function (res) {
       if (res && res.ok) {
-        if (row && row.parentNode) row.parentNode.removeChild(row);
-        showToast('اتلغت الشحنة #' + orderId + ' والعميل هيشوف إشعار الإلغاء');
+        showToast('اتلغت الشحنة #' + orderId + ' — العميل هيشوف شريط أحمر مكان التتبع');
         window.adminLoad();
       } else {
         if (btn) { btn.disabled = false; btn.innerText = '🚫 إلغاء الشحنة'; }
@@ -7614,6 +7986,13 @@ window.arMoney = function (n) {
   return window.arDigits(txt) + ' ج.م';
 };
 
+/* الأسعار والكميات بأرقام لاتينية زي سطر الصنف بالظبط: 85.00 ج.م */
+window.moneyLatin = function (n) {
+  var v = Number(n || 0);
+  if (!isFinite(v)) v = 0;
+  return (Math.round(v * 100) / 100).toFixed(2) + ' ج.م';
+};
+
 function _fmtArabic(d, opts) {
   try {
     var o = { timeZone: window.CAIRO_TZ };
@@ -7625,22 +8004,76 @@ function _fmtArabic(d, opts) {
   }
 }
 
-/* ١١‏/١٢‏/٢٠٢٦، ١:٤٢ ص */
+/* ---------- التاريخ رقمي وبس: 11-12-2026 — ومفيش أسماء شهور خلاص ---------- */
+function _p2(n) { n = Number(n || 0); return ('0' + n).slice(-2); }
+window.fmtDmy = function (p) { return _p2(p.d) + '-' + _p2(p.mo) + '-' + p.y; };
+/* 04:30 م */
+window.fmtClock = function (p) {
+  var h = Number(p.h || 0);
+  var ap = (h < 12 ? 'ص' : 'م');
+  var h12 = h % 12; if (h12 === 0) h12 = 12;
+  return _p2(h12) + ':' + _p2(p.mi) + ' ' + ap;
+};
+
+/* 11-12-2026 04:30 م */
 window.cairoDateLabel = function (d) {
-  return _fmtArabic(d || new Date(), { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  var p = (typeof window.cairoParts === 'function') ? window.cairoParts(d || new Date()) : { y: 0, mo: 1, d: 1, h: 0, mi: 0 };
+  return window.fmtDmy(p) + ' ' + window.fmtClock(p);
 };
 
-/* ١١ ديسمبر ٢٠٢٦، ١:٤٢ ص */
-window.cairoLongDate = function (d) {
-  return _fmtArabic(d || new Date(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-};
+/* نفس الشكل — كان بيطلع اسم الشهر، بقى رقمي */
+window.cairoLongDate = function (d) { return window.cairoDateLabel(d); };
 
-/* ختم «yyyy-mm-dd HH:mm» (توقيت القاهرة) → نص عربي مقروء */
+/* ختم «yyyy-mm-dd HH:mm» (توقيت القاهرة) → 11-12-2026 04:30 م */
 window.arStamp = function (v) {
   var m = String(v == null ? '' : v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
   if (!m) return String(v == null ? '' : v);
-  var d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
-  return _fmtArabic(d, { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4] || 0), mi: Number(m[5] || 0) };
+  var txt = window.fmtDmy(p);
+  if (m[4] != null) txt += ' ' + window.fmtClock(p);
+  return txt;
+};
+
+/* عشان التاريخ ميتقلبش في وسط الكلام العربي: بنعزله LTR */
+function _escTxt(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+/* «ص/م» بتفضل بره العزل عشان تيجي في آخر الكلام صح */
+function _splitAp(t) {
+  var m = String(t == null ? '' : t).match(/^(.*?)(\s[صم])$/);
+  return m ? [m[1], m[2]] : [String(t == null ? '' : t), ''];
+}
+window.dt = function (txt) {
+  var p = _splitAp(txt);
+  return '<span class="dt">' + _escTxt(p[0]) + '</span>' + _escTxt(p[1]);
+};
+window.ltr = function (txt) {
+  var p = _splitAp(txt);
+  return '\u202A' + p[0] + '\u202C' + p[1];
+};
+
+/* اسم اليوم بالعربي من التاريخ نفسه — القاهرة، مش من جهاز العميل */
+window.arWeekday = function (y, mo, d) {
+  try {
+    var dt = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d)));
+    return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', timeZone: 'UTC' }).format(dt);
+  } catch (e) {
+    return ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d))).getUTCDay()];
+  }
+};
+
+/* تاريخ + اليوم + الوقت لو موجود: 11-12-2026 الجمعة 03:26 م */
+window.dtDay = function (txt) {
+  var t = String(txt == null ? '' : txt);
+  var m = t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (!m) return window.dt(t);
+  var date = m[3] + '-' + m[2] + '-' + m[1];
+  var day = window.arWeekday(m[1], m[2], m[3]);
+  var out = '<span class="dt">' + date + '</span><span class="dt-day">' + day + '</span>';
+  if (m[4] != null) {
+    var h = Number(m[4]);
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    out += ' <span class="dt">' + ('0' + h12).slice(-2) + ':' + m[5] + '</span> ' + (h < 12 ? 'ص' : 'م');
+  }
+  return out;
 };
 
 /* تاريخ اليوم بتوقيت القاهرة yyyy-mm-dd */
@@ -7659,6 +8092,25 @@ window.SHOP_INFO = {
   waPhone: '01022495795',               /* لينك الواتساب على الرقم ده */
   phones: ['01022495795', '01096005334']/* أرقام المحل — مكتب 01067070423 مش بيتعرض */
 };
+
+/* رقم واتساب المحل اللي الطلبات بتروح عليه — مصدره واحد: SHOP_INFO.waPhone */
+window.shopWaLocal = function () {
+  var s = window.SHOP_INFO || {};
+  var d = String(s.waPhone || s.phone || '01022495795').replace(/[^0-9]/g, '');
+  return d || '01022495795';
+};
+window.shopWaIntl = function () {
+  var d = window.shopWaLocal();
+  return d.charAt(0) === '0' ? ('2' + d) : d;
+};
+
+/* أرقام التواصل اللي العميل بيختار منها — نفسها في نافذة «الأرقام» وفي إشعار الإلغاء */
+window.SHOP_CONTACTS = [
+  { name: 'أ. محمد بخيت — المكتب', phone: '01067070423' },
+  { name: 'محمود — المحل', phone: '01022495795' },
+  { name: 'محمد — المحل', phone: '01096005334' },
+  { name: 'السيارة', phone: '01012253500' }
+];
 
 window.isPickupAddr = function (v) {
   return String(v == null ? '' : v).indexOf('استلام من المحل') !== -1;
