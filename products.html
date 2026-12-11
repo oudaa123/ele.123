@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-33';
+  window.JANNA_BUILD = '2026-12-11-34';
 </script>
 <style>
 /* ============================================================
@@ -547,7 +547,14 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
   background:#fbfaff;border:1px solid var(--line);border-radius:14px;
   padding:14px 16px;font-size:13.5px;font-weight:800;color:var(--ink);
 }
-.number-item:active{background:var(--purple-050);}
+/* أي دوسة على رقم لازم يبان لها أثر فورًا — ضغطة واضحة + سطر انتظار */
+.number-item:active,.number-item.pressed{
+  background:#e9d9ff;border-color:#b98bf0;transform:scale(.985);
+  box-shadow:inset 0 0 0 2px rgba(138,43,226,.35);
+}
+.number-item.pressed{pointer-events:none;opacity:.9;}
+.numbers-status{display:none;margin:0 0 10px;padding:9px 12px;border-radius:12px;
+  background:#f3e9ff;border:1px dashed #b98bf0;color:#5b2d8e;font-size:12.5px;font-weight:900;text-align:center;}
 #productRequestModal textarea{
   font-family:inherit;border-radius:14px !important;border:1.5px solid var(--line) !important;
   background:#fbfaff;font-size:14px !important;color:var(--ink);outline:none;
@@ -680,12 +687,23 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .mob-rail{position:relative;height:6px;border-radius:99px;background:#e6dcf7;}
 .mob-fill{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:linear-gradient(270deg,#8a2be2,#c2185b);transition:width .55s ease;}
 .mob-fill-done{position:absolute;top:0;bottom:0;right:0;width:0;border-radius:99px;background:#0f9d58;z-index:2;transition:width 15s linear;}
-.mob-truck{position:absolute;top:-11px;right:0;font-size:19px;line-height:1;transition:right 1.3s cubic-bezier(.34,.02,.3,1);margin-right:-9px;will-change:right,transform;}
-/* العربية بتبان كأنها ماشية على الطريق */
-.mob-truck.moving{animation:truckIdle 1.25s ease-in-out infinite;}
-.mob-truck.moving::after{content:'';position:absolute;inset-inline-end:100%;top:55%;width:14px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(138,43,226,0),rgba(138,43,226,.45));margin-inline-end:2px;animation:truckTrail 1.25s linear infinite;}
-@keyframes truckIdle{0%{transform:translateX(0) rotate(0)}20%{transform:translateX(1.6px) rotate(-2deg)}45%{transform:translateX(0) rotate(0)}70%{transform:translateX(-1.6px) rotate(2deg)}100%{transform:translateX(0) rotate(0)}}
-@keyframes truckTrail{0%{opacity:.15;transform:scaleX(.4)}50%{opacity:.7;transform:scaleX(1)}100%{opacity:.15;transform:scaleX(.4)}}
+/* العربية رسمة SVG باتجاه ثابت: وشها ناحية الشمال = ناحية التقدّم على شريط RTL.
+   مابنعتمدش على إيموجي 🚚 لأنه بيتقلب من جهاز لجهاز وكان بيبان إنه راجع لورا. */
+.mob-truck{position:absolute;top:-13px;right:0;width:26px;height:17px;line-height:0;
+  transition:right 1.8s linear;margin-right:-13px;will-change:right,transform;}
+.mob-truck svg{display:block;width:26px;height:17px;overflow:visible;}
+/* العربية بتبان كأنها ماشية على الطريق: عجل بيلف + نفضة خفيفة + غبار ورا العربية */
+.mob-truck.moving{animation:truckIdle 1.6s ease-in-out infinite;}
+.mob-truck.moving .tw{transform-box:fill-box;transform-origin:center;animation:wheelSpin 1.1s linear infinite;}
+.mob-truck.moving::after{content:'';position:absolute;right:100%;top:62%;width:16px;height:2px;border-radius:2px;
+  background:linear-gradient(270deg,rgba(138,43,226,0),rgba(138,43,226,.5));margin-right:1px;
+  animation:truckTrail 1.6s linear infinite;}
+@keyframes wheelSpin{to{transform:rotate(-360deg)}}
+@keyframes truckIdle{0%{transform:translateY(0) rotate(0)}25%{transform:translateY(-.7px) rotate(-1.2deg)}50%{transform:translateY(0) rotate(0)}75%{transform:translateY(.5px) rotate(1.2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes truckTrail{0%{opacity:.12;transform:scaleX(.35)}50%{opacity:.75;transform:scaleX(1)}100%{opacity:.12;transform:scaleX(.35)}}
+/* نقطة المرحلة الحالية بتنبض — إحساس إن فيه حاجة بتحصل */
+@keyframes nodePulse{0%,100%{box-shadow:0 0 0 0 rgba(194,24,91,.38)}50%{box-shadow:0 0 0 7px rgba(194,24,91,0)}}
+.mob-node.cur .mob-dot{animation:nodePulse 2.4s ease-in-out infinite;}
 .mob-fill.go{background-image:repeating-linear-gradient(270deg,rgba(255,255,255,.45) 0 5px,rgba(255,255,255,0) 5px 13px),linear-gradient(270deg,#8a2be2,#c2185b);background-size:18px 100%,100% 100%;animation:roadRun .9s linear infinite;}
 @keyframes roadRun{to{background-position:-18px 0;}}
 /* آيفون بيعمل زووم لوحده لو خط الحقل أقل من ١٦px — ده اللي بيلخبط حجم الصفحة */
@@ -890,8 +908,8 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .track-orders .to-total{font-weight:900;color:#c2185b;font-size:11.5px;white-space:nowrap;}
 .track-orders .to-btn{border:0;background:#8a2be2;color:#fff;font-family:inherit;font-weight:900;font-size:12px;padding:6px 12px;border-radius:9px;cursor:pointer;}
 /* الشريط المتحرك */
-.mob-fill{transition:width 15s linear;}
-.mob-truck{transition:right 15s linear;}
+.mob-fill{transition:width 1.8s linear;}
+.mob-truck{transition:right 1.8s linear;}
 .mob-eta{margin:8px 0 0;text-align:center;font-size:12.5px;font-weight:900;color:#6a1bb0;}
 .mob-eta small{display:block;font-weight:700;color:#7a7190;font-size:11px;margin-top:2px;}
 .track-ask{margin:12px 0 0;padding:12px;border:1px solid #e6d8fb;border-radius:14px;background:#faf7ff;text-align:center;}
@@ -1526,6 +1544,23 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .push-no{flex:0 0 84px;height:40px;border:0;border-radius:12px;background:#f2eff8;color:#6b5b86;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer;}
 .addr-input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #e3d7f5;border-radius:12px;padding:0 12px;font-family:inherit;font-size:12.5px;font-weight:700;background:#fbfaff;color:#3b2b52;margin:10px 0 0;}
 .addr-input:focus{border-color:#8a2be2;background:#fff;outline:none;}
+/* ===== أي عنصر بيتداس عليه لازم يبان إنه اتداس ===== */
+button:active:not(:disabled),a.number-item:active,.pick-way .pick-btn:active,.support-chip:active{filter:brightness(.93);}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{
+  outline:3px solid rgba(138,43,226,.5);outline-offset:2px;}
+.entry-btn:active:not(:disabled){transform:scale(.975);box-shadow:inset 0 5px 16px rgba(0,0,0,.22);}
+.entry-btn.is-busy{opacity:.9;filter:saturate(.75);cursor:progress;}
+.password-buttons button:active{transform:scale(.97);filter:brightness(.93);}
+#sendBtn:active{transform:scale(.985);filter:brightness(.93);box-shadow:inset 0 4px 14px rgba(0,0,0,.18);}
+.numbers-close:active,.password-close:active,.modal-close:active{transform:scale(.9);background:#e9d9ff;}
+/* عدّاد الزيارات في إدارة الطلبات */
+.admin-visits{display:none;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;}
+.admin-visits .av-box{background:linear-gradient(150deg,#faf6ff,#f1e8ff);border:1px solid #e6d9fb;border-radius:11px;padding:7px 6px;text-align:center;}
+.admin-visits .av-num{font-size:17px;font-weight:900;color:#5b1fb0;line-height:1.2;direction:ltr;}
+.admin-visits .av-lbl{font-size:10.5px;font-weight:900;color:#6a5c82;margin-top:2px;}
+.admin-visits .av-sub{font-size:9.5px;font-weight:800;color:#8b7fa3;margin-top:1px;}
+.admin-visits .av-err{grid-column:1/-1;font-size:11.5px;font-weight:800;color:#b3261e;background:#fff3f2;border:1px solid #f3cfcb;border-radius:10px;padding:7px 9px;text-align:center;}
+@media (max-width:430px){.admin-visits{grid-template-columns:repeat(2,1fr);}}
 </style>
 </head>
 <body class="hide-price">
@@ -1570,7 +1605,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
   </div>
 
   <div class="admin-top-row">
-    <button type="button" id="adminOpenBtn" class="admin-quiet-btn" onclick="openAdmin()">⚙️ إدارة الطلبات<span id="adminNewCount" class="admin-count" style="display:none;">0</span></button>
+    <button type="button" id="adminOpenBtn" class="admin-quiet-btn" onclick="openAdmin()" style="display:none;">⚙️ إدارة الطلبات<span id="adminNewCount" class="admin-count" style="display:none;">0</span></button>
     <span id="promoHeaderPill" class="promo-pill" style="display:none;"></span>
   </div>
 
@@ -1619,7 +1654,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
     <div class="mob-rail">
       <div class="mob-fill" id="myOrderFill"></div>
       <div class="mob-fill-done" id="myOrderFillDone"></div>
-      <div class="mob-truck" id="myOrderTruck">🚚</div>
+      <div class="mob-truck" id="myOrderTruck"></div>
     </div>
     <div class="mob-nodes" id="myOrderNodes">
       <div class="mob-node" data-i="0"><span class="mob-dot">✓</span><span class="mob-lab">اتسجل</span></div>
@@ -1903,6 +1938,7 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
       </div>
       <p class="order-customer-hint">الاسم والرقم من حسابك اللي داخل بيه — مش محتاج تكتبهم.</p>
     </div>
+    <div id="numbersStatus" class="numbers-status"></div>
     <div class="numbers-list">
       <a href="#" class="number-item" id="officeNumber">📞 أ. محمد بخيت — المكتب · <bdi dir="ltr">01067070423</bdi></a>
       <a href="#" class="number-item" id="storeNumber">📞 محمود — المحل · <bdi dir="ltr">01022495795</bdi></a>
@@ -2915,13 +2951,29 @@ function updateInvoiceDate() {
     if (invoiceDateEl) invoiceDateEl.innerText = `📅 ${dateStr}`;
 }
 
-function sendInvoice() {
+/* نص الفاتورة اللي بيوصل المحل على واتساب.
+   بيانات العميل (اسم/موبايل/عنوان/فرع) بتيجي قبل الأصناف —
+   عشان المحل يعرف يبعت لمين وفين من غير ما يرجع للسجل. */
+function buildInvoiceMessage(branch) {
     const total = calculateTotal();
     const shipping = total >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
     const finalTotal = total + shipping;
-    
+    const L = (typeof window.ltr === 'function') ? window.ltr : function (t) { return String(t == null ? '' : t); };
+    let cust = {};
+    try { cust = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { cust = {}; }
+    const custName = String(cust.name || '').trim();
+    const custPhone = String(cust.phone || '').replace(/[^0-9]/g, '');
+    let custAddr = '';
+    try { custAddr = String(localStorage.getItem('jannaOrderAddr') || '').trim(); } catch (e) { custAddr = ''; }
+
     let message = `📋 *فاتورة طلب من جنة*\n\n`;
-    message += `📅 ${(typeof window.cairoDateLabel === 'function') ? window.ltr(window.cairoDateLabel(new Date())) : new Date().toLocaleDateString('ar-EG')}\n\n`;
+    message += `📅 ${(typeof window.cairoDateLabel === 'function') ? L(window.cairoDateLabel(new Date())) : new Date().toLocaleDateString('ar-EG')}\n\n`;
+    message += `👤 *بيانات العميل*\n`;
+    message += `الاسم: ${custName || '—'}\n`;
+    message += `الموبايل: ${custPhone ? L(custPhone) : '—'}\n`;
+    message += `العنوان: ${custAddr || '—'}\n`;
+    if (branch) message += `الفرع: ${branch}\n`;
+    message += `\n`;
     
     Object.entries(cart).forEach(([productId, qty]) => {
         const productIndex = getProductIndexById(productId);
@@ -2939,10 +2991,15 @@ function sendInvoice() {
     message += `💰 *الإجمالي:* ${formatPrice(total)} جنيه\n`;
     message += `🚚 *الشحن:* ${formatPrice(shipping)} جنيه\n`;
     message += `💵 *المجموع النهائي:* ${formatPrice(finalTotal)} جنيه\n\n`;
-    /* العنوان والتوصيل/الاستلام بيتحددوا في خطوة تأكيد الطلب — مش هنا */
     message += `شكراً لثقتكم بنا! 🎉`;
-    
-    localStorage.setItem('currentInvoiceMessage', message);
+    return message;
+}
+window.buildInvoiceMessage = buildInvoiceMessage;
+
+function sendInvoice() {
+    /* النص المبدئي هنا من غير عنوان/فرع — بيتعاد بناؤه كامل وقت الدوس على الرقم
+       ووقت تسجيل الطلب، بعد ما العنوان والفرع يتحددوا */
+    localStorage.setItem('currentInvoiceMessage', buildInvoiceMessage(''));
     showNumbersModal();
 }
 
@@ -2960,6 +3017,13 @@ function showNumbersModal() {
     if (storeNumber2) storeNumber2.href = waHref('201096005334', message);
     if (carNumber) carNumber.href = waHref('201012253500', message);
     
+    /* كل مرة النافذة تتفتح: صفّر حالة الضغط القديمة */
+    try {
+      const st = document.getElementById('numbersStatus');
+      if (st) { st.textContent = ''; st.style.display = 'none'; }
+      const its = document.querySelectorAll('#numbersModal .number-item');
+      for (let i = 0; i < its.length; i++) { its[i].classList.remove('pressed'); its[i].__lastTap = 0; }
+    } catch (e) { /* تجاهل */ }
     const numbersModal = document.getElementById('numbersModal');
     if (numbersModal) numbersModal.style.display = 'block';
 }
@@ -3602,6 +3666,12 @@ var LOCAL_IMAGES = [
     carNumber: 'السيارة'
   };
 
+  /* رسمة عربية الشحن: وشها ناحية الشمال، يعني ماشية ناحية التقدّم على شريط RTL.
+     إيموجي 🚚 بيتقلب اتجاهه من جهاز لجهاز — ده كان بيخلي العربية تبان راجعة لورا. */
+  var TRUCK_SVG = '<svg viewBox="0 0 32 20" aria-hidden="true" focusable="false"><path d="M12.6 3h16.2A1.7 1.7 0 0 1 30.5 4.7v7.6a1.7 1.7 0 0 1-1.7 1.7H12.6z" fill="#7b2ff7"/><path d="M1.6 8.3 6.9 4h4.9v10H1.6z" fill="#c2185b"/><path d="M7.2 5.1h3.4v3.1H7.2z" fill="#dff0ff"/><g class="tw"><circle cx="6.6" cy="15.2" r="2.5" fill="#2b2340"/><path d="M6.6 13.3v3.8" stroke="#cfc8e2" stroke-width=".9" stroke-linecap="round"/></g><g class="tw"><circle cx="23" cy="15.2" r="2.5" fill="#2b2340"/><path d="M23 13.3v3.8" stroke="#cfc8e2" stroke-width=".9" stroke-linecap="round"/></g></svg>';
+  window.TRUCK_SVG = TRUCK_SVG;
+  try { var _bt = el('myOrderTruck'); if (_bt) _bt.innerHTML = TRUCK_SVG; } catch (e) { /* تجاهل */ }
+
   function el(id) { return document.getElementById(id); }
 
   function ordersUrl() {
@@ -4122,7 +4192,30 @@ var LOCAL_IMAGES = [
   window.closeOrderConfirm = function () {
     var box = el('orderConfirm');
     if (box) box.style.display = 'none';
+    /* لو الطلب اتسجل خلاص: أي قفل للشاشة دي بيرجّعه يتفرج على المنتجات */
+    if (window.__orderJustPlaced) { try { window.backToProductsAfterOrder(); } catch (e) { /* تجاهل */ } }
   };
+
+  /* بعد تأكيد الإرسال والرجوع من واتساب: كل النوافذ تتقفل والعميل يرجع للمنتجات */
+  window.backToProductsAfterOrder = function () {
+    var ids = ['orderConfirm', 'numbersModal', 'totalModal', 'addToModal', 'invPreviewModal', 'trackModal'];
+    for (var i = 0; i < ids.length; i++) {
+      var b = el(ids[i]);
+      if (b) b.style.display = 'none';
+    }
+    try { if (typeof closeEntry === 'function') closeEntry(); } catch (e) { /* تجاهل */ }
+    window.__orderJustPlaced = false;
+    try { if (typeof showProductsView === 'function') showProductsView('all'); } catch (e) { /* تجاهل */ }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) { /* تجاهل */ } }
+    try { showToast('طلبك اتسجل ✅ — تقدر تتفرج على المنتجات'); } catch (e) { /* تجاهل */ }
+  };
+
+  /* رجع من واتساب؟ الشاشات كلها تتقفل ويرجع للمنتجات */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && window.__orderJustPlaced) {
+      try { window.backToProductsAfterOrder(); } catch (e) { /* تجاهل */ }
+    }
+  });
 
   /* ---------- الإرسال ---------- */
   /* ---------- بيانات العميل (اسم + رقم) ---------- */
@@ -4329,9 +4422,11 @@ var LOCAL_IMAGES = [
     say('بنتأكد…');
 
     postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok && res.admin) { window.__enterAdminMode(pass); return; }
       if (res && res.ok) { finishLogin(res.name || name, phone); return; }
 
       var err = res && res.error;
+      if (err === 'admin_locked' || err === 'admin_pass_unset') { say(window.__adminErrorText(res)); return; }
       if (err === 'bad_password') { say('الباسورد غلط — جرّب تاني'); return; }
       if (err === 'bad_phone') { say('رقم الموبايل ١١ رقم ويبدأ بـ 01'); return; }
       if (err === 'short_password') { say('الباسورد ٤ حروف أو أرقام على الأقل'); return; }
@@ -5061,6 +5156,18 @@ var LOCAL_IMAGES = [
     }
 
     var order = buildOrder(items, pickup);
+    /* الفاتورة اللي بتروح المحل: بنعيد بناء النص هنا عشان يبقى فيه بيانات العميل
+       والعنوان والفرع اللي اتحددوا في خطوة التأكيد (مش الأصناف والمبلغ بس) */
+    try {
+      if (typeof buildInvoiceMessage === 'function') {
+        var fullMsg = buildInvoiceMessage(pickup);
+        var newHref = fullMsg ? waHref(phoneFromWaHref(href), fullMsg) : '';
+        if (newHref) {
+          href = newHref;
+          try { anchor.setAttribute('href', newHref); } catch (e2) { /* تجاهل */ }
+        }
+      }
+    } catch (e) { /* تجاهل */ }
     /* الرقم اللي العميل اختار يبعت عليه — بيتسجّل على الطلب، والإلغاء بيروح عليه هو نفسه */
     order.sentTo = phoneFromWaHref(href);
 
@@ -5094,6 +5201,10 @@ var LOCAL_IMAGES = [
         finalHref = withOrderNumber(href, res.orderId);
         pendingHref = finalHref;
         showConfirm({ ok: true, orderId: res.orderId, status: res.status });
+        /* النوافذ الكبيرة تتقفل على طول — وبعد ما يرجع من واتساب يلاقي نفسه في المنتجات */
+        window.__orderJustPlaced = true;
+        try { closeNumbersModal(); } catch (e) { /* تجاهل */ }
+        try { if (typeof closeTotalModal === 'function') closeTotalModal(); } catch (e) { /* تجاهل */ }
       } else {
         showConfirm({ ok: false, error: (res && res.error) || 'failed' });
       }
@@ -5104,6 +5215,15 @@ var LOCAL_IMAGES = [
     });
   }
 
+  /* سطر حالة تحت عنوان النافذة — أول ما تدوس على رقم بيقول إن الدوسة وصلت */
+  function setNumbersStatus(txt) {
+    var st = el('numbersStatus');
+    if (!st) return;
+    st.textContent = txt || '';
+    st.style.display = txt ? 'block' : 'none';
+  }
+  window.__setNumbersStatus = setNumbersStatus;
+
   function wireNumberLinks() {
     Object.keys(PICKUP_BY_ID).forEach(function (id) {
       var a = el(id);
@@ -5111,6 +5231,17 @@ var LOCAL_IMAGES = [
       a.dataset.orderWired = '1';
       a.addEventListener('click', function (ev) {
         ev.preventDefault();
+        /* دوسة مكررة في أقل من نص ثانية = دوسة واحدة.
+           (البوابة بتعيد نفس الضغطة برمجيًا بعد نافذة التأكيد، فممنوع نمنعها) */
+        var now = Date.now();
+        if (a.__lastTap && (now - a.__lastTap) < 600) return;
+        a.__lastTap = now;
+        a.classList.add('pressed');
+        setNumbersStatus('⏳ لحظة… بنجهّز طلبك');
+        setTimeout(function () {
+          a.classList.remove('pressed');
+          setNumbersStatus('');
+        }, 9000);
         submitAndGo(a, PICKUP_BY_ID[id]);
       });
     });
@@ -5290,7 +5421,7 @@ var LOCAL_IMAGES = [
       '<div class="mob-rail">' +
         '<div class="mob-fill' + (moving ? ' go' : '') + '" style="width:' + pct + '%"></div>' +
         '<div class="mob-fill-done" style="width:' + passedPct + '%"></div>' +
-        '<div class="mob-truck' + (moving ? ' moving' : '') + '" style="right:' + pct + '%">🚚</div>' +
+        '<div class="mob-truck' + (moving ? ' moving' : '') + '" style="right:' + pct + '%">' + TRUCK_SVG + '</div>' +
       '</div>' +
       '<div class="mob-nodes">' + nodes + '</div>' +
       etaLine +
@@ -5502,10 +5633,13 @@ var LOCAL_IMAGES = [
     /* بنرسم العربية على مكانها القديم، وبعد لحظة بتتحرك ببطء للمكان الجديد */
     var targetPct = window.__newPct;
     var fromPct = window.__pctShown;
-    paintTrackBar(box, (fromPct == null ? targetPct : fromPct), false);
-    setTimeout(function () { paintTrackBar(box, targetPct, true); }, 60);
-    window.__pctShown = targetPct;
-    window.__prevPct = targetPct;
+    /* مفيش رجوع لورا صغير مع كل تحديث — العربية بتفضل في مكانها أو تتقدّم */
+    var startPct = (fromPct == null) ? targetPct : Number(fromPct);
+    var shownPct = (startPct > targetPct + 3.5) ? targetPct : Math.max(startPct, targetPct);
+    paintTrackBar(box, shownPct, false);
+    setTimeout(function () { paintTrackBar(box, shownPct, true); }, 60);
+    window.__pctShown = shownPct;
+    window.__prevPct = shownPct;
   }
 
   /* العربية والخط الأخضر: النقطة والخط بيبقوا أخضر أول ما العربية تعدّيهم */
@@ -6080,11 +6214,37 @@ var LOCAL_IMAGES = [
     var p = trackPct(d);
     var box = el('trackResult');
     if (!box) return;
-    paintTrackBar(box, p.pct, true);
+    /* العربية ممنوع ترجع لورا: بناخد الأكبر بين اللي باين والهدف الحقيقي
+       (لو الحالة رجعت فعلًا بفرق كبير، بننزّلها زي ما هي) */
+    var prev = (window.__pctShown == null) ? p.pct : Number(window.__pctShown);
+    var shown = (prev > p.pct + 3.5) ? p.pct : Math.max(prev, p.pct);
+    paintTrackBar(box, shown, true);
     var truck = box.querySelector('.mob-truck');
-    if (truck) { truck.className = 'mob-truck' + ((!p.stopped && p.pct < 100) ? ' moving' : ''); }
-    window.__pctShown = p.pct;
+    if (truck) { truck.className = 'mob-truck' + ((!p.stopped && shown < 100) ? ' moving' : ''); }
+    window.__pctShown = shown;
   }
+
+  /* العربية بتزحف ببطء على طول — مش واقفة مستنية تحديث السيرفر.
+     بتفضل جوه مرحلتها الحالية ومستحيل تعدّي النقطة اللي بعدها أو 84% */
+  function creepTrack() {
+    var m = el('trackModal');
+    if (!m || m.style.display === 'none') return;
+    var box = el('trackResult');
+    var d = window.__lastTrack;
+    if (!box || !d || !d.ok) return;
+    var p = trackPct(d);
+    if (p.stopped) return;
+    var shown = (window.__pctShown == null) ? p.pct : Number(window.__pctShown);
+    var target = Math.min(p.pct + 3, 84);
+    if (!(shown < target)) return;
+    var next = Math.min(target, shown + Math.max(0.005, (target - shown) * 0.05));
+    window.__pctShown = next;
+    var fill = box.querySelector('.mob-fill');
+    var truck = box.querySelector('.mob-truck');
+    if (fill) fill.style.width = next + '%';
+    if (truck) truck.style.right = next + '%';
+  }
+  try { setInterval(creepTrack, 900); } catch (e) { /* تجاهل */ }
 
   function trackVisibleRefresh() {
     var m = el('trackModal');
@@ -6142,6 +6302,7 @@ var LOCAL_IMAGES = [
     if (pass) {
       if (box) box.innerHTML = '<div class="track-loading">بنتأكد من بياناتك...</div>';
       postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+        if (res && res.admin) { if (box) box.innerHTML = '<div class="track-error">باسورد الإدارة بيتكتب في شاشة تسجيل الدخول بس.</div>'; return; }
         if (res && res.ok) {
           var nm = String(res.name || name || (c && c.name) || 'عميل').trim();
           try { localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ name: nm, phone: phone, verified: true })); } catch (e) {}
@@ -6174,6 +6335,36 @@ var LOCAL_IMAGES = [
   var STATUS_LIST = ['قيد التجهيز', 'تم التجهيز', 'تم الشحن', 'تم التسليم', 'ملغي'];
   // الباسورد في الذاكرة بس — مش بيتخزن في المتصفح ولا بيطبع في أي مكان
   var adminPass = '';
+  /* جلسة المدير: الباسورد في sessionStorage للتاب المفتوح بس (بيتمسح بقفل التاب).
+     مفيش أي حاجة بتفضل على الجهاز بعد كده. */
+  var ADMIN_SESSION_KEY = 'jannaAdminPass';
+
+  /* الدخول بباسورد الإدارة (بعد ما السيرفر يتأكد منه) — هو اللي بيظهر «إدارة الطلبات» */
+  window.__enterAdminMode = function (pass) {
+    if (!pass) return false;
+    adminPass = pass;
+    try { sessionStorage.setItem(ADMIN_SESSION_KEY, pass); } catch (e) { /* تجاهل */ }
+    try { localStorage.setItem(ADMIN_FLAG_KEY, '1'); localStorage.setItem('jannaAdminSeen', '1'); } catch (e) { /* تجاهل */ }
+    var btn = el('adminOpenBtn');
+    if (btn) btn.style.display = '';
+    /* نقفل شاشة الدخول/التأكيد اللي كانت مفتوحة — إدارة الطلبات تفتح لوحدها */
+    try { if (typeof window.closeEntry === 'function') window.closeEntry(); } catch (e) { /* تجاهل */ }
+    try { if (typeof window.closeCustomerPrompt === 'function') window.closeCustomerPrompt(); } catch (e) { /* تجاهل */ }
+    try { startNewOrderWatch(); } catch (e) { /* تجاهل */ }
+    try { window.openAdmin(); } catch (e) { /* تجاهل */ }
+    return true;
+  };
+  window.__isAdminMode = function () { return !!adminPass; };
+
+  /* ريفريش الصفحة في نفس التاب: لو كان داخل بباسورد الإدارة، الزرار يرجع يبان */
+  (function restoreAdminSession() {
+    var p = '';
+    try { p = sessionStorage.getItem(ADMIN_SESSION_KEY) || ''; } catch (e) { p = ''; }
+    if (!p) return;
+    adminPass = p;
+    var btn = el('adminOpenBtn');
+    if (btn) btn.style.display = '';
+  })();
 
   function adminMsg(text, kind) {
     var box = el('adminLoginMsg');
@@ -6182,10 +6373,12 @@ var LOCAL_IMAGES = [
     box.innerText = text || '';
   }
 
+  window.__adminErrorText = adminErrorText;
   function adminErrorText(res) {
     var e = (res && res.error) || 'failed';
     if (e === 'admin_disabled') return 'شاشة الإدارة مش متظبطة على السيرفر. شغّل setupOrders مرة واحدة من محرّر Apps Script.';
-    if (e === 'admin_locked') return 'محاولات كتير غلط. جرّب تاني بعد ' + ((res && res.retryInMinutes) || 60) + ' دقيقة.';
+    if (e === 'admin_pass_unset') return 'باسورد الإدارة مش متحدد على السيرفر. حطه في Script Properties باسم ADMIN_PASS (Project Settings ← Script Properties ← Add property) وبعدها ادخل تاني.';
+    if (e === 'admin_locked') return 'محاولات كتير غلط. جرّب تاني بعد ' + ((res && res.retryInMinutes) || 15) + ' دقيقة.';
     if (e === 'wrong_password') return 'الباسورد غلط.' + ((res && res.remaining) ? ' فاضل ' + res.remaining + ' محاولة قبل ما يتقفل مؤقتًا.' : '');
     if (e === 'not_found') return 'مفيش طلب بالبيانات دي.';
     if (e === 'need_name_phone') return 'لازم الاسم ورقم الموبايل مع بعض.';
@@ -6201,6 +6394,38 @@ var LOCAL_IMAGES = [
     if (e === 'unknown_action') return 'السيرفر مش عارف الطلب ده — السكربت مش متحدّث. الصق Code.gs الجديد وشغّل setupOrders.';
     return 'حصلت مشكلة: ' + String(e).slice(0, 140);
   }
+
+  /* ---------- عدّاد الزيارات (سيرفر-سايد، بنفس تحقق باسورد الإدارة) ---------- */
+  function adminVisitsRender(res) {
+    var box = el('adminVisits');
+    if (!box) return;
+    box.style.display = 'grid';
+    if (!res || !res.ok) {
+      box.innerHTML = '<div class="av-err">' + (window.__adminErrorText ? window.__adminErrorText(res) : 'مش قادر أجيب الزيارات دلوقتي') + '</div>';
+      return;
+    }
+    function card(lbl, val, sub) {
+      return '<div class="av-box"><div class="av-num">' + (Number(val) || 0) + '</div>' +
+        '<div class="av-lbl">' + lbl + '</div>' +
+        (sub ? '<div class="av-sub">' + sub + '</div>' : '') + '</div>';
+    }
+    var t = res.today || {}, m = res.month || {}, a = res.total || {};
+    box.innerHTML =
+      card('زيارات النهاردة', t.visits, (Number(t.visitors) || 0) + ' زائر') +
+      card('زيارات الشهر', m.visits, (Number(m.visitors) || 0) + ' زائر') +
+      card('إجمالي الزيارات', a.visits, '') +
+      card('زوار تقريبيين', a.visitors, 'أجهزة مختلفة');
+  }
+
+  function adminLoadVisits() {
+    if (!adminPass) return;
+    var box = el('adminVisits');
+    if (box && !box.innerHTML) { box.style.display = 'grid'; box.innerHTML = '<div class="av-err">بنجيب الزيارات…</div>'; }
+    postJson({ action: 'adminVisitStats', pass: adminPass }).then(function (res) {
+      adminVisitsRender(res);
+    });
+  }
+  window.__adminLoadVisits = adminLoadVisits;
 
   function buildAdminPanel() {
     if (el('adminPanel')) return;
@@ -6225,6 +6450,7 @@ var LOCAL_IMAGES = [
           '<div id="adminLoginMsg" class="admin-msg"></div>' +
         '</div>' +
         '<div id="adminBody" style="display:none;">' +
+          '<div id="adminVisits" class="admin-visits"></div>' +
           '<div class="admin-tabs">' +
             '<button type="button" class="admin-tab active" id="adminTabBtnOrders" onclick="adminTab(\'orders\')">📦 الطلبات</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnClients" onclick="adminTab(\'clients\')">👥 العملاء</button>' +
@@ -7009,7 +7235,7 @@ var LOCAL_IMAGES = [
     var p = el('adminPanel');
     if (p) p.style.display = 'flex';
     startAdminPoll();
-    if (adminPass) { showAdminBody(); window.adminLoad(); return; }
+    if (adminPass) { showAdminBody(); try { adminLoadVisits(); } catch (e) { /* تجاهل */ } window.adminLoad(); return; }
     var lb = el('adminLoginBox'), body = el('adminBody');
     if (lb) lb.style.display = 'block';
     if (body) body.style.display = 'none';
@@ -7032,6 +7258,7 @@ var LOCAL_IMAGES = [
         try { localStorage.setItem(ADMIN_FLAG_KEY, '1'); localStorage.setItem('jannaAdminSeen', '1'); } catch (e) {}
         startNewOrderWatch();
         showAdminBody();
+        try { adminLoadVisits(); } catch (e) { /* تجاهل */ }
         renderAdminOrders(res.orders || []);
       } else {
         adminMsg(adminErrorText(res), 'bad');
@@ -9168,9 +9395,8 @@ window.pickChoose = function (mode) {
      بالسكرول.
    * كل منتج سعره مخفي بيظهر مكانه زرار «👁️ أظهر السعر» بيفتح
      نفس نافذة الباسورد.
-   * باسورد الأسعار بقى منفصل عن باسورد الإدارة:
-       - كشف الأسعار: 1234
-       - باسورد الإدارة: 010065 (زي ما هو)
+   * باسورد الأسعار منفصل تمامًا عن باسورد الإدارة.
+     باسورد الإدارة مش في الملف خالص — في Script Properties باسم ADMIN_PASS.
      لو عايز تغيّر باسورد الأسعار: غيّر السطر REVEAL_PASS وبس.
    ============================================================ */
 (function () {
@@ -9897,6 +10123,7 @@ window.pickChoose = function (mode) {
     if (!pass) { hint('اكتب الباسورد'); return; }
     hint('بندخّلك…');
     postJson({ action: 'login', phone: phone, password: pass }).then(function (res) {
+      if (res && res.ok && res.admin) { window.__enterAdminMode(pass); return; }
       if (res && res.ok) {
         try { localStorage.removeItem(GUEST_KEY); } catch (e) {}
         applyGuest();
@@ -9905,6 +10132,7 @@ window.pickChoose = function (mode) {
         return;
       }
       var e = res && res.error;
+      if (e === 'admin_locked' || e === 'admin_pass_unset') { hint(window.__adminErrorText(res)); return; }
       if (e === 'bad_password') { hint('الباسورد غلط'); return; }
       if (e === 'not_found' || e === 'no_password') { hint('مفيش حساب بالرقم ده — اعمل «تسجيل جديد»'); return; }
       hint('مش قادر أوصل للسيرفر — جرّب تاني');
@@ -9966,6 +10194,11 @@ window.pickChoose = function (mode) {
   }
 
   window.entryOrderConfirmGo = function () {
+    /* الضغطة لازم يبان لها أثر في نفس اللحظة: الزرار يتقفل وشاشة الانتظار تظهر فورًا */
+    var goBtn = document.querySelector('#custPrompt .entry-btn.p');
+    if (goBtn) { goBtn.disabled = true; goBtn.classList.add('is-busy'); goBtn.textContent = '⏳ جاري تسجيل الطلب...'; }
+    var os = document.getElementById('orderSending');
+    if (os) os.style.display = 'flex';
     var store = (window.__pickMode === 'store');
     var addrVal = store ? String(window.JANNA_PICKUP_ADDR || '🏪 استلام من المحل')
                         : (el('opAddr') ? String(el('opAddr').value || '').trim() : '');
@@ -10085,6 +10318,35 @@ window.pickChoose = function (mode) {
   };
 
   window.waDecorate(document);
+})();
+</script>
+<script>
+/* ============================================================
+   عدّاد الزيارات: ping خفيف واحد مع كل تحميل للصفحة.
+   - مرة واحدة لكل تحميل — مش مع كل تنقّل جوه الصفحة (مفيش أرقام منفوخة).
+   - جهاز المدير مستثنى: زيارته مش زيارة عميل.
+   - الإحصائيات نفسها مابتتجابش غير بباسورد الإدارة.
+   ============================================================ */
+(function () {
+  'use strict';
+  if (window.__visitPinged) return;
+  window.__visitPinged = true;
+  try {
+    if (typeof window.__isAdminMode === 'function' && window.__isAdminMode()) return;
+    var seen = '';
+    try { seen = localStorage.getItem('jannaAdminSeen') || ''; } catch (e) { seen = ''; }
+    if (seen === '1') return;                     /* جهاز المدير */
+    var id = '';
+    try { id = localStorage.getItem('jannaDeviceId') || ''; } catch (e) { id = ''; }
+    if (!id) {
+      id = 'd' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 8);
+      try { localStorage.setItem('jannaDeviceId', id); } catch (e) { /* تجاهل */ }
+    }
+    if (typeof window.postJson !== 'function') return;
+    setTimeout(function () {
+      try { window.postJson({ action: 'visitPing', device: id }); } catch (e) { /* تجاهل */ }
+    }, 2500);
+  } catch (e) { /* تجاهل */ }
 })();
 </script>
 </body>
