@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-30';
+  window.JANNA_BUILD = '2026-12-11-32';
 </script>
 <style>
 /* ============================================================
@@ -904,10 +904,13 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 /* وقت الوصول في صف الأدمن */
 .admin-eta-line{flex-direction:column;align-items:stretch;gap:6px;}
 .admin-eta-pick{display:flex;align-items:center;gap:6px;width:100%;flex-wrap:wrap;}
-.admin-eta-pick input.admin-eta-date{flex:1 1 150px;min-width:0;box-sizing:border-box;padding:10px 11px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
+.admin-eta-pick .admin-eta-dwrap{position:relative;flex:1 1 160px;min-width:130px;display:inline-flex;align-items:center;justify-content:center;align-self:stretch;box-sizing:border-box;padding:0 11px;border:1px solid #e2d6f5;border-radius:10px;background:#fff;cursor:pointer;}
+.admin-eta-pick input.admin-eta-date{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;font-family:inherit;}
+.admin-eta-pick .admin-eta-dwrap:focus-within{border-color:#8a2be2;box-shadow:0 0 0 3px rgba(138,43,226,.14);}
 .admin-eta-pick select{flex:0 0 auto;padding:10px 8px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
 .admin-eta-pick .eta-colon{font-weight:900;color:#6a5c82;}
-.admin-eta-pick .admin-eta-datefmt{font-weight:900;font-size:12.5px;color:#6a1bb0;background:#f3e9ff;border-radius:8px;padding:7px 9px;white-space:nowrap;}
+.admin-eta-pick .admin-eta-datefmt{font-weight:900;font-size:13px;color:#4b3b6b;white-space:nowrap;pointer-events:none;}
+.admin-eta-pick .admin-eta-datefmt.is-empty{color:#a597bd;font-weight:700;}
 .admin-eta-line label{min-width:0;font-size:12px;color:#6a5c82;}
 .admin-eta-line input.admin-eta{flex:1 1 auto;width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;border:1px solid #e2d6f5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;}
 .admin-eta-line input.admin-eta-time{flex:0 0 92px;}
@@ -919,6 +922,11 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
 .pick-way{display:flex;gap:8px;margin:10px 0;}
 .pick-way .pick-btn{flex:1 1 0;padding:10px 8px;border:1px solid #e3d7f5;border-radius:11px;background:#fff;font-family:inherit;font-weight:900;font-size:12.5px;color:#5b3a86;cursor:pointer;}
 .pick-way .pick-btn.active{background:linear-gradient(135deg,#8a2be2,#c2185b);color:#fff;border-color:transparent;}
+/* أيقونة واتساب على أي زرار بيحوّل على واتساب */
+.wa-ic{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-inline-end:6px;flex:0 0 auto;}
+.wa-ic path{fill:#25d366;}
+.number-item .wa-ic,.support-chip .wa-ic,.password-support a .wa-ic{width:16px;height:16px;}
+#cancelSendLinks a .wa-ic{width:18px;height:18px;margin-inline-end:8px;vertical-align:-4px;}
 .pickup-card{margin:8px 0;border:1px solid #ffd9a0;background:#fffaf0;border-radius:12px;padding:10px 12px;}
 .pickup-card .pk-title{font-size:13px;font-weight:900;color:#b26a00;margin-bottom:6px;}
 .pickup-card .pk-line{font-size:12px;color:#5d5470;line-height:1.8;}
@@ -1480,7 +1488,9 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
 .track-req-chip{display:block;margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #f0d48a;color:#8a5b00;font-size:12.5px;font-weight:900;text-align:center;line-height:1.5;}
 .admin-view-btn{margin-inline-start:auto;padding:5px 12px;border-radius:999px;border:1.5px solid #d9cdf3;background:#fff;color:#5b3fa8;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
 .admin-view-btn.on{background:#f2ecfd;}
-.admin-row-more{padding-top:2px;}
+.admin-row-more{max-height:56vh;overflow:auto;margin:2px 0 0;padding:10px 12px;border:1px solid #ece6f7;border-radius:12px;background:#fcfaff;}
+.admin-invoice-report{margin:0 0 8px;padding:10px 12px;border-radius:12px;background:#fbf9ff;border:1px solid #ece6f7;}
+.admin-invoice-report .air-title{font-size:11.5px;font-weight:900;color:#6a5c82;margin:0 0 6px;}
 .admin-row-total-line{font-size:13px;font-weight:900;color:#2f2350;margin:0 0 8px;}
 .admin-sentto{display:block;margin:2px 0 8px;font-size:11.5px;font-weight:800;color:#5b5470;}
 .admin-sentto-empty{color:#8a8698;font-weight:700;}
@@ -1926,11 +1936,6 @@ header{padding:8px 12px 10px !important;border-radius:0 0 16px 16px !important;}
     </div>
 
     <div class="modal-buttons">
-      <div class="pick-way" id="pickWayCart">
-        <button type="button" id="pickDelivCart" class="pick-btn active" onclick="pickChoose('deliv')">🚚 توصيل</button>
-        <button type="button" id="pickStoreCart" class="pick-btn" onclick="pickChoose('store')">🏪 استلام من المحل</button>
-      </div>
-      <input id="deliveryAddress" class="addr-input" placeholder="📍 العنوان (لو عايز توصيل) — المنصورة، شارع ...، عمارة ...">
       <button id="sendBtn">📤 ارسل فاتورتك واستلمها في اقل من 12 ساعه</button>
       <button onclick="saveInvoiceWithDate()">💾 احفظ الفاتوره بتاريخ</button>
       <button onclick="closeTotalModal()">❌ إغلاق</button>
@@ -2917,14 +2922,7 @@ function sendInvoice() {
     message += `💰 *الإجمالي:* ${formatPrice(total)} جنيه\n`;
     message += `🚚 *الشحن:* ${formatPrice(shipping)} جنيه\n`;
     message += `💵 *المجموع النهائي:* ${formatPrice(finalTotal)} جنيه\n\n`;
-    const addrEl = document.getElementById('deliveryAddress');
-    const isPick = (window.__pickMode === 'store');
-    const addr = isPick ? '' : (addrEl ? String(addrEl.value || '').trim() : '');
-    if (isPick) {
-        message += `🏪 *استلام من المحل*\n\n`;
-    } else if (addr) {
-        message += `📍 *العنوان:* ${addr}\n\n`;
-    }
+    /* العنوان والتوصيل/الاستلام بيتحددوا في خطوة تأكيد الطلب — مش هنا */
     message += `شكراً لثقتكم بنا! 🎉`;
     
     localStorage.setItem('currentInvoiceMessage', message);
@@ -4078,7 +4076,7 @@ var LOCAL_IMAGES = [
           if (ad) return '<div class="track-address"><div class="track-items-title">📍 عنوان التوصيل</div><div class="track-addr-text">' + escAttr(ad) + '</div></div>';
           return '';
         })() +
-        '<p class="order-note">احتفظ بالرقم ده عشان تعرف حالة طلبك في أي وقت.<br>بنفتح واتساب دلوقتي لإرسال الطلب للمحل.</p>' +
+        '<p class="order-note">طلبك اتسجل خلاص ورقمه اللي فوق — تقدر تقفل الصفحة وتطمن.<br>لو واتساب مفتحش لوحده، دوس «افتح واتساب».</p>' +
         '<p class="order-note order-follow">تحب تتابع الشحنة؟ ادخل اسمك ورقم موبايلك في «تتبع الطلب» (اختياري).</p>' +
         '<div class="password-buttons">' +
         '  <button type="button" onclick="openWhatsAppNow()">📤 افتح واتساب</button>' +
@@ -4965,7 +4963,7 @@ var LOCAL_IMAGES = [
         var mergedHref = withOrderNumber(p.href, res.orderId);
         pendingHref = mergedHref;
         showConfirm({ ok: true, orderId: res.orderId, status: res.status });
-        setTimeout(function () { if (pendingHref) window.location.href = pendingHref; }, AUTO_OPEN_DELAY);
+        if (pendingHref) { try { window.location.href = pendingHref; } catch (e) { /* تجاهل */ } }
         return;
       }
       if (res && res.error === 'not_open') {
@@ -4974,7 +4972,7 @@ var LOCAL_IMAGES = [
         return;
       }
       showConfirm({ ok: false, error: (res && res.error) || 'failed' });
-      setTimeout(function () { if (pendingHref) window.location.href = pendingHref; }, AUTO_OPEN_DELAY);
+      if (pendingHref) { try { window.location.href = pendingHref; } catch (e) { /* تجاهل */ } }
     });
   };
 
@@ -5083,9 +5081,9 @@ var LOCAL_IMAGES = [
         showConfirm({ ok: false, error: (res && res.error) || 'failed' });
       }
 
-      setTimeout(function () {
-        if (pendingHref) window.location.href = pendingHref;
-      }, AUTO_OPEN_DELAY);
+      /* الطلب اتسجل خلاص → على واتساب طول، من غير خطوة زيادة.
+         لو المتصفح منع التحويل، شاشة التأكيد فاضلة ورا وفيها زرار «افتح واتساب». */
+      if (pendingHref) { try { window.location.href = pendingHref; } catch (e) { /* تجاهل */ } }
     });
   }
 
@@ -5211,31 +5209,42 @@ var LOCAL_IMAGES = [
     data = data || {};
     var st = String(data.status || '').trim();
     if (st.indexOf('ملغي') !== -1 || st.indexOf('اتلغي') !== -1) return { pct: 0, stopped: true, eta: '' };
-    if (st === 'تم التسليم') return { pct: 100, stopped: true, eta: '' };
+    /* «تم التسليم» بمعنى المحل خلّص — بس العربية مش بتوصل لآخر الشريط
+       غير لما العميل نفسه يأكّد الاستلام */
+    if (st === 'تم التسليم') {
+      var doneOk = !!String(data.confirmedAt || '').trim();
+      /* العربية ممنوع تعدّي نود «اتسلّم» (87.5%) غير لما العميل نفسه يأكّد */
+      return { pct: doneOk ? 100 : 84, stopped: doneOk, eta: '' };
+    }
     var now = cairoNowMs();
     var created = stampToMs(data.createdAt) || now;
     var mins = Math.max(0, (now - created) / 60000);
+    var etaMs = stampToMs(data.etaAt);
     var pct = 0;
     if (st === 'تم الشحن') {
       /* من نقطة «اتشحن» (66.7) لحد ما تقرب من «اتسلم» — وقف قبلها دايمًا */
       var ship = stampToMs(data.shippedAt) || created;
-      var eta = stampToMs(data.etaAt);
       var r;
-      if (eta && eta > ship) r = Math.max(0, Math.min(1, (now - ship) / (eta - ship)));
+      if (etaMs && etaMs > ship) r = Math.max(0, Math.min(1, (now - ship) / (etaMs - ship)));
       else r = Math.min(1, (now - ship) / 60000 / 360);      /* ٦ ساعات لو مفيش وقت وصول */
-      pct = 66.7 + 29 * r;                                    /* أقصى حاجة 95.7 */
+      pct = 66.7 + 17.3 * r;                                  /* أقصى حاجة 84 — قبل نود «اتسلّم» */
     } else if (st === 'تم التجهيز') {
-      pct = 33.4 + 29 * Math.min(1, mins / 45);               /* أقصى حاجة 62.4 */
+      var r2;
+      if (etaMs && etaMs > created) r2 = Math.max(0, Math.min(1, (now - created) / (etaMs - created)));
+      else r2 = Math.min(1, mins / 45);
+      pct = 33.4 + 29 * r2;                                   /* أقصى حاجة 62.4 */
     } else {
-      pct = 30 * Math.min(1, mins / 20);                      /* أقصى حاجة 30 — قبل «اتجهّز» */
+      /* لسه بيتجهّز: العربية بتزحف ناحية «اتجهّز» ببطء، وبتقف قبلها بمسافة واضحة
+         (أقصى حاجة 22% والنقطة على 33.3%) — حركة وتشويق من غير ما تبان واصلة */
+      pct = 22 * (1 - Math.exp(-mins / 480));
     }
-    pct = Math.max(0, Math.min(95.7, pct));
+    pct = Math.max(0, Math.min(84, pct));
     return { pct: pct, stopped: false, eta: String(data.etaAt || '') };
   }
 
   function trackerMarkup(data) {
     var st = String((data && data.status) || '').trim();
-    var step = mobStepOf(st);
+    var step = (data && data.__step != null) ? Number(data.__step) : mobStepOf(st);
     var p = trackPct(data);
     var pct = p.pct;
     var labels = ['اتسجل', 'اتجهّز', 'اتشحن', 'اتسلّم'];
@@ -5250,9 +5259,10 @@ var LOCAL_IMAGES = [
     }
     var moving = (!p.stopped && pct < 100);
     var etaLine = '';
-    if (st === 'تم الشحن' && data.etaAt) {
-      var etaTxt = window.dtDay(data.etaAt);
-      etaLine = '<div class="mob-eta">🚚 متوقع يوصلك: ' + etaTxt +
+    var etaOk = String((data && data.etaAt) || '').trim();
+    if (etaOk) {
+      /* المحل كتب وقت وصول → بنقوله هتوصلك امتى، والشريط بيتحرك على الوقت ده */
+      etaLine = '<div class="mob-eta">⏱ هتوصلك: ' + window.dtDay(etaOk) +
         '<small>الشريط بيتحرك على الوقت ده لحد ما يوصلك</small></div>';
     } else if (st === 'تم الشحن') {
       etaLine = '<div class="mob-eta">🚚 شحنتك في الطريق<small>هنبلغك أول ما يبقى فيه وقت وصول</small></div>';
@@ -5418,6 +5428,11 @@ var LOCAL_IMAGES = [
 
     var stTrim = String(data.status || '').trim();
     var isCancelled = (stTrim.indexOf('ملغي') !== -1 || stTrim.indexOf('اتلغي') !== -1);
+    /* المحل قال «تم التسليم» بس العميل لسه ما أكّدش → العربية واقفة قبل «اتسلّم» */
+    if (stTrim === 'تم التسليم' && !String(data.confirmedAt || '').trim()) {
+      step = Math.min(step, 2);
+    }
+    data.__step = step;
     var askHtml = isCancelled ? '' : trackAskHtml(data);
     data.__askShown = !!askHtml;
     window.__trackStep = step;
@@ -5530,6 +5545,7 @@ var LOCAL_IMAGES = [
     if (!silent && box) box.innerHTML = '<div class="track-loading">جاري البحث...</div>';
 
     postJson({ action: 'track', orderId: id, name: name, phone: phone }).then(function (res) {
+      try { window.__trackSig = trackSignature(res); } catch (e) { /* تجاهل */ }
       renderTrack(res, id);
       if (res && res.ok) {
         try { localStorage.removeItem(CANCEL_KEY); } catch (e) { /* تجاهل */ }
@@ -5668,6 +5684,7 @@ var LOCAL_IMAGES = [
         return '<a href="https://wa.me/' + intl + '?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener" onclick="cancelHandedOff()">' +
           '<b>' + escAttr(c.name) + '</b><span dir="ltr">' + escAttr(n) + '</span></a>';
       }).join('');
+      try { if (window.waDecorate) window.waDecorate(box); } catch (e) { /* تجاهل */ }
     }
     var m = el('cancelSendModal');
     if (m) m.style.display = 'block';
@@ -5811,27 +5828,49 @@ var LOCAL_IMAGES = [
   /* ---------- الحالة بتتحدّث لوحدها من غير ما العميل يعمل حاجة ---------- */
   var statusPollTimer = null;
 
+  /* بصمة الطلب: أي حاجة بتتغيّر في الشيت (حالة، وقت وصول، تأكيد، إلغاء) بتغيّر البصمة */
+  function trackSignature(d) {
+    if (!d || !d.ok) return '';
+    return [d.orderId, d.status, d.etaAt || '', d.shippedAt || '',
+            d.confirmedAt || '', d.cancelReqAt || '', d.cancelledBy || '', d.waybill || ''].join('|');
+  }
+
+  /* التحديث التلقائي: بيشتغل لو فيه جلسة عميل — مش لازم يكون الطلب اتعمل على الجهاز ده.
+     وبيحدّث شاشة التتبع المفتوحة كمان، مش الشريط بس. */
   function pollOrderStatus() {
     if (document.hidden) return;
-    var last = getLastOrder();
     var c = savedCustomer() || {};
-    var nm = (c && c.name) ? c.name : (last && last.name) || '';
-    var ph = (c && c.phone) ? c.phone : (last && last.phone) || '';
-    if (!last || !last.orderId || !nm || !ph) return;
-    if (last.done) { hideBanner(); return; }
-    postJson({ action: 'track', orderId: last.orderId, name: nm, phone: normalizeDigits(ph) })
-      .then(function (res) {
-        if (!res || !res.ok) return;
-        var cur = getLastOrder();
-        if (!cur || String(cur.orderId) !== String(res.orderId)) return;
-        if (String(cur.status) === String(res.status)) return;
+    var last = getLastOrder();
+    var nm = String((c && c.name) || (last && last.name) || '').trim();
+    var ph = normalizeDigits((c && c.phone) || (last && last.phone) || '');
+    if (!nm || !ph) return;
+
+    var modal = el('trackModal');
+    var modalOpen = !!(modal && modal.style.display && modal.style.display !== 'none');
+    var openId = (modalOpen && window.__lastTrack && window.__lastTrack.orderId) ? String(window.__lastTrack.orderId) : '';
+    var id = openId || ((last && last.orderId && !last.done) ? String(last.orderId) : '');
+    if (!id) return;
+
+    postJson({ action: 'track', orderId: id, name: nm, phone: ph }).then(function (res) {
+      if (!res || !res.ok) return;
+      var sig = trackSignature(res);
+      if (sig === window.__trackSig) return;      /* مفيش أي جديد */
+      window.__trackSig = sig;
+
+      var cur = getLastOrder();
+      if (cur && String(cur.orderId) === String(res.orderId)) {
         cur.status = res.status;
-        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cur)); } catch (e) {}
+        try { localStorage.setItem(LAST_ORDER_KEY, JSON.stringify(cur)); } catch (e) { /* تجاهل */ }
         renderBanner(res.orderId, res.status);
-        var box = el('trackResult');
-        if (box && box.innerHTML) renderTrack(res, res.orderId);
-      });
+      }
+      var m = el('trackModal');
+      var isOpen = !!(m && m.style.display && m.style.display !== 'none');
+      if (isOpen && window.__lastTrack && String(window.__lastTrack.orderId) === String(res.orderId)) {
+        renderTrack(res, res.orderId);
+      }
+    });
   }
+  window.__pollOrderStatus = pollOrderStatus;
 
   /* ---------- رابط فاتورة مباشر: products.html?inv=1047 ---------- */
   function invoiceLinkUrl(orderId, name, phone) {
@@ -5908,8 +5947,10 @@ var LOCAL_IMAGES = [
     if (statusPollTimer) return;
     setTimeout(pollOrderStatus, 1500);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) setTimeout(pollOrderStatus, 300);
+      if (!document.hidden) setTimeout(pollOrderStatus, 250);
     });
+    window.addEventListener('focus', function () { setTimeout(pollOrderStatus, 250); });
+    window.addEventListener('pageshow', function () { setTimeout(pollOrderStatus, 250); });
     statusPollTimer = setInterval(pollOrderStatus, 15000);
   }
 
@@ -7278,14 +7319,16 @@ var LOCAL_IMAGES = [
           '<button type="button" class="admin-view-btn' + (isOpen ? ' on' : '') + '" onclick="toggleAdminRow(\'' + escAttr(o.orderId) + '\', this)">' +
             (isOpen ? '✕ إخفاء' : '👁️ عرض') + '</button>' +
         '</div>' +
-        /* كل التفاصيل وراء «عرض» — الصف في الحالة العادية اسم ورقم فاتورة وتليفون بس */
+        /* الصف الافتراضي مختصر: ملخص بس. تقرير الفاتورة وأدوات التحكم وراء «عرض»
+           في كارت مقيّد (max-height + سكرول داخلي) — مش بيملّوا الصفحة */
         '<div class="admin-row-more" style="display:' + (isOpen ? 'block' : 'none') + '">' +
+        (o.items ? '<div class="admin-invoice-report"><div class="air-title">🧾 تقرير الفاتورة</div>' +
+          adminItemsHtml(o.items, o.finalTotal) + '</div>' : '') +
         '<div class="admin-row-details">' +
           (o.delivery ? '<span>🏪 الفرع: ' + escAttr(o.delivery) + '</span>' : '') +
           (o.shipping ? '<span>شحن ' + Number(o.shipping || 0).toFixed(2) + ' ج</span>' : '') +
           (o.address ? '<span>📍 ' + escAttr(o.address) + '</span>' : '') +
         '</div>' +
-        (o.items ? adminItemsHtml(o.items, o.finalTotal) : '') +
         '<div class="admin-row-line">' +
           '<label>الحالة</label>' +
           '<select class="admin-status">' + opts + '</select>' +
@@ -7508,8 +7551,10 @@ var LOCAL_IMAGES = [
       mOpts = '<option value="' + escAttr(mi) + '" selected>' + escAttr(mi) + '</option>' + mOpts;
     }
     return '<div class="admin-eta-pick">' +
-      '<input class="admin-eta-date" type="date" lang="ar-EG" value="' + escAttr(dv) + '" onchange="adminEtaDatePicked(this)">' +
-      '<span class="admin-eta-datefmt">' + escAttr(adminEtaCaptionOf(dv)) + '</span>' +
+      '<span class="admin-eta-dwrap">' +
+        '<input class="admin-eta-date" type="date" aria-label="تاريخ الوصول" value="' + escAttr(dv) + '" onchange="adminEtaDatePicked(this)">' +
+        '<span class="admin-eta-datefmt' + (dv ? '' : ' is-empty') + '">' + escAttr(adminEtaCaptionOf(dv)) + '</span>' +
+      '</span>' +
       '<select class="admin-eta-h" aria-label="الساعة"><option value="">--</option>' + hOpts + '</select>' +
       '<span class="eta-colon">:</span>' +
       '<select class="admin-eta-mi" aria-label="الدقيقة"><option value="">--</option>' + mOpts + '</select>' +
@@ -7523,18 +7568,22 @@ var LOCAL_IMAGES = [
   /* التاريخ بالشكل النهائي 11-12-2026 — عشان مفيش لبس في ترتيب اليوم والشهر */
   function adminEtaCaptionOf(dv) {
     var m = String(dv || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : '—';
+    if (!m) return 'اختار التاريخ';
+    var day = (typeof window.arWeekday === 'function') ? window.arWeekday(m[1], m[2], m[3]) : '';
+    return (day ? day + ' ' : '') + m[3] + '-' + m[2] + '-' + m[1];
   }
   function adminEtaCaption(pick) {
     if (!pick) return;
     var cap = pick.querySelector('.admin-eta-datefmt');
     var inp = pick.querySelector('.admin-eta-date');
-    if (cap) cap.textContent = adminEtaCaptionOf(inp ? inp.value : '');
+    if (!cap) return;
+    cap.textContent = adminEtaCaptionOf(inp ? inp.value : '');
+    cap.className = 'admin-eta-datefmt' + ((inp && inp.value) ? '' : ' is-empty');
   }
 
   /* أول ما يختار تاريخ، بنحط ٦ م كبداية — ويقدر يغيّرها */
   window.adminEtaDatePicked = function (inp) {
-    var pick = inp && inp.parentNode;
+    var pick = inp && (inp.closest ? inp.closest('.admin-eta-pick') : inp.parentNode);
     if (!pick) return;
     adminEtaCaption(pick);
     var hSel = pick.querySelector('.admin-eta-h');
@@ -7790,8 +7839,9 @@ var LOCAL_IMAGES = [
       if (last && last.orderId) {
         // مش بنعرض الشريط غير بعد ما نتأكد من الطلب — عشان ميبانش لحظة ويختفي
         if (cust && cust.name && cust.phone) doTrack(last.orderId, true);
-        startStatusPoll();
       }
+      /* التحديث التلقائي شغال لأي عميل داخل بحسابه — حتى لو الطلب اتعمل على جهاز تاني */
+      if (cust && cust.name && cust.phone) startStatusPoll();
     });
     restoreAdminBadge();
     startNewOrderWatch();
@@ -8095,8 +8145,34 @@ window.cairoDateLabel = function (d) {
 /* نفس الشكل — كان بيطلع اسم الشهر، بقى رقمي */
 window.cairoLongDate = function (d) { return window.cairoDateLabel(d); };
 
+/* أي تاريخ جاي من الشيت أو من Date → نص «yyyy-mm-dd HH:mm» بتوقيت القاهرة.
+   كان فيه Date.toString() بيتسرّب بالإنجليزي و«توقيت شرق أوروبا الرسمي». */
+window.ordWhen = function (v) {
+  if (v === null || v === undefined || v === '') return '';
+  function iso(d) {
+    var p = (typeof window.cairoParts === 'function') ? window.cairoParts(d) : null;
+    if (!p) return '';
+    function z(n) { return ('0' + n).slice(-2); }
+    return p.y + '-' + z(p.mo) + '-' + z(p.d) + ' ' + z(p.h) + ':' + z(p.mi);
+  }
+  if (Object.prototype.toString.call(v) === '[object Date]') return isNaN(v.getTime()) ? '' : iso(v);
+  var s = String(v).trim();
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s;
+  /* تاريخ مدفون جوه نص (زي «المحل · Fri Dec 11 2026 03:38:00 GMT+0200 (...)»)
+     بنطلّعه لوحده — النص الإنجليزي مايتعرضش للعميل */
+  var mi = s.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+  if (mi) return mi[1] + ' ' + mi[2];
+  var me = s.match(/([A-Z][a-z]{2}) ([A-Z][a-z]{2}) (\d{1,2}) (\d{4}) (\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if (me) { var de = new Date(me[0]); if (!isNaN(de.getTime())) return iso(de); }
+  var d = new Date(s);
+  if (!isNaN(d.getTime())) return iso(d);
+  return s;
+};
+
 /* ختم «yyyy-mm-dd HH:mm» (توقيت القاهرة) → 11-12-2026 04:30 م */
 window.arStamp = function (v) {
+  v = window.ordWhen(v);
   var m = String(v == null ? '' : v).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
   if (!m) return String(v == null ? '' : v);
   var p = { y: Number(m[1]), mo: Number(m[2]), d: Number(m[3]), h: Number(m[4] || 0), mi: Number(m[5] || 0) };
@@ -8133,7 +8209,7 @@ window.arWeekday = function (y, mo, d) {
 
 /* تاريخ + اليوم + الوقت لو موجود: 11-12-2026 الجمعة 03:26 م */
 window.dtDay = function (txt) {
-  var t = String(txt == null ? '' : txt);
+  var t = String(window.ordWhen(txt) == null ? '' : window.ordWhen(txt));
   var m = t.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
   if (!m) return window.dt(t);
   var date = m[3] + '-' + m[2] + '-' + m[1];
@@ -8225,19 +8301,18 @@ window.__pickMode = 'deliv';
 window.pickChoose = function (mode) {
   var store = (mode === 'store');
   window.__pickMode = store ? 'store' : 'deliv';
-  [['pickDeliv', 'pickStore'], ['pickDelivCart', 'pickStoreCart']].forEach(function (pair) {
+  [['pickDeliv', 'pickStore']].forEach(function (pair) {
     var d = document.getElementById(pair[0]), s = document.getElementById(pair[1]);
     if (d) d.className = 'pick-btn' + (store ? '' : ' active');
     if (s) s.className = 'pick-btn' + (store ? ' active' : '');
   });
   var op = document.getElementById('opAddr');
   if (op) { op.style.display = store ? 'none' : ''; if (store) op.value = ''; }
-  var ca = document.getElementById('deliveryAddress');
-  if (ca) { ca.style.display = store ? 'none' : ''; if (store) ca.value = ''; }
   var box = document.getElementById('pickStoreBox');
   if (box) {
     box.style.display = store ? '' : 'none';
     box.innerHTML = store ? window.pickupCardHtml() : '';
+    try { if (window.waDecorate) window.waDecorate(box); } catch (e) { /* تجاهل */ }
   }
 };
 
@@ -9954,6 +10029,44 @@ window.pickChoose = function (mode) {
   setTimeout(boot, 800);
   setTimeout(boot, 2000);
   setTimeout(function () { try { checkBuild(); } catch (e) { /* تجاهل */ } }, 1500);
+})();
+</script>
+<script>
+/* ============================================================
+   أيقونة واتساب على كل زرار تواصل بيحوّل على واتساب.
+   العميل كان بيدوس على الرقم ومش فاهم إنه بيروح واتساب —
+   الأيقونة بتقول له ده واتساب قبل ما يدوس.
+   ============================================================ */
+(function () {
+  'use strict';
+  var SVG = '<svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+  window.WA_ICON = SVG;
+
+  /* شيل أي إيموجي تليفون/شات في أول النص — الأيقونة بتحل مكانه */
+  function stripLead(el) {
+    var n = el.firstChild;
+    while (n && n.nodeType === 3 && !String(n.nodeValue).trim()) n = n.nextSibling;
+    if (n && n.nodeType === 3) {
+      var t = String(n.nodeValue);
+      var cleaned = t.replace(/^[\s\u2600-\u27BF\uFE0F\uD83C-\uDBFF\uDC00-\uDFFF]+/, '');
+      if (cleaned !== t) n.nodeValue = cleaned.replace(/^\s+/, '');
+    }
+  }
+
+  window.waDecorate = function (root) {
+    var scope = root || document;
+    var sel = '.number-item, .support-chip, .password-support a, #cancelSendLinks a, .pk-line a';
+    var list = scope.querySelectorAll ? scope.querySelectorAll(sel) : [];
+    Array.prototype.forEach.call(list, function (el) {
+      if (!el || (el.dataset && el.dataset.waIc === '1')) return;
+      stripLead(el);
+      try { el.insertAdjacentHTML('afterbegin', SVG); } catch (e) { return; }
+      if (el.dataset) el.dataset.waIc = '1';
+    });
+  };
+
+  window.waDecorate(document);
 })();
 </script>
 </body>
