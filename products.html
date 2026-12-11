@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-44';
+  window.JANNA_BUILD = '2026-12-11-41';
 </script>
 <style>
 /* ============================================================
@@ -1657,18 +1657,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     body.has-admin-bar{padding-top:48px}
     body.has-admin-bar header{top:48px}
     @media (min-width:600px){ .admin-bar{justify-content:center} }
-    .adm-group{margin:10px 0;border:1px solid #e3d7f7;border-radius:14px;overflow:hidden;background:#faf7ff}
-    .adm-group-head{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-      background:linear-gradient(145deg,#f3e9ff,#e9dbff);border:none;cursor:pointer;
-      padding:11px 12px;font-family:inherit;text-align:start;color:#4a0d8c}
-    .adm-group-head:active{filter:brightness(.97)}
-    .adm-group-head .agh-name{font-size:13.5px;font-weight:900}
-    .adm-group-head .agh-meta{font-size:11.5px;font-weight:800;color:#6b4a9c;
-      background:#fff;border:1px solid #e3d7f7;border-radius:999px;padding:3px 9px}
-    .adm-group-head .agh-arrow{margin-inline-start:auto;font-size:14px;transition:transform .15s}
-    .adm-group.on .agh-arrow{transform:rotate(180deg)}
-    .adm-group-body{padding:0 8px 4px}
-    img.img-fallback{object-fit:contain;background:#f4f0ff}
   </style>
   <div id="adminBar" class="admin-bar" style="display:none;" aria-label="شريط الإدارة">
     <span class="ab-title">⚙️ إدارة</span>
@@ -2657,9 +2645,7 @@ function renderProducts(data, containerElement) {
             const isScarceProduct = item.name && item.name.includes("<>");
             
             const displayName = cleanProductName(item.name);
-            const imageSrc = (item.image && item.image.trim() !== '' && !/via\.placeholder\.com/i.test(item.image))
-              ? item.image
-              : ((typeof window.IMG_FALLBACK === 'string') ? window.IMG_FALLBACK : 'images/placeholder.svg');
+            const imageSrc = item.image && item.image.trim() !== '' ? item.image : 'https://via.placeholder.com/200?text=صورة+منتج';
             const currentQuantity = cart[item.id] || 1;
             
             html += `<div class="product-item ${isNewProduct ? 'new-product' : ''} ${isOfferProduct ? 'offer-product' : ''} ${isOutOfStockProduct ? 'out-of-stock' : ''} ${isFreeShippingProduct ? 'free-shipping-product' : ''}">
@@ -2670,13 +2656,10 @@ function renderProducts(data, containerElement) {
                         ${isScarceProduct ? '<span class="new-product-badge scarce-badge">⚡ نواقص السوق</span>' : ''}
                         ${isOutOfStockProduct ? '<div class="out-of-stock-overlay"></div><div class="out-of-stock-badge">⛔ غير متوفر الان</div>' : ''}
                         <div class="product-image-container">
-                            <img src="${imageSrc}"
-                                 onerror="handleImageError(this)"
-                                 onload="handleImageLoad(this)"
-                                 alt="${item.name}"
-                                 loading="lazy"
-                                 decoding="async"
-                                 referrerpolicy="no-referrer">
+                            <img src="${imageSrc}" 
+                                 onerror="handleImageError(this)" 
+                                 alt="${item.name}" 
+                                 loading="lazy">
                         </div>
                         <div class="product-info">
                             <div class="product-name">${displayName}</div>
@@ -2800,7 +2783,7 @@ async function loadProducts(useCache = true) {
                 ...item,
                 id: item.id || `product_${index}_${Date.now()}`,
                 price: isNaN(parseFloat(item.price)) ? "0.00" : item.price,
-                image: fixImageUrl((item.image && item.image.trim() !== '' && !/via\.placeholder\.com/i.test(item.image)) ? item.image : '')
+                image: fixImageUrl((item.image && item.image.trim() !== '') ? item.image : 'https://via.placeholder.com/200?text=صورة+منتج')
             }));
             
             localStorage.setItem("products", JSON.stringify(processedData));
@@ -2933,7 +2916,7 @@ function forceUpdate() {
 function showTotal() {
     if (!pricesVisible) {
         showPasswordModal();
-        showToast('الأسعار والفاتورة محتاجة كلمة السر من المحل');
+        showToast('يجب إدخال كلمة السر أولاً لعرض الفاتورة');
         return;
     }
     
@@ -3709,79 +3692,22 @@ var LOCAL_IMAGES = [
   window.ordImagePath = toLocalPath;
   window.ordImageMd5 = md5Hex;
 
-  /* ============================================================
-     صور ثابتة: مسار واحد واضح لكل صورة + بديل ثابت + مفيش ٤٠٤ متكررة.
-
-     ١) مسار واحد: لو الصورة من صورنا المحلية → images/<md5>.jpg وخلاص
-        (مفيش «نجرب اللينك الأصلي» — ده اللي كان بيخلي الصورة تظهر مرة وتختفي مرة).
-     ٢) البديل: صورة SVG جوّه الصفحة نفسها، نفس الشكل كل مرة، ومفيش نت.
-     ٣) الصورة اللي فشلت بتتسجل على الجهاز، فما بتحاولش تحمّلها تاني كل مرة.
-        وأول ما تتحمّل بنجاح (بعد ما ترفع الصور) بتتشال من القايمة لوحدها.
-     ============================================================ */
-  var IMG_FALLBACK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">' +
-    '<rect width="200" height="200" fill="#f4f0ff"/>' +
-    '<circle cx="70" cy="70" r="18" fill="#d9c9f7"/>' +
-    '<path d="M30 160l45-52 32 36 22-24 41 40z" fill="#d9c9f7"/>' +
-    '<rect x="28" y="28" width="144" height="144" rx="16" fill="none" stroke="#c9b4ef" stroke-width="6"/>' +
-    '</svg>');
-  window.IMG_FALLBACK = IMG_FALLBACK;
-
-  var IMG_FAIL_KEY = 'jannaImgFail';
-  function imgFailMap() {
-    try { return JSON.parse(localStorage.getItem(IMG_FAIL_KEY) || '{}') || {}; } catch (e) { return {}; }
-  }
-  function imgFailSave(m) {
-    try { localStorage.setItem(IMG_FAIL_KEY, JSON.stringify(m)); } catch (e) { /* تجاهل */ }
-  }
-  function imgIsFailed(src) {
-    var k = String(src || '');
-    if (!k) return false;
-    return !!imgFailMap()[k];
-  }
-  function imgMarkFailed(src) {
-    var k = String(src || '');
-    if (!k || k.indexOf('data:') === 0) return;
-    var m = imgFailMap(); m[k] = 1; imgFailSave(m);
-  }
-  function imgClearFailed(src) {
-    var k = String(src || '');
-    if (!k) return;
-    var m = imgFailMap();
-    if (m[k]) { delete m[k]; imgFailSave(m); }
-  }
-  window.__imgIsFailed = imgIsFailed;
-
-  /* البديل: بنحطّه على الصورة نفسها (مش عنصر جديد) عشان الشكل ما يتغيّرش */
-  function showImgFallback(img) {
-    try {
-      if (!img || img.getAttribute('data-fb') === '1') return;
-      img.setAttribute('data-fb', '1');
-      img.removeAttribute('onerror');
-      img.src = IMG_FALLBACK;
-      img.classList.add('img-fallback');
-    } catch (e) { /* تجاهل */ }
-  }
-  window.__showImgFallback = showImgFallback;
-
-  window.handleImageError = function (img) {
-    try { imgMarkFailed(img.getAttribute('src') || ''); } catch (e) { /* تجاهل */ }
-    showImgFallback(img);
-  };
-
-  window.handleImageLoad = function (img) {
-    try {
-      if (img.getAttribute('data-fb') === '1') return;
-      imgClearFailed(img.getAttribute('src') || '');
-    } catch (e) { /* تجاهل */ }
-  };
-
   // بنغطي fixImageUrl الأصلية — دي اللي المنتجات بتمر منها بعد ما تتجاب من الشيت
-  window.fixImageUrl = function (url) {
-    var p = toLocalPath(url);
-    /* المسار النهائي عرفنا إنه مش موجود قبل كده؟ نروح للبديل على طول من غير طلب نت */
-    if (p && imgIsFailed(p)) return IMG_FALLBACK;
-    return p;
+  window.fixImageUrl = function (url) { return toLocalPath(url); };
+
+  // احتياط: الصورة المحلية مش موجودة → نجرب الرابط الأصلي قبل بلاصة الصورة
+  var originalHandler = window.handleImageError;
+  window.handleImageError = function (img) {
+    try {
+      var src = img.getAttribute('src') || '';
+      var orig = ORIGINALS[src];
+      if (orig && !img.getAttribute('data-fallback')) {
+        img.setAttribute('data-fallback', '1');
+        img.src = orig;
+        return;
+      }
+    } catch (e) { /* تجاهل */ }
+    if (typeof originalHandler === 'function') return originalHandler(img);
   };
 })();
 
@@ -6569,25 +6495,6 @@ var LOCAL_IMAGES = [
     } catch (e) { window.prompt('انسخ اللينك:', url); }
   };
 
-  /* من الشريط السفلي في الرئيسية: ?search=1 يفتح البحث و?cart=1 يفتح السلة */
-  (function openFromQuery() {
-    var q = String(location.search || '');
-    var wantSearch = /[?&]search=1/.test(q);
-    var wantCart = /[?&]cart=1/.test(q);
-    if (!wantSearch && !wantCart) return;
-    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) { /* تجاهل */ }
-    setTimeout(function () {
-      try {
-        if (wantSearch && typeof window.toggleSearchBar === 'function') {
-          window.toggleSearchBar();
-          var inp = document.getElementById('searchInput');
-          if (inp) { try { inp.focus(); } catch (e) { /* تجاهل */ } }
-        }
-        if (wantCart && typeof window.showTotal === 'function') window.showTotal();
-      } catch (e) { /* تجاهل */ }
-    }, wantCart ? 1400 : 700);
-  })();
-
   (function openInvoiceFromLink() {
     var q = location.search || '';
     var m = /[?&](?:inv|order)=([0-9A-Za-z_-]+)/.exec(q);
@@ -8052,20 +7959,13 @@ var LOCAL_IMAGES = [
       var mark = i < step ? '✅' : (i === step ? icons[i] : '⬜');
       lines.push(mark + ' ' + labels[i]);
     }
-    /* لينك مباشر على الطلب نفسه (بيفتح الموقع على شاشة تتبع طلبه) */
-    var link = '';
-    try {
-      link = (typeof invoiceLinkUrl === 'function')
-        ? invoiceLinkUrl(o.orderId, o.customerName, o.customerPhone)
-        : (location.origin + location.pathname + '?inv=' + encodeURIComponent(String(o.orderId)));
-    } catch (e) { link = location.origin + location.pathname; }
+    var site = location.origin + location.pathname;
     var txt = 'أهلاً ' + (o.customerName || '') + ' 👋\n' +
       'طلبك رقم ' + o.orderId + '\n\n' +
       lines.join('\n') + '\n\n' +
-      'تابع طلبك من هنا:\n' + link;
+      'تابع طلبك من هنا:\n' + site;
     var wb = String(o.waybill || '');
     if (/^https?:\/\//i.test(wb)) txt += '\n\nصورة البوليصة:\n' + wb;
-    txt += '\n\nلو محتاج أي حاجة كلمنا في أي وقت 🙏';
     return txt;
   }
 
@@ -8098,28 +7998,6 @@ var LOCAL_IMAGES = [
     }
     return out;
   }
-
-  /* مراحل «لسه بيتشحن» — الطلبات دي بتتجمّع تحت اسم العميل */
-  var SHIPPING_STAGES = ['قيد التجهيز', 'تم التجهيز', 'تم الشحن'];
-  var adminGroupOpen = {};
-
-  function adminGroupKey(o) {
-    var ph = String(o && o.customerPhone ? o.customerPhone : '').replace(/[^0-9]/g, '');
-    if (ph.length >= 8) return 'p' + ph.slice(-9);
-    return 'n' + String((o && o.customerName) || '').replace(/\s+/g, ' ').trim();
-  }
-
-  window.toggleAdminGroup = function (btn) {
-    var g = btn && btn.parentNode;
-    if (!g) return;
-    var body = g.querySelector('.adm-group-body');
-    if (!body) return;
-    var isOpen = body.style.display !== 'none';
-    body.style.display = isOpen ? 'none' : 'block';
-    if (isOpen) g.classList.remove('on'); else g.classList.add('on');
-    var k = g.getAttribute('data-g');
-    if (k) adminGroupOpen[k] = !isOpen;
-  };
 
   /* الطلبات المفتوحة: بتفضل مفتوحة بعد أي تحديث للّيستة */
   var adminOpenRows = {};
@@ -8164,8 +8042,6 @@ var LOCAL_IMAGES = [
       '<button type="button" class="as-cancel' + (window.__adminOnlyCancelled ? '' : ' off') + '" onclick="adminFilterCancelled(this)">🚫 ملغية ' + AD(cancelledN) + '</button>' +
       '<span class="as-all">من ' + AD(totalCount) + '</span>' +
     '</div>';
-    /* تجميع: كل عميل عنده أكتر من طلب لسه بيتشحن → يبقوا تحت زر باسمه */
-    var grp = {}, groupsHtml = '', singlesHtml = '', restHtml = '';
     orders.forEach(function (o) {
       var isCancelled = (String(o.status || '').trim() === 'ملغي') || !!o.cancelledBy;
       /* الطلب الملغي: «ملغي» لازم تبان مختارة في خانة الحالة — مش «قيد التجهيز» */
@@ -8177,7 +8053,7 @@ var LOCAL_IMAGES = [
       }).join('');
       var isOpen = !!adminOpenRows[String(o.orderId)];
       /* الطلب الملغي: علامة حمراء واضحة + أدوات مقفولة، ويفضل في اللّيستة عادي */
-      var rowHtml = '<div class="admin-row" data-id="' + escAttr(o.orderId) + '">' +
+      html += '<div class="admin-row" data-id="' + escAttr(o.orderId) + '">' +
         '<div class="admin-row-head">' +
           '<strong>#' + escAttr(o.orderId) + '</strong>' +
           '<span class="admin-row-name">' + escAttr(o.customerName || 'بدون اسم') +
@@ -8239,7 +8115,7 @@ var LOCAL_IMAGES = [
         :
         '<div class="admin-row-actions">' +
           '<button type="button" class="admin-ask-btn" onclick="adminAskCustomer(\'' + escAttr(o.orderId) + '\', this)">❓ اسأل العميل استلم ولا لسه</button>' +
-          '<button type="button" class="admin-wa-btn" onclick="adminWa(\'' + escAttr(o.orderId) + '\')">📦 ابعت حالة الشحنة واتساب</button>' +
+          '<button type="button" class="admin-wa-btn" onclick="adminWa(\'' + escAttr(o.orderId) + '\')">💬 بلّغ العميل واتساب</button>' +
           '<button type="button" class="admin-cam" onclick="adminPhotoWaybill(\'' + escAttr(o.orderId) + '\')">📷 صوّر البوليصة</button>' +
           '<button type="button" class="admin-save" onclick="adminSave(\'' + escAttr(o.orderId) + '\')">حفظ</button>' +
           '<button type="button" class="admin-del" onclick="adminCancelOrder(\'' + escAttr(o.orderId) + '\')">🚫 إلغاء الشحنة</button>' +
@@ -8254,33 +8130,8 @@ var LOCAL_IMAGES = [
           adminItemsHtml(o.items, o.finalTotal) + '</div>' : '') +
         '</div>' +
       '</div>';
-
-      /* لسه بيتشحن؟ → يتجمّع باسم العميل. خلص/ملغي؟ → يتعرض عادي في الآخر */
-      if (!isCancelled && SHIPPING_STAGES.indexOf(String(o.status || '').trim()) !== -1) {
-        var gk = adminGroupKey(o);
-        if (!grp[gk]) grp[gk] = { name: String(o.customerName || 'بدون اسم'), rows: [], shipped: 0 };
-        grp[gk].rows.push(rowHtml);
-        if (String(o.status || '').trim() === 'تم الشحن') grp[gk].shipped++;
-      } else {
-        restHtml += rowHtml;
-      }
     });
-    var ADG = function (v) { return window.arDigits ? window.arDigits(v) : String(v); };
-    Object.keys(grp).forEach(function (k) {
-      var g = grp[k];
-      if (g.rows.length === 1) { singlesHtml += g.rows[0]; return; }
-      var openNow = !!adminGroupOpen[k];
-      groupsHtml += '<div class="adm-group' + (openNow ? ' on' : '') + '" data-g="' + escAttr(k) + '">' +
-        '<button type="button" class="adm-group-head" onclick="toggleAdminGroup(this)">' +
-          '<span class="agh-name">👤 ' + escAttr(g.name) + '</span>' +
-          '<span class="agh-meta">' + ADG(g.rows.length) + ' طلبات لسه بتتشحن · ' +
-            (g.shipped ? (ADG(g.shipped) + ' اتشحن') : 'ولا واحد اتشحن') + '</span>' +
-          '<span class="agh-arrow">▾</span>' +
-        '</button>' +
-        '<div class="adm-group-body"' + (openNow ? '' : ' style="display:none"') + '>' + g.rows.join('') + '</div>' +
-      '</div>';
-    });
-    box.innerHTML = html + groupsHtml + singlesHtml + restHtml;
+    box.innerHTML = html;
     try { applyAdminRowFilter(); } catch (e) { /* تجاهل */ }
   }
 
