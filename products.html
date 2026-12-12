@@ -2041,7 +2041,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     </div>
     <div id="numbersStatus" class="numbers-status"></div>
     <div class="numbers-list">
-      <a href="#" class="number-item" id="officeNumber">📞 أ. محمد بخيت — المكتب · <bdi dir="ltr">01067070423</bdi></a>
+      <a href="#" class="number-item" id="officeNumber">📞 أ. محمد بخيت — المكتب · <bdi dir="ltr"></bdi></a>
       <a href="#" class="number-item" id="storeNumber">📞 محمود — المحل · <bdi dir="ltr">01022495795</bdi></a>
       <a href="#" class="number-item" id="storeNumber2">📞 محمد — المحل · <bdi dir="ltr">01096005334</bdi></a>
       <a href="#" class="number-item" id="carNumber">📞 السيارة · <bdi dir="ltr">01012253500</bdi></a>
@@ -3161,7 +3161,7 @@ function showNumbersModal() {
     const storeNumber2 = document.getElementById('storeNumber2');
     const carNumber = document.getElementById('carNumber');
     
-    if (officeNumber) officeNumber.href = waHref('201067070423', message);
+    if (officeNumber) officeNumber.href = waHref('', message);
     if (storeNumber) storeNumber.href = waHref('201022495795', message);
     if (storeNumber2) storeNumber2.href = waHref('201096005334', message);
     if (carNumber) carNumber.href = waHref('201012253500', message);
@@ -9418,7 +9418,7 @@ window.shopWaIntl = function () {
 
 /* أرقام التواصل اللي العميل بيختار منها — نفسها في نافذة «الأرقام» وفي إشعار الإلغاء */
 window.SHOP_CONTACTS = [
-  { name: 'أ. محمد بخيت — المكتب', phone: '01067070423' },
+  { name: 'أ. محمد بخيت — المكتب', phone: '' },
   { name: 'محمود — المحل', phone: '01022495795' },
   { name: 'محمد — المحل', phone: '01096005334' },
   { name: 'السيارة', phone: '01012253500' }
