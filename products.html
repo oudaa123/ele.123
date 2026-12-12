@@ -2387,7 +2387,7 @@ function showPasswordModal() {
    (اسم ورقم العميل بيتزادوا تلقائي لو داخل بحسابه) */
 window.__priceWaText = function (kind) {
     /* كل الزراير بتبدأ بنفس سطر المجاملة، وبعده الطلب نفسه */
-    var head = 'السلام عليكم، نزداد شرفًا ونورًا في أي وقت 🙏';
+    var head = 'السلام عليكم،  ';
     var body = (kind === 'promo')
         ? 'عاوز مفتوح العروض لو سمحت'
         : ((kind === 'support') ? 'محتاج كلمة سر الأسعار لو سمحت' : 'عاوز كلمة سر الأسعار لو سمحت');
@@ -2406,7 +2406,7 @@ window.__priceWaText = function (kind) {
 
 window.priceWaOpen = function (kind) {
     var text = '';
-    try { text = window.__priceWaText(kind); } catch (e) { text = 'السلام عليكم، نزداد شرفًا ونورًا في أي وقت 🙏\nعاوز كلمة سر الأسعار لو سمحت'; }
+    try { text = window.__priceWaText(kind); } catch (e) { text = 'السلام عليكم، \nعاوز كلمة سر الأسعار لو سمحت'; }
     var url = '';
     try {
         url = (typeof window.waHref === 'function')
