@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-48';
+  window.JANNA_BUILD = '2026-12-11-57';
 </script>
 <style>
 /* ============================================================
@@ -532,6 +532,15 @@ body.hide-price .product-info::after{content:"🔒 السعر مخفي";}
   background:#f2eff8;color:var(--ink-2);
 }
 .password-support{margin-top:16px;text-align:center;}
+.pw-ready{margin-top:14px;display:flex;flex-direction:column;gap:8px;}
+.pw-ready .pwr-note{font-size:11.5px;font-weight:800;color:#0b7a56;background:#e9fbf2;border:1px solid #c9f0dd;
+  border-radius:10px;padding:7px 10px;text-align:center;}
+.pw-ready .pwr-btn{width:100%;border:none;border-radius:12px;padding:12px 10px;font-family:inherit;font-size:13px;
+  font-weight:900;color:#fff;background:linear-gradient(145deg,#25d366,#128c7e);cursor:pointer;
+  box-shadow:0 8px 18px rgba(18,140,126,.22);}
+.pw-ready .pwr-btn.alt{background:linear-gradient(145deg,#8a2be2,#6f1fc0);box-shadow:0 8px 18px rgba(111,31,192,.22);}
+.pw-ready .pwr-btn.sup{background:linear-gradient(145deg,#4a0d8c,#7a1fd0);box-shadow:0 8px 18px rgba(74,13,140,.20);}
+.pw-ready .pwr-btn:active{transform:scale(.985);}
 .password-support p{font-size:11.5px;color:var(--muted);line-height:1.8;margin:0 0 8px;}
 .password-support a{
   display:inline-block;font-size:12.5px;font-weight:800;color:var(--purple-700);
@@ -1668,6 +1677,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
     .adm-group-head .agh-arrow{margin-inline-start:auto;font-size:14px;transition:transform .15s}
     .adm-group.on .agh-arrow{transform:rotate(180deg)}
     .adm-group-body{padding:0 8px 4px}
+    .adm-group-head .agh-phone{font-size:11px;font-weight:800;color:#4a0d8c;background:#fff;
+      border:1px solid #e3d7f7;border-radius:999px;padding:2px 8px;letter-spacing:.3px}
+    .adm-group.deliv .adm-group-head{background:linear-gradient(145deg,#eef9f2,#e2f5ea);color:#0b6b46}
+    .adm-group.deliv .agh-meta{color:#0b6b46;border-color:#cdeedd}
+    .adm-group.deliv .agh-phone{color:#0b6b46;border-color:#cdeedd}
+    .adm-showall{display:block;width:100%;margin:8px 0 12px;border:1.5px dashed #c9b4ef;background:#faf7ff;
+      color:#4a0d8c;border-radius:14px;padding:12px;font-family:inherit;font-size:12.5px;font-weight:900;cursor:pointer}
+    .adm-showall:active{transform:scale(.99)}
     img.img-fallback{object-fit:contain;background:#f4f0ff}
     html{scroll-padding-top:120px}
   </style>
@@ -1786,7 +1803,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       <div class="gph-icon">👀</div>
       <div class="gph-txt">
         <strong>أنت داخل تجريبي — الأسعار مخفية</strong>
-        <span>اضغط هنا واكتب باسورد الأسعار اللي المحل اداهولك، والأسعار هتظهر على طول.</span>
+        <span>اضغط هنا واكتب كلمة سر الأسعار اللي المحل اداهولك، والأسعار هتظهر على طول.</span>
       </div>
     </div>
     <div id="products-container" class="products-grid">
@@ -1977,9 +1994,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
       <button id="submitPassword" onclick="checkPassword()">تأكيد</button>
       <button id="cancelPassword" onclick="closePasswordModal()">إلغاء</button>
     </div>
+    <div class="pw-ready">
+      <div class="pwr-note">💬 رسالة جاهزة — مش محتاج تكتب حاجة</div>
+      <button type="button" class="pwr-btn sup" onclick="priceWaOpen('support')">☎️ تواصل مع الدعم الفني</button>
+    </div>
     <div class="password-support">
       <p>تم إخفاء الأسعار حفاظًا على سرية الأسعار والعروض الخاصة بعملائنا. لو محتاج كلمة السر كلمنا.</p>
-      <a href="https://wa.me/201022495795" target="_blank">☎️ تواصل مع الدعم الفني</a>
     </div>
   </div>
 </div>
@@ -2121,7 +2141,7 @@ let container, categoriesView, productsView, mainProductsPage, initialLoading;
 
 // نظام كلمات المرور المحسن مع إضافة 2525 (زيادة 15% مع التقريب)
 const PASSWORDS = {
-    "2027": { type: "original", increase: 0 },
+    "2026": { type: "original", increase: 0 },
     "1010": { type: "increased", increase: 4 },
     "2028": { type: "increased30", increase: 30 },
     "2525": { type: "percentage", percentage: 15 }
@@ -2355,6 +2375,42 @@ function showPasswordModal() {
     document.getElementById('passwordModal').style.display = 'block';
     document.getElementById('passwordInput').focus();
 }
+
+/* رسالة واتساب جاهزة لطلب باسورد الأسعار / مفتوح العروض
+   (اسم ورقم العميل بيتزادوا تلقائي لو داخل بحسابه) */
+window.__priceWaText = function (kind) {
+    /* كل الزراير بتبدأ بنفس سطر المجاملة، وبعده الطلب نفسه */
+    var head = 'السلام عليكم 🙏';
+    var body = (kind === 'promo')
+        ? 'عاوز مفتوح العروض '
+        : ((kind === 'support') ? 'محتاج كلمة سر الأسعار ' : 'عاوز كلمة سر الأسعار');
+    var txt = head + '\n' + body;
+    var c = {};
+    try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
+    var nm = String(c.name || '').trim();
+    var ph = String(c.phone || '').replace(/[^0-9]/g, '');
+    if (nm || ph) {
+        var L = (typeof window.ltr === 'function') ? window.ltr : function (t) { return String(t == null ? '' : t); };
+        txt += '\n\nالاسم: ' + (nm || '—');
+        txt += '\nالموبايل: ' + (ph ? L(ph) : '—');
+    }
+    return txt;
+};
+
+window.priceWaOpen = function (kind) {
+    var text = '';
+    try { text = window.__priceWaText(kind); } catch (e) { text = 'السلام عليكم، 🙏\nعاوز كلمة سر الأسعار \'; }
+    var url = '';
+    try {
+        url = (typeof window.waHref === 'function')
+            ? window.waHref('01022495795', text)
+            : ('https://wa.me/201022495795?text=' + encodeURIComponent(text));
+    } catch (e2) { url = 'https://wa.me/201022495795?text=' + encodeURIComponent(text); }
+    try {
+        var w = window.open(url, '_blank');
+        if (!w) window.location.href = url;
+    } catch (e3) { window.location.href = url; }
+};
 
 function closePasswordModal() {
     document.getElementById('passwordModal').style.display = 'none';
@@ -8133,6 +8189,12 @@ var LOCAL_IMAGES = [
     return 'n' + String((o && o.customerName) || '').replace(/\s+/g, ' ').trim();
   }
 
+  window.adminShowAllDelivered = function (btn) {
+    var more = document.getElementById('adminDelivMore');
+    if (more) more.style.display = 'block';
+    if (btn) btn.style.display = 'none';
+  };
+
   window.toggleAdminGroup = function (btn) {
     var g = btn && btn.parentNode;
     if (!g) return;
@@ -8188,8 +8250,10 @@ var LOCAL_IMAGES = [
       '<button type="button" class="as-cancel' + (window.__adminOnlyCancelled ? '' : ' off') + '" onclick="adminFilterCancelled(this)">🚫 ملغية ' + AD(cancelledN) + '</button>' +
       '<span class="as-all">من ' + AD(totalCount) + '</span>' +
     '</div>';
-    /* تجميع: كل عميل عنده أكتر من طلب لسه بيتشحن → يبقوا تحت زر باسمه */
-    var grp = {}, groupsHtml = '', singlesHtml = '', restHtml = '';
+    /* كل صف بيتبني مرة واحدة، وبعدين بنقرر: جروب باسم العميل ولا صف عادي.
+       الجروب بيفضل قايم طول ما العميل عنده أي طلب لسه بيتشحن — عشان لما يقفل
+       طلب واحد الطلبات التانية ما تختفيش. */
+    var built = [];
     orders.forEach(function (o) {
       var isCancelled = (String(o.status || '').trim() === 'ملغي') || !!o.cancelledBy;
       /* الطلب الملغي: «ملغي» لازم تبان مختارة في خانة الحالة — مش «قيد التجهيز» */
@@ -8280,31 +8344,92 @@ var LOCAL_IMAGES = [
       '</div>';
 
       /* لسه بيتشحن؟ → يتجمّع باسم العميل. خلص/ملغي؟ → يتعرض عادي في الآخر */
-      if (!isCancelled && SHIPPING_STAGES.indexOf(String(o.status || '').trim()) !== -1) {
-        var gk = adminGroupKey(o);
-        if (!grp[gk]) grp[gk] = { name: String(o.customerName || 'بدون اسم'), rows: [], shipped: 0 };
-        grp[gk].rows.push(rowHtml);
-        if (String(o.status || '').trim() === 'تم الشحن') grp[gk].shipped++;
-      } else {
-        restHtml += rowHtml;
-      }
+      built.push({ o: o, html: rowHtml, cancelled: isCancelled });
     });
+
     var ADG = function (v) { return window.arDigits ? window.arDigits(v) : String(v); };
-    Object.keys(grp).forEach(function (k) {
-      var g = grp[k];
-      if (g.rows.length === 1) { singlesHtml += g.rows[0]; return; }
+    function isShipping(o) { return SHIPPING_STAGES.indexOf(String(o && o.status || '').trim()) !== -1; }
+
+    /* بنجمّع كل طلبات نفس العميل مع بعض (من غير الملغية) */
+    var buckets = {}, bkeys = [], restHtml = '', singlesHtml = '', groupsHtml = '', delivGroups = [];
+    built.forEach(function (it) {
+      if (it.cancelled) { restHtml += it.html; return; }
+      var k = adminGroupKey(it.o);
+      if (!buckets[k]) {
+        buckets[k] = { name: String(it.o.customerName || 'بدون اسم'), items: [] };
+        bkeys.push(k);
+      }
+      buckets[k].items.push(it);
+    });
+
+    bkeys.forEach(function (k) {
+      var b = buckets[k];
+      var openItems = [], doneItems = [];
+      b.items.forEach(function (it) { (isShipping(it.o) ? openItems : doneItems).push(it); });
+
+      /* خلّص كل طلباته → زرار باسمه ورقمه (حتى لو طلب واحد) */
+      if (!openItems.length) {
+        if (!doneItems.length) return;
+        var dk = 'd' + k;
+        var dOpen = !!adminGroupOpen[dk];
+        var ph = '';
+        for (var di = 0; di < doneItems.length; di++) {
+          var cand = String(doneItems[di].o.customerPhone || '').replace(/[^0-9]/g, '');
+          if (cand) { ph = cand; break; }
+        }
+        var dBody = '';
+        doneItems.forEach(function (it) { dBody += it.html; });
+        delivGroups.push(
+          '<div class="adm-group deliv' + (dOpen ? ' on' : '') + '" data-g="' + escAttr(dk) + '">' +
+            '<button type="button" class="adm-group-head" onclick="toggleAdminGroup(this)">' +
+              '<span class="agh-name">👤 ' + escAttr(b.name) + '</span>' +
+              (ph ? ('<span class="agh-phone" dir="ltr">' + escAttr(ph) + '</span>') : '') +
+              '<span class="agh-meta">' + ADG(doneItems.length) + ' طلب متسلّم</span>' +
+              '<span class="agh-arrow">▾</span>' +
+            '</button>' +
+            '<div class="adm-group-body"' + (dOpen ? '' : ' style="display:none"') + '>' + dBody + '</div>' +
+          '</div>'
+        );
+        return;
+      }
+
+      /* عنده طلب واحد لسه بيتشحن ومفيش متسلّم → صف عادي */
+      if (b.items.length < 2) {
+        openItems.forEach(function (it) { singlesHtml += it.html; });
+        doneItems.forEach(function (it) { restHtml += it.html; });
+        return;
+      }
+
+      var shipped = openItems.filter(function (it) { return String(it.o.status || '').trim() === 'تم الشحن'; }).length;
+      var meta = ADG(openItems.length) + ' لسه بيتشحن' +
+        (shipped ? (' · ' + ADG(shipped) + ' اتشحن') : '') +
+        (doneItems.length ? (' · ' + ADG(doneItems.length) + ' اتسلّم') : '');
       var openNow = !!adminGroupOpen[k];
+      var bodyHtml = '';
+      openItems.forEach(function (it) { bodyHtml += it.html; });
+      doneItems.forEach(function (it) { bodyHtml += it.html; });
       groupsHtml += '<div class="adm-group' + (openNow ? ' on' : '') + '" data-g="' + escAttr(k) + '">' +
         '<button type="button" class="adm-group-head" onclick="toggleAdminGroup(this)">' +
-          '<span class="agh-name">👤 ' + escAttr(g.name) + '</span>' +
-          '<span class="agh-meta">' + ADG(g.rows.length) + ' طلبات لسه بتتشحن · ' +
-            (g.shipped ? (ADG(g.shipped) + ' اتشحن') : 'ولا واحد اتشحن') + '</span>' +
+          '<span class="agh-name">👤 ' + escAttr(b.name) + '</span>' +
+          '<span class="agh-meta">' + meta + '</span>' +
           '<span class="agh-arrow">▾</span>' +
         '</button>' +
-        '<div class="adm-group-body"' + (openNow ? '' : ' style="display:none"') + '>' + g.rows.join('') + '</div>' +
+        '<div class="adm-group-body"' + (openNow ? '' : ' style="display:none"') + '>' + bodyHtml + '</div>' +
       '</div>';
     });
-    box.innerHTML = html + groupsHtml + singlesHtml + restHtml;
+    /* قسم «تم التسليم»: زرار لكل عميل — أول ٥ ظاهرين والباقي ورا «اعرض الكل» */
+    var delivHtml = '', delivMore = '';
+    delivGroups.forEach(function (g, gi) {
+      if (gi < 5) delivHtml += g;
+      else delivMore += g;
+    });
+    if (delivMore) {
+      delivHtml += '<div id="adminDelivMore" style="display:none">' + delivMore + '</div>' +
+        '<button type="button" class="adm-showall" onclick="adminShowAllDelivered(this)">' +
+          '👁️ اعرض الكل (' + ADG(delivGroups.length - 5) + ' زبون كمان)' +
+        '</button>';
+    }
+    box.innerHTML = html + groupsHtml + singlesHtml + delivHtml + restHtml;
     try { applyAdminRowFilter(); } catch (e) { /* تجاهل */ }
   }
 
@@ -8614,6 +8739,16 @@ var LOCAL_IMAGES = [
       if (window.__adminOnlyDelivered) show = (st === 'تم التسليم');
       if (window.__adminOnlyCancelled) show = (st === 'ملغي');
       rows[i].style.display = show ? '' : 'none';
+    }
+    /* أي جروب كل صفوفه اتخفت بالفلتر → يتخفي هو كمان */
+    var grps = box.querySelectorAll('.adm-group');
+    for (var gi = 0; gi < grps.length; gi++) {
+      var grs = grps[gi].querySelectorAll('.admin-row');
+      var anyShown = false;
+      for (var gr = 0; gr < grs.length; gr++) {
+        if (grs[gr].style.display !== 'none') { anyShown = true; break; }
+      }
+      grps[gi].style.display = anyShown ? '' : 'none';
     }
     var d = document.querySelector('.admin-summary .as-done');
     if (d) d.className = 'as-done' + (window.__adminOnlyDelivered ? '' : ' off');
@@ -10795,7 +10930,7 @@ window.pickChoose = function (mode) {
       '<button type="button" class="entry-btn p" onclick="entryRegister()">🆕 تسجيل جديد</button>' +
       '<button type="button" class="entry-btn s" onclick="entryLogin()">🔑 تسجيل دخول</button>' +
       '<button type="button" class="entry-btn g" onclick="entryGuest()">👀 دخول تجريبي</button>' +
-      '<p class="cust-sub" style="font-size:11px;margin-top:12px">الدخول التجريبي بيوريك المنتجات والأقسام — والأسعار بتظهر لو كتبت باسورد الأسعار اللي المحل اداهولك.</p>'
+      '<p class="cust-sub" style="font-size:11px;margin-top:12px">الدخول التجريبي بيوريك المنتجات والأقسام — والأسعار بتظهر لو كتبت كلمة سر الأسعار اللي المحل اداهولك.</p>'
     );
   }
 
@@ -10835,7 +10970,7 @@ window.pickChoose = function (mode) {
     applyGuest();
     lockPricesNow();
     closeEntry();
-    toast('دخلت تجريبي — اضغط «أظهر السعر» واكتب الباسورد لو محتاج الأسعار');
+    toast('دخلت تجريبي — اضغط «أظهر السعر» واكتب كلمة السر لو محتاج الأسعار');
   };
 
   /* بعد الدخول/التسجيل: بنحفظ الجلسة بنفسنا (بنكتب نفس مفاتيح الموقع) */
