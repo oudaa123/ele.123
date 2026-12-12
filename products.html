@@ -13,7 +13,7 @@
   /* حط هنا App ID بتاع OneSignal لما تعمل الحساب — سيبها فاضية وهيختفي كل حاجة تلقائي */
   window.ONESIGNAL_APP_ID = '';
   /* رقم النسخة — غيّره مع كل رفع للريبو (أي قيمة مختلفة) */
-  window.JANNA_BUILD = '2026-12-11-57';
+  window.JANNA_BUILD = '2026-12-11-60';
 </script>
 <style>
 /* ============================================================
@@ -1188,6 +1188,13 @@ body.guest-mode .admin-float{display:none !important;}
   background:#fff;color:#6b4c9a;font-weight:800;font-size:13px;cursor:pointer;
 }
 .admin-tab.active{background:#8a2be2;border-color:#8a2be2;color:#fff;}
+/* زرار «أضف منتج» — بيفتح صفحة الإضافة في تاب جديد، وبيبان أول حاجة في الشريط */
+.admin-tab.add-prod-tab{
+  display:flex;align-items:center;justify-content:center;text-decoration:none;
+  background:linear-gradient(135deg,#ffd54f,#f5b800);border-color:transparent;color:#3d2c00;
+  box-shadow:0 4px 10px rgba(245,184,0,.25);
+}
+.admin-tab.add-prod-tab:active{transform:scale(.98);}
 .admin-promo-form{display:flex;flex-direction:column;gap:10px;}
 .admin-promo-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:#4a3a63;}
 .admin-promo-form input[type=text],.admin-promo-form input[type=number],
@@ -2380,10 +2387,10 @@ function showPasswordModal() {
    (اسم ورقم العميل بيتزادوا تلقائي لو داخل بحسابه) */
 window.__priceWaText = function (kind) {
     /* كل الزراير بتبدأ بنفس سطر المجاملة، وبعده الطلب نفسه */
-    var head = 'السلام عليكم 🙏';
+    var head = 'السلام عليكم، نزداد شرفًا ونورًا في أي وقت 🙏';
     var body = (kind === 'promo')
-        ? 'عاوز مفتوح العروض '
-        : ((kind === 'support') ? 'محتاج كلمة سر الأسعار ' : 'عاوز كلمة سر الأسعار');
+        ? 'عاوز مفتوح العروض لو سمحت'
+        : ((kind === 'support') ? 'محتاج كلمة سر الأسعار لو سمحت' : 'عاوز كلمة سر الأسعار لو سمحت');
     var txt = head + '\n' + body;
     var c = {};
     try { c = JSON.parse(localStorage.getItem('jannaCustomer') || '{}') || {}; } catch (e) { c = {}; }
@@ -2399,7 +2406,7 @@ window.__priceWaText = function (kind) {
 
 window.priceWaOpen = function (kind) {
     var text = '';
-    try { text = window.__priceWaText(kind); } catch (e) { text = 'السلام عليكم، 🙏\nعاوز كلمة سر الأسعار \'; }
+    try { text = window.__priceWaText(kind); } catch (e) { text = 'السلام عليكم، نزداد شرفًا ونورًا في أي وقت 🙏\nعاوز كلمة سر الأسعار لو سمحت'; }
     var url = '';
     try {
         url = (typeof window.waHref === 'function')
@@ -5879,6 +5886,38 @@ var LOCAL_IMAGES = [
     return u;
   }
 
+  /* صورة البوليصة بقت خاصة على درايف، فبنعرضها هنا من بروكسي السكربت بالتوكن.
+     بنجيبها مرة واحدة للطلب ونحفظها، عشان التحديث التلقائي ميعملش طلبات كل شوية. */
+  var WB_CACHE = {};
+  function wbTokenOf(url) {
+    var m = String(url || '').match(/[?&]k=([A-Za-z0-9_-]+)/);
+    return m ? m[1] : '';
+  }
+  window.__loadWaybillInline = function (orderId, url) {
+    var k = wbTokenOf(url);
+    if (!k) return;
+    var img = document.getElementById('trackWbImg');
+    var box = document.getElementById('trackWbBox');
+    if (!img || !box) return;
+    var key = String(orderId) + '|' + k;
+    if (WB_CACHE[key]) { img.src = WB_CACHE[key]; box.style.display = 'block'; return; }
+    postJson({ action: 'waybillData', orderId: String(orderId), k: k }).then(function (res) {
+      if (!res || !res.ok || !res.dataUrl) {
+        var note = document.getElementById('trackWbNote');
+        if (note) note.style.display = 'block';
+        return;
+      }
+      WB_CACHE[key] = res.dataUrl;
+      var i2 = document.getElementById('trackWbImg');
+      var b2 = document.getElementById('trackWbBox');
+      if (!i2 || !b2) return;
+      i2.src = res.dataUrl;
+      b2.style.display = 'block';
+      var n2 = document.getElementById('trackWbNote');
+      if (n2) n2.style.display = 'none';
+    });
+  };
+
   window.ordWaybillImageError = function (img) {
     var box = img && img.parentNode;
     if (!box || !box.parentNode) return;
@@ -6147,17 +6186,22 @@ var LOCAL_IMAGES = [
     /* «وصلت الشحنة؟» في الآخر — بعد ما شاف حالته وعنوانه */
     if (!isCancelled) html += askHtml;
 
-    var wb = waybillSrc(data.waybill);
-    if (wb) {
+    var wbIsProxy = /[?&]waybill=/.test(String(data.waybill || ''));
+    var wbDirect = wbIsProxy ? '' : waybillSrc(data.waybill);
+    var wbOpen = waybillOpenUrl(data.waybill) || wbDirect;
+    if (wbOpen) {
       var isInv = (window.wbKind ? window.wbKind(data.waybill) === 'invoice' : false);
       var wbTitle = isInv ? '📷 صورة الفاتورة' : '📷 بوليصة الشحن';
       var wbOpenTxt = isInv ? '🔗 افتح الصورة' : '🔗 افتح صورة البوليصة';
-      var safe = escAttr(wb);
-      var openUrl = escAttr(waybillOpenUrl(data.waybill) || wb);
+      var openUrl = escAttr(wbOpen);
       html += '<div class="track-waybill">' +
         '<div class="track-waybill-title">' + wbTitle + '</div>' +
-        '<a class="track-waybill-img" href="' + openUrl + '" target="_blank" rel="noopener">' +
-        '<img src="' + safe + '" alt="' + wbTitle + '" loading="lazy" onerror="ordWaybillImageError(this)"></a>' +
+        (wbDirect
+          ? '<a class="track-waybill-img" href="' + openUrl + '" target="_blank" rel="noopener">' +
+            '<img src="' + escAttr(wbDirect) + '" alt="' + wbTitle + '" loading="lazy" onerror="ordWaybillImageError(this)"></a>'
+          : '<div class="track-waybill-img" id="trackWbBox" style="display:none;">' +
+            '<img id="trackWbImg" alt="' + wbTitle + '"></div>' +
+            '<div class="track-waybill-note" id="trackWbNote" style="display:none;">الصورة مش ظاهرة هنا — دوس «' + (isInv ? 'افتح الصورة' : 'افتح صورة البوليصة') + '» تحت.</div>') +
         '<a class="track-waybill-open" href="' + openUrl + '" target="_blank" rel="noopener">' + wbOpenTxt + '</a>' +
         '</div>';
     }
@@ -6180,6 +6224,10 @@ var LOCAL_IMAGES = [
 
     html += '</div>';
     box.innerHTML = html;
+    /* بنجيب صورة البوليصة من البروكسي لو الطلب معاه بوليصة */
+    if (wbIsProxy) {
+      try { window.__loadWaybillInline(data.orderId, data.waybill); } catch (e) { /* تجاهل */ }
+    }
     /* بنرسم العربية على مكانها القديم، وبعد لحظة بتتحرك ببطء للمكان الجديد */
     var targetPct = window.__newPct;
     var fromPct = window.__pctShown;
@@ -7093,6 +7141,7 @@ var LOCAL_IMAGES = [
         '<div id="adminBody" style="display:none;">' +
           '<div id="adminVisits" class="admin-visits"></div>' +
           '<div class="admin-tabs">' +
+            '<a class="admin-tab add-prod-tab" id="adminAddProductBtn" href="add.html" target="_blank" rel="noopener">➕ أضف منتج</a>' +
             '<button type="button" class="admin-tab active" id="adminTabBtnOrders" onclick="adminTab(\'orders\')">📦 الطلبات</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnClients" onclick="adminTab(\'clients\')">👥 العملاء</button>' +
             '<button type="button" class="admin-tab" id="adminTabBtnPromo" onclick="adminTab(\'promo\')">🎉 العروض</button>' +
